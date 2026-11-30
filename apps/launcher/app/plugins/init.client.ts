@@ -8,9 +8,7 @@ import {
   viewport,
   initData,
   miniApp,
-  retrieveLaunchParams,
 } from '@tma.js/sdk-vue';
-import { isPageReload } from '@workspace/navigation';
 import {
   formatMiniAppCssVar,
   formatThemeParamsCssVar,
@@ -18,10 +16,14 @@ import {
   interceptBrokenEvents,
 } from '@workspace/tma';
 
+import { retrieveLaunchParamsFromHash } from '@/utils/retrieveLaunchParamsFromHash';
+
 export default defineNuxtPlugin({
   name: 'init',
   async setup(app) {
-    const route = useRoute();
+    // Retrieve launch parameters as early as possible. We must do it before the router performs its
+    // initial navigation (on the "app:created" hook), as it corrupts the hash part.
+    const launchParams = retrieveLaunchParamsFromHash();
 
     // Apply polyfills for @tma.js/sdk-vue.
     applyPolyfills();
@@ -33,7 +35,7 @@ export default defineNuxtPlugin({
       tgWebAppVersion,
       tgWebAppBotInline,
       tgWebAppData,
-    } = retrieveLaunchParams();
+    } = launchParams.parsed;
 
     // Init eruda.
     if (
@@ -94,14 +96,17 @@ export default defineNuxtPlugin({
       languageCode === 'en' || languageCode === 'ru' ? languageCode : 'en',
     );
 
-    // Remove the hash part.
-    if (!isPageReload()) {
-      await navigateTo({ query: route.query, replace: true });
-    }
+    // During the initial navigation, vue-router replaces the hash part with a corrupted one. We
+    // restore the original hash, so launch parameters remain valid after the page reload.
+    app.hooks.hookOnce('app:mounted', () => {
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, '', `${pathname}${search}#${launchParams.raw}`);
+    });
     return {
       provide: {
         init: {
           initialColors,
+          launchParams,
         },
       },
     };
