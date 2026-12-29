@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { openLink } from '@tma.js/sdk-vue';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import HttpWarning from './_components/HttpWarning.vue';
 import { UpdateAppUrlsDocument } from './operations';
@@ -56,19 +56,17 @@ const isPageEntered = useIsCurrentPageEntered();
 //#region Requests.
 const { options: queryOptions, setData: setQueryData } = useAppUrlsPageQueryMeta();
 const { data: pageData, isPending: isPageDataPending } = useQuery(() => queryOptions(props.appId));
-const { isLoading: isUpdatingUrls, mutate: updateUrls } = useFpMutation({
+const { isLoading: isUpdatingUrls, mutate: updateUrls } = useResultMutation({
   key: [UpdateAppUrlsDocument],
-  mutation(options: {
+  async mutation(options: {
     appId: number;
     urls: { platformId: number; url: string }[];
   }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(UpdateAppUrlsDocument, {
-        appId: options.appId,
-        urls: options.urls.map(u => ({ platformID: u.platformId, url: u.url })),
-      }),
-      fp.taskEither.map(response => response.updateApp.urls),
-    );
+    const result = await apiGqlRequest(UpdateAppUrlsDocument, {
+      appId: options.appId,
+      urls: options.urls.map(u => ({ platformID: u.platformId, url: u.url })),
+    });
+    return result.ok ? Result.ok(result.data.updateApp.urls) : result;
   },
   onError() {
     // TODO: Popup

@@ -1,10 +1,11 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 import * as v from 'valibot';
 import { ValiError } from 'valibot';
 
 /**
  * Parses incoming postMessage data as Telegram Mini Apps event.
- * @param data
+ * @param data - data to parse.
+ * @returns Result with the parsed event or the validation error.
  */
 export function parseTelegramEvent(data: unknown) {
   const result = v.safeParse(
@@ -21,6 +22,6 @@ export function parseTelegramEvent(data: unknown) {
     data,
   );
   return result.success
-    ? fp.either.right(result.output)
-    : fp.either.left(new ValiError(result.issues));
+    ? Result.ok(result.output)
+    : Result.err(new ValiError(result.issues));
 }

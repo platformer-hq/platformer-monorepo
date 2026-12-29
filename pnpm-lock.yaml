@@ -263,6 +263,9 @@ importers:
       '@workspace/pinia-colada':
         specifier: workspace:*
         version: link:../../packages/pinia-colada
+      '@workspace/result':
+        specifier: workspace:*
+        version: link:../../packages/result
       '@workspace/tma':
         specifier: workspace:*
         version: link:../../packages/tma
@@ -278,9 +281,6 @@ importers:
       eruda:
         specifier: ^3.4.3
         version: 3.4.3
-      fp-ts:
-        specifier: ^2.16.11
-        version: 2.16.11
       graphql-request:
         specifier: ^7.4.0
         version: 7.4.0(graphql@16.12.0)
@@ -399,21 +399,18 @@ importers:
       '@workspace/pinia-colada':
         specifier: workspace:*
         version: link:../../packages/pinia-colada
+      '@workspace/result':
+        specifier: workspace:*
+        version: link:../../packages/result
       '@workspace/tma':
         specifier: workspace:*
         version: link:../../packages/tma
-      '@workspace/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
       error-kid:
         specifier: ^2.0.0
         version: 2.0.0
       eruda:
         specifier: ^3.4.3
         version: 3.4.3
-      fp-ts:
-        specifier: ^2.16.11
-        version: 2.16.11
       graphql-request:
         specifier: ^7.4.0
         version: 7.4.0(graphql@16.12.0)
@@ -563,9 +560,9 @@ importers:
       '@workspace/graphql':
         specifier: workspace:*
         version: link:../graphql
-      fp-ts:
-        specifier: ^2.16.11
-        version: 2.16.11
+      '@workspace/result':
+        specifier: workspace:*
+        version: link:../result
       graphql-request:
         specifier: ^7.4.0
         version: 7.4.0(graphql@16.12.0)
@@ -643,12 +640,12 @@ importers:
       '@graphql-typed-document-node/core':
         specifier: ^3.0.0
         version: 3.2.0(graphql@16.12.0)
+      '@workspace/result':
+        specifier: workspace:*
+        version: link:../result
       error-kid:
         specifier: ^2.0.0
         version: 2.0.0
-      fp-ts:
-        specifier: ^2.0.0
-        version: 2.16.11
       graphql-request:
         specifier: ^7.0.0
         version: 7.4.0(graphql@16.12.0)
@@ -746,6 +743,21 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/result:
+    devDependencies:
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@workspace/tsconfigs':
+        specifier: workspace:*
+        version: link:../tsconfigs
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   packages/stylelint-config:
     dependencies:
       postcss-html:
@@ -801,9 +813,6 @@ importers:
       '@vueuse/core':
         specifier: ^14.0.0
         version: 14.3.0(vue@3.5.48(typescript@6.0.3))
-      fp-ts:
-        specifier: ^2.0.0
-        version: 2.16.11
       vue:
         specifier: ^3.0.0
         version: 3.5.48(typescript@6.0.3)

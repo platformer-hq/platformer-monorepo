@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AppDataDocument } from '../_api/operations';
 
@@ -14,19 +14,17 @@ export function useAppData(options: {
   const query = useQuery({
     enabled: () => toValue(options.params)?.appId !== undefined,
     key: [AppDataDocument, toValue(options.params)?.appId || 0],
-    query() {
-      return throwifyAnyEither(
-        fp.function.pipe(
-          apiGqlRequest(AppDataDocument, { appId: toValue(options.params)?.appId ?? 0 }, {
-            timeout: toValue(options.params)?.timeout,
-          }),
-          fp.taskEither.map(({ app }) => ({
-            app: app
-              ? { splashScreenIconUrl: app.splashScreenIconUrl }
-              : undefined,
-          })),
-        ),
+    async query() {
+      const { app } = Result.unwrap(
+        await apiGqlRequest(AppDataDocument, { appId: toValue(options.params)?.appId ?? 0 }, {
+          timeout: toValue(options.params)?.timeout,
+        }),
       );
+      return {
+        app: app
+          ? { splashScreenIconUrl: app.splashScreenIconUrl }
+          : undefined,
+      };
     },
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,

@@ -48,7 +48,7 @@ const { locale, t } = useI18n({
 
 const { options: queryOptions, setData: setQueryData } = useAppCachePageQueryMeta();
 const { data: pageData, isPending: isLoadingApp } = useQuery(() => queryOptions(props.appId));
-const { isLoading: isResettingCache, mutate: resetCache } = useFpMutation({
+const { isLoading: isResettingCache, mutate: resetCache } = useResultMutation({
   key: [ResetAppCacheDocument],
   mutation(options: { appId: number }, { apiGqlRequest }) {
     return apiGqlRequest(ResetAppCacheDocument, { appID: options.appId });

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { popup } from '@tma.js/sdk-vue';
 import { ApiGraphQLResponseError } from '@workspace/api';
+import { Result } from '@workspace/result';
 import { parse, type Program } from 'acorn';
-import * as fp from 'fp-ts';
 import { useForm } from 'vee-validate';
 
 import ActionsSection from './_sections/ActionsSection.vue';
@@ -106,7 +106,7 @@ const { setData: setAppFunctionsPageQueryData } = useAppFunctionsPageQueryMeta()
 const { data, isLoading: isLoadingPageData, isPending: isPendingPageData } = useQuery(() => {
   return pageQueryOptions({ appId: props.appId, fnId: props.fnId });
 });
-const { isLoading: isDeletingFunction, mutate: deleteFunction } = useFpMutation({
+const { isLoading: isDeletingFunction, mutate: deleteFunction } = useResultMutation({
   key: [DeleteAppFunctionDocument],
   mutation(options: { funcId: number }, { apiGqlRequest }) {
     return apiGqlRequest(DeleteAppFunctionDocument, { funcId: options.funcId });
@@ -124,23 +124,21 @@ const { isLoading: isDeletingFunction, mutate: deleteFunction } = useFpMutation(
     router.back();
   },
 });
-const { isLoading: isUpdatingFunction, mutate: updateFunction } = useFpMutation({
+const { isLoading: isUpdatingFunction, mutate: updateFunction } = useResultMutation({
   key: [UpdateAppFunctionDocument],
-  mutation(options: {
+  async mutation(options: {
     funcId: number;
     name: string;
     enabled: boolean;
     code: string;
   }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(UpdateAppFunctionDocument, {
-        code: options.code,
-        enabled: options.enabled,
-        funcId: options.funcId,
-        name: options.name,
-      }),
-      fp.taskEither.map(r => r.updateAppFunction),
-    );
+    const result = await apiGqlRequest(UpdateAppFunctionDocument, {
+      code: options.code,
+      enabled: options.enabled,
+      funcId: options.funcId,
+      name: options.name,
+    });
+    return result.ok ? Result.ok(result.data.updateAppFunction) : result;
   },
   onError() {
     hapticNotificationOccurred('error');
@@ -170,23 +168,21 @@ const { isLoading: isUpdatingFunction, mutate: updateFunction } = useFpMutation(
     ));
   },
 });
-const { isLoading: isCreatingFunction, mutate: createFunction } = useFpMutation({
+const { isLoading: isCreatingFunction, mutate: createFunction } = useResultMutation({
   key: [CreateAppFunctionDocument],
-  mutation(options: {
+  async mutation(options: {
     appId: number;
     name: string;
     enabled: boolean;
     code: string;
   }, { apiGqlRequest }: MutationEnhancedContext) {
-    return fp.function.pipe(
-      apiGqlRequest(CreateAppFunctionDocument, {
-        appId: options.appId,
-        code: options.code,
-        enabled: options.enabled,
-        name: options.name,
-      }),
-      fp.taskEither.map(r => r.createAppFunction),
-    );
+    const result = await apiGqlRequest(CreateAppFunctionDocument, {
+      appId: options.appId,
+      code: options.code,
+      enabled: options.enabled,
+      name: options.name,
+    });
+    return result.ok ? Result.ok(result.data.createAppFunction) : result;
   },
   async onError(error) {
     if (ApiGraphQLResponseError.is(error)) {

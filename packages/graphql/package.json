@@ -5,10 +5,12 @@
   "type": "module",
   "main": "src/index.ts",
   "license": "ISC",
+  "dependencies": {
+    "@workspace/result": "workspace:*"
+  },
   "peerDependencies": {
     "@graphql-typed-document-node/core": "^3.0.0",
     "error-kid": "^2.0.0",
-    "fp-ts": "^2.0.0",
     "graphql-request": "^7.0.0"
   },
   "devDependencies": {

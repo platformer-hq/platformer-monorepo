@@ -138,7 +138,6 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: [
         '@tma.js/sdk-vue',
-        'fp-ts',
         'eruda',
         '@vueuse/core',
         'graphql-request',

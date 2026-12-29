@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { refDebounced } from '@vueuse/core';
 import { IconMagnify24 } from '@workspace/icons';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { useUserSelectionPageStore, type UserSelectionPageStoreSelectedUser } from './composables/useUserSelectionPageStore';
 
@@ -61,18 +61,16 @@ const { data: foundUsers, isPending: isSearchingUsers } = useQuery({
     excludedUserIds: excludedUserIds.value,
     input: inputDebounced.value,
   }],
-  query: throwify(() => {
-    return fp.function.pipe(
-      request(UserSelectionPageDataDocument, {
-        canReceiveAppTransferReq: store.canAcceptAppTransfers,
-        canReceiveManagementInvite: store.canBeInvitedToManage,
-        excludeUserIDs: excludedUserIds.value,
-        input: inputDebounced.value,
-        page: 0,
-      }),
-      fp.taskEither.map(r => r.searchUsers),
-    );
-  }),
+  async query() {
+    const data = Result.unwrap(await request(UserSelectionPageDataDocument, {
+      canReceiveAppTransferReq: store.canAcceptAppTransfers,
+      canReceiveManagementInvite: store.canBeInvitedToManage,
+      excludeUserIDs: excludedUserIds.value,
+      input: inputDebounced.value,
+      page: 0,
+    }));
+    return data.searchUsers;
+  },
   staleTime: 0,
 });
 const lastFoundUsers = ref(foundUsers.value || []);

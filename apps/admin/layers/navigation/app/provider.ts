@@ -1,3 +1,4 @@
+import { createProvider } from '@workspace/utils';
 import type { DeepReadonly } from 'vue';
 
 import type { UsePageTransitionState } from '~ui-kit/composables/usePageTransition';

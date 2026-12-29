@@ -1,5 +1,4 @@
 import { useEventListener } from '@vueuse/core';
-import * as fp from 'fp-ts';
 
 import type { CommonErrorObj, ErrorResponse } from '~comms/types';
 
@@ -13,14 +12,8 @@ export function usePlatformerEventsHandler(options: {
       return;
     }
     const iframeOrigin = toValue(options.iframeOrigin);
-    const parseResult = fp.function.pipe(
-      parsePlatformerEvent(data),
-      fp.either.matchW(
-        e => ({ error: e, kind: 'error' as const }),
-        d => ({ data: d, kind: 'data' as const }),
-      ),
-    );
-    if (parseResult.kind === 'error') {
+    const parseResult = parsePlatformerEvent(data);
+    if (!parseResult.ok) {
       const { error } = parseResult;
       let responseError: CommonErrorObj;
       switch (error.kind) {

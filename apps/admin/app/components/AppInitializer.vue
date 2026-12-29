@@ -19,7 +19,6 @@ import {
   formatViewportCssVar,
   interceptBrokenEvents,
 } from '@workspace/tma';
-import * as fp from 'fp-ts';
 import type { TransitionProps } from 'vue';
 
 defineSlots<{
@@ -128,15 +127,11 @@ await callOnce(async () => {
 
 // Configuring the current locale.
 await callOnce(async () => {
-  let locale = await fp.function.pipe(
-    csGetLocale(),
-    fp.taskEither.matchW(
-      e => {
-        console.error('Error when restoring locale from the cloud storage', e);
-      },
-      locale => locale,
-    ),
-  )();
+  const localeResult = await csGetLocale();
+  if (!localeResult.ok) {
+    console.error('Error when restoring locale from the cloud storage', localeResult.error);
+  }
+  let locale = localeResult.ok ? localeResult.data : undefined;
   if (!locale) {
     const languageCode = tmaStore.launchParams.tgWebAppData?.user?.language_code;
     if (isKnownLocale(languageCode)) {

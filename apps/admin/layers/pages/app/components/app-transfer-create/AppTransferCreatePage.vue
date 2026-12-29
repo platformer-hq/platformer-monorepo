@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { CreateAppTransferRequestDocument } from './operations';
 
@@ -24,16 +24,14 @@ const { t } = useI18n({
 const router = useRouter();
 const user = useUserSelectionPageStore().selectedUsers![0]!;
 const { setData: setAppTransferPageQueryData } = useAppTransferPageQueryMeta();
-const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useFpMutation({
+const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useResultMutation({
   key: [CreateAppTransferRequestDocument],
-  mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(CreateAppTransferRequestDocument, {
-        appId: options.appId,
-        toUserId: options.userId,
-      }),
-      fp.taskEither.map(r => r.createAppTransferRequest),
-    );
+  async mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
+    const result = await apiGqlRequest(CreateAppTransferRequestDocument, {
+      appId: options.appId,
+      toUserId: options.userId,
+    });
+    return result.ok ? Result.ok(result.data.createAppTransferRequest) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { popup } from '@tma.js/sdk-vue';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { useAppSplashScreenPageQueryMeta } from './composables/useAppSplashScreenPageQueryMeta';
 import defaultIconUrl from './default-icon.svg';
@@ -44,15 +44,11 @@ const platform = useTmaPlatform();
 const { options: queryOptions, setData: setQueryData } = useAppSplashScreenPageQueryMeta();
 const { setData: setUploadPageQueryData } = useAppSplashScreenUploadPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
-const { isLoading: isResettingIcon, mutate: resetIcon } = useFpMutation({
+const { isLoading: isResettingIcon, mutate: resetIcon } = useResultMutation({
   key: [ResetAppSplashScreenIconDocument],
-  mutation(options: { appId: number }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(ResetAppSplashScreenIconDocument, { appId: options.appId }),
-      fp.taskEither.map(r => ({
-        iconUrl: r.updateApp.splashScreenIconUrl,
-      })),
-    );
+  async mutation(options: { appId: number }, { apiGqlRequest }) {
+    const result = await apiGqlRequest(ResetAppSplashScreenIconDocument, { appId: options.appId });
+    return result.ok ? Result.ok({ iconUrl: result.data.updateApp.splashScreenIconUrl }) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

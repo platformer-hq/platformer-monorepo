@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AppTelegramUrlDocument } from '../_api/operations';
 
@@ -23,17 +23,15 @@ export function useAppUrl(options: {
   const query = useQuery({
     enabled: () => !!toValue(options.params),
     key: () => [AppTelegramUrlDocument, queryOptions.value],
-    query() {
-      return throwifyAnyEither(
-        fp.function.pipe(
-          apiGqlRequest(AppTelegramUrlDocument, queryOptions.value, {
-            timeout: toValue(options.params)?.timeout,
-          }),
-          fp.taskEither.map(({ app }) => ({
-            app: app ? { url: app.telegramUrl || undefined } : undefined,
-          })),
-        ),
+    async query() {
+      const { app } = Result.unwrap(
+        await apiGqlRequest(AppTelegramUrlDocument, queryOptions.value, {
+          timeout: toValue(options.params)?.timeout,
+        }),
       );
+      return {
+        app: app ? { url: app.telegramUrl || undefined } : undefined,
+      };
     },
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,

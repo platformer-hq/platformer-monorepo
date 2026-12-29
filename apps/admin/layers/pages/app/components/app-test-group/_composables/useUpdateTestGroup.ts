@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { UpdateTestGroupDocument } from '../operations';
 
@@ -6,9 +6,9 @@ export function useUpdateTestGroup(appId: number) {
   const { setData: setAppTestGroupPageQueryData } = useAppTestGroupPageQueryMeta();
   const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
 
-  return useFpMutation({
+  return useResultMutation({
     key: [UpdateTestGroupDocument],
-    mutation(options: {
+    async mutation(options: {
       testGroupId: number;
       title: string;
       enabled: boolean;
@@ -16,17 +16,15 @@ export function useUpdateTestGroup(appId: number) {
       platformIds: number[];
       userIds: number[];
     }, { apiGqlRequest }) {
-      return fp.function.pipe(
-        apiGqlRequest(UpdateTestGroupDocument, {
-          enabled: options.enabled,
-          platformIds: options.platformIds,
-          testGroupId: options.testGroupId,
-          title: options.title,
-          url: options.url,
-          userIds: options.userIds,
-        }),
-        fp.taskEither.map(r => r.updateAppTestGroup),
-      );
+      const result = await apiGqlRequest(UpdateTestGroupDocument, {
+        enabled: options.enabled,
+        platformIds: options.platformIds,
+        testGroupId: options.testGroupId,
+        title: options.title,
+        url: options.url,
+        userIds: options.userIds,
+      });
+      return result.ok ? Result.ok(result.data.updateAppTestGroup) : result;
     },
     onError() {
       hapticNotificationOccurred('error');

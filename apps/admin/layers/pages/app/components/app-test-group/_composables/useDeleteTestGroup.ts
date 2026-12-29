@@ -4,7 +4,7 @@ export function useDeleteTestGroup(appId: number) {
   const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
   const router = useRouter();
 
-  return useFpMutation({
+  return useResultMutation({
     key: [DeleteTestGroupDocument],
     mutation(options: { testGroupId: number }, { apiGqlRequest }) {
       return apiGqlRequest(DeleteTestGroupDocument, { testGroupId: options.testGroupId });

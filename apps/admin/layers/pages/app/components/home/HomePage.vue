@@ -6,22 +6,20 @@ import {
   IconTrades30,
   IconUserCircleFill28,
 } from '@workspace/icons';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { HomePageDataDocument } from './operations';
 
 const request = useMakeApiGqlRequest();
 const { data, isPending } = useQuery({
   key: [HomePageDataDocument],
-  query: throwify(() => {
-    return fp.function.pipe(
-      request(HomePageDataDocument, {}),
-      fp.taskEither.map(({ currentUser }) => ({
-        invitesCount: currentUser.managementInvites.length,
-        transferRequestsCount: currentUser.appTransferRequests.length,
-      })),
-    );
-  }),
+  async query() {
+    const { currentUser } = Result.unwrap(await request(HomePageDataDocument, {}));
+    return {
+      invitesCount: currentUser.managementInvites.length,
+      transferRequestsCount: currentUser.appTransferRequests.length,
+    };
+  },
 });
 const { t } = useI18n({
   messages: {

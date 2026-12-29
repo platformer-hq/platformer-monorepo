@@ -1,0 +1,19 @@
+{
+  "name": "@workspace/result",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "ISC",
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/tsconfigs": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,12 +1,12 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { apiGqlRequest, type ApiGraphQLResponseError } from '@workspace/api';
-import type * as fp from 'fp-ts';
+import type { Result } from '@workspace/result';
 import type { Variables } from 'graphql-request';
 
 export type ApiGqlRequestFn = <T, V extends Variables>(
   document: TypedDocumentNode<T, V>,
   variables: V,
-) => fp.taskEither.TaskEither<ApiGraphQLResponseError | TypeError, T>;
+) => Promise<Result<T, ApiGraphQLResponseError | TypeError>>;
 
 export function useMakeApiGqlRequest(): ApiGqlRequestFn {
   const store = useApiStore();

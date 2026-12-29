@@ -74,7 +74,7 @@ const { t } = useI18n({
 const { options, setData } = useAppTransferPageQueryMeta();
 const { data, isPending } = useQuery(() => options(props.appId));
 const navigateToUserSelection = useNavigateToUserSelectionPage();
-const { isLoading: isRevokingTransferRequest, mutate: revokeTransferRequest } = useFpMutation({
+const { isLoading: isRevokingTransferRequest, mutate: revokeTransferRequest } = useResultMutation({
   key: [RevokeAppTransferRequestDocument],
   mutation(options: { requestId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RevokeAppTransferRequestDocument, { requestId: options.requestId });

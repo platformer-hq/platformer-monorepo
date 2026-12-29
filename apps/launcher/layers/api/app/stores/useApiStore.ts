@@ -1,6 +1,6 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
 import { apiGqlRequest, type ApiGraphQLResponseError } from '@workspace/api';
-import type * as fp from 'fp-ts';
+import type { Result } from '@workspace/result';
 import { GraphQLClient, type Variables } from 'graphql-request';
 import { getRequestURL } from 'h3';
 
@@ -11,7 +11,7 @@ export type GqlRequestFn = <TData, TVars extends Variables>(
     timeout?: number;
     signal?: AbortSignal;
   },
-) => fp.taskEither.TaskEither<ApiGraphQLResponseError | Error, TData>;
+) => Promise<Result<TData, ApiGraphQLResponseError | Error>>;
 
 function createMakeGqlRequest(client: GraphQLClient): GqlRequestFn {
   return (document, variables, options) => {

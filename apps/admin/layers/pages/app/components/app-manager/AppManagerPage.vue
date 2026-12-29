@@ -89,7 +89,7 @@ const router = useRouter();
 const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
 
 //#region Requests.
-const { isLoading: isDeletingManager, mutate: removeManager } = useFpMutation({
+const { isLoading: isDeletingManager, mutate: removeManager } = useResultMutation({
   key: [RemoveManagerDocument],
   mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RemoveManagerDocument, { appId: options.appId, userId: options.userId });
@@ -108,7 +108,7 @@ const { isLoading: isDeletingManager, mutate: removeManager } = useFpMutation({
     router.back();
   },
 });
-const { isLoading: isUpdatingManager, mutate: updateManager } = useFpMutation({
+const { isLoading: isUpdatingManager, mutate: updateManager } = useResultMutation({
   key: [UpdateManagerDocument],
   mutation(options: {
     appId: number;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AppUrlViewerPageDataDocument } from './operations';
 
@@ -62,47 +62,43 @@ const { data } = useQuery({
     document: AppUrlViewerPageDataDocument,
     userId: lastSelectedUser.value?.id,
   }],
-  query: throwify(() => {
-    return fp.function.pipe(
-      request(AppUrlViewerPageDataDocument, {
-        appId: props.appId,
-        userId: lastSelectedUser.value?.id || 0,
-      }),
-      fp.taskEither.map(response => {
-        return response
-          .userAppURLExplanations
-          .reduce<{
-          url?: string;
-          platform: string;
-          explanation:
-            | { kind: LocalAppSimpleExplanationKind }
-            | { kind: 'test-group'; testGroupId: number; testGroupTitle?: string };
-        }[]>((acc, exp) => {
-            const shared = {
-              platform: exp.platform.completeTitle,
-              url: exp.url || undefined,
-            };
-            if ('kind' in exp.explanation) {
-              const explanationKind = apiAppSimpleExpKindToLocal(exp.explanation.kind);
-              if (explanationKind) {
-                acc.push({ ...shared, explanation: { kind: explanationKind } });
-              }
-            } else if ('id' in exp.explanation) {
-              acc.push({
-                ...shared,
-                explanation: {
-                  kind: 'test-group',
-                  testGroupId: exp.explanation.id,
-                  testGroupTitle: exp.explanation.title || undefined,
-                },
-              });
-            }
-            return acc;
-          }, [])
-          .sort((a, b) => a.platform.localeCompare(b.platform));
-      }),
-    );
-  }),
+  async query() {
+    const data = Result.unwrap(await request(AppUrlViewerPageDataDocument, {
+      appId: props.appId,
+      userId: lastSelectedUser.value?.id || 0,
+    }));
+    return data
+      .userAppURLExplanations
+      .reduce<{
+      url?: string;
+      platform: string;
+      explanation:
+        | { kind: LocalAppSimpleExplanationKind }
+        | { kind: 'test-group'; testGroupId: number; testGroupTitle?: string };
+    }[]>((acc, exp) => {
+        const shared = {
+          platform: exp.platform.completeTitle,
+          url: exp.url || undefined,
+        };
+        if ('kind' in exp.explanation) {
+          const explanationKind = apiAppSimpleExpKindToLocal(exp.explanation.kind);
+          if (explanationKind) {
+            acc.push({ ...shared, explanation: { kind: explanationKind } });
+          }
+        } else if ('id' in exp.explanation) {
+          acc.push({
+            ...shared,
+            explanation: {
+              kind: 'test-group',
+              testGroupId: exp.explanation.id,
+              testGroupTitle: exp.explanation.title || undefined,
+            },
+          });
+        }
+        return acc;
+      }, [])
+      .sort((a, b) => a.platform.localeCompare(b.platform));
+  },
   staleTime: 0,
 });
 

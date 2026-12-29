@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { popup } from '@tma.js/sdk-vue';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import ButtonLoadingIndicator from '~/components/ButtonLoadingIndicator.vue';
 
@@ -48,18 +48,14 @@ const router = useRouter();
 //#region Requests.
 const { options: queryOptions, setData: setQueryData } = useAppSplashScreenUploadPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
-const { isLoading: isUpdatingIcon, mutate: updateIcon } = useFpMutation({
+const { isLoading: isUpdatingIcon, mutate: updateIcon } = useResultMutation({
   key: [UpdateAppSplashScreenIconDocument],
-  mutation(options: { appId: number; svg: string }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(UpdateAppSplashScreenIconDocument, {
-        appId: options.appId,
-        svg: options.svg,
-      }),
-      fp.taskEither.map(r => ({
-        iconUrl: r.updateApp.splashScreenIconUrl,
-      })),
-    );
+  async mutation(options: { appId: number; svg: string }, { apiGqlRequest }) {
+    const result = await apiGqlRequest(UpdateAppSplashScreenIconDocument, {
+      appId: options.appId,
+      svg: options.svg,
+    });
+    return result.ok ? Result.ok({ iconUrl: result.data.updateApp.splashScreenIconUrl }) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

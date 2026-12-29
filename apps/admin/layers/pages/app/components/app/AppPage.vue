@@ -13,7 +13,7 @@ import {
   IconBinOutline28,
   IconFunction24,
 } from '@workspace/icons';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import AppIcon from './_components/AppIcon.vue';
 import { AppPageDataDocument, DeleteAppDocument } from './operations';
@@ -110,18 +110,14 @@ const { t } = useI18n({
 const request = useMakeApiGqlRequest();
 const { data: appData, isPending: isLoadingApp } = useQuery({
   key: [AppPageDataDocument, props.appId],
-  query: throwify(() => {
-    return fp.function.pipe(
-      request(AppPageDataDocument, { appID: props.appId }),
-      fp.taskEither.map(({ app }) => (
-        app
-          ? { id: app.id, role: apiAppRoleToLocal(app.currentUserRole), title: app.title }
-          : null
-      )),
-    );
-  }),
+  async query() {
+    const { app } = Result.unwrap(await request(AppPageDataDocument, { appID: props.appId }));
+    return app
+      ? { id: app.id, role: apiAppRoleToLocal(app.currentUserRole), title: app.title }
+      : null;
+  },
 });
-const { isLoading: isDeletingApp, mutate: deleteApp } = useFpMutation({
+const { isLoading: isDeletingApp, mutate: deleteApp } = useResultMutation({
   key: [DeleteAppDocument],
   mutation(options: { appId: number }, { apiGqlRequest }) {
     return apiGqlRequest(DeleteAppDocument, { appID: options.appId });

@@ -1,28 +1,14 @@
 import {
   retrieveAndroidDeviceData,
-  retrieveLaunchParamsFp,
-  retrieveRawInitDataFp,
+  retrieveLaunchParams,
+  retrieveRawInitData,
 } from '@tma.js/sdk-vue';
 import { useSessionStorage } from '@vueuse/core';
-import * as fp from 'fp-ts';
 import * as v from 'valibot';
 
 export const useTmaStore = defineStore('tma', () => {
-  const { initDataRaw, launchParams } = fp.function.pipe(
-    fp.either.Do,
-    fp.either.bindW('launchParams', retrieveLaunchParamsFp),
-    fp.either.bindW('initDataRaw', () => {
-      return fp.function.pipe(
-        retrieveRawInitDataFp(),
-        fp.either.map(initDataOption => {
-          return fp.function.pipe(initDataOption, fp.option.match(() => '', v => v));
-        }),
-      );
-    }),
-    fp.either.matchW(e => {
-      throw e;
-    }, v => v),
-  );
+  const launchParams = retrieveLaunchParams();
+  const initDataRaw = retrieveRawInitData() || '';
   const user = useSessionStorage(
     'tma-user',
     () => {

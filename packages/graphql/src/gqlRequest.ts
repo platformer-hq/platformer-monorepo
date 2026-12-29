@@ -1,5 +1,5 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 import {
   request,
   type ClientError,
@@ -20,9 +20,9 @@ export interface GqlRequestOptions<TData, TVars extends Variables> {
 
 /**
  * Performs a GraphQL request using specified client.
- * @returns TaskEither with the error and execution result.
+ * @returns Result with the execution data or the error. The promise never rejects.
  */
-export function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
+export async function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
   {
     client,
     document,
@@ -30,7 +30,7 @@ export function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
     timeout,
     variables,
   }: GqlRequestOptions<TData, TVars>,
-): fp.taskEither.TaskEither<ClientError | TError, TData> {
+): Promise<Result<TData, ClientError | TError>> {
   const controller = new AbortController();
   let timeoutId: number | undefined;
   if (timeout) {
@@ -44,14 +44,16 @@ export function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
     };
   }
   // TODO: Add "retry" option.
-  return fp.taskEither.tryCatch(() => {
+  try {
     const options = {
       document,
       signal: controller.signal,
       variables,
     } as unknown as RequestExtendedOptions<TVars, TData>;
-    return (client ? client.request(options) : request(options)).finally(() => {
-      clearTimeout(timeoutId);
-    });
-  }, e => e as ClientError | TError);
+    return Result.ok(await (client ? client.request(options) : request(options)));
+  } catch (e) {
+    return Result.err(e as ClientError | TError);
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }

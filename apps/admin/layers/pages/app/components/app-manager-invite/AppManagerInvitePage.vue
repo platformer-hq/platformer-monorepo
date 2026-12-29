@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { InviteToManageDocument } from './operations';
 
@@ -50,21 +50,19 @@ const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
-const { isLoading, mutate: invite } = useFpMutation({
+const { isLoading, mutate: invite } = useResultMutation({
   key: [InviteToManageDocument],
-  mutation(options: {
+  async mutation(options: {
     appId: number;
     userId: number;
     role: LocalAppManagementInviteRole;
   }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(InviteToManageDocument, {
-        appId: options.appId,
-        role: localAppManagementInviteRoleToApi(options.role),
-        userId: options.userId,
-      }),
-      fp.taskEither.map(r => r.createAppManagementInvite),
-    );
+    const result = await apiGqlRequest(InviteToManageDocument, {
+      appId: options.appId,
+      role: localAppManagementInviteRoleToApi(options.role),
+      userId: options.userId,
+    });
+    return result.ok ? Result.ok(result.data.createAppManagementInvite) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

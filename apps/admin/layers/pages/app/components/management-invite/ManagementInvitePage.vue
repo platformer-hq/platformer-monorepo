@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 import * as v from 'valibot';
 
 import { RespondManagementInviteDocument } from './operations';
@@ -51,16 +51,14 @@ const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const { setData: setManagementInvitesPageQueryData } = useManagementInvitesPageQueryMeta();
 const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
-const { isLoading: isResponding, mutate: respondInvite } = useFpMutation({
+const { isLoading: isResponding, mutate: respondInvite } = useResultMutation({
   key: [RespondManagementInviteDocument],
-  mutation(options: { accept: boolean; inviteId: number }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(RespondManagementInviteDocument, {
-        accept: options.accept,
-        inviteId: options.inviteId,
-      }),
-      fp.taskEither.map(r => r.respondAppManagementInvite),
-    );
+  async mutation(options: { accept: boolean; inviteId: number }, { apiGqlRequest }) {
+    const result = await apiGqlRequest(RespondManagementInviteDocument, {
+      accept: options.accept,
+      inviteId: options.inviteId,
+    });
+    return result.ok ? Result.ok(result.data.respondAppManagementInvite) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

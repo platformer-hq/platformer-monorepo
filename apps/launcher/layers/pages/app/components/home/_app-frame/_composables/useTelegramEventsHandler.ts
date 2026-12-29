@@ -6,7 +6,6 @@ import {
   type RGB,
 } from '@tma.js/sdk-vue';
 import { useEventListener } from '@vueuse/core';
-import * as fp from 'fp-ts';
 import * as v from 'valibot';
 
 type AnyColor = KnownThemeParamsKey | RGB | string;
@@ -134,15 +133,15 @@ export function useTelegramEventsHandler(options: {
       // The event was sent from the Telegram application. Pass it to the wrapped mini app.
       return wnd.postMessage(data, toValue(options.iframeOrigin));
     }
-    fp.function.pipe(
-      parseTelegramEvent(data),
-      fp.either.map(({ eventData, eventType }) => {
-        if (isContainerReady) {
-          handleContainerReadyEvent(eventType, eventData);
-        } else {
-          handleContainerLoadingEvent(eventType, eventData);
-        }
-      }),
-    );
+    const parseResult = parseTelegramEvent(data);
+    if (!parseResult.ok) {
+      return;
+    }
+    const { eventData, eventType } = parseResult.data;
+    if (isContainerReady) {
+      handleContainerReadyEvent(eventType, eventData);
+    } else {
+      handleContainerLoadingEvent(eventType, eventData);
+    }
   });
 }

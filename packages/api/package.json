@@ -12,7 +12,7 @@
   "dependencies": {
     "@graphql-typed-document-node/core": "^3.2.0",
     "@workspace/graphql": "workspace:*",
-    "fp-ts": "^2.16.11",
+    "@workspace/result": "workspace:*",
     "graphql-request": "^7.4.0",
     "valibot": "^1.6.0"
   },

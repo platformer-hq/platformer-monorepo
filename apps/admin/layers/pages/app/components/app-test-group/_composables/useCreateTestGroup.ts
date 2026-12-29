@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { CreateTestGroupDocument } from '../operations';
 
@@ -10,9 +10,9 @@ export function useCreateTestGroup() {
   const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
   const router = useRouter();
 
-  return useFpMutation({
+  return useResultMutation({
     key: [CreateTestGroupDocument],
-    mutation(options: {
+    async mutation(options: {
       appId: number;
       title: string;
       enabled: boolean;
@@ -20,17 +20,15 @@ export function useCreateTestGroup() {
       platformIds: number[];
       userIds: number[];
     }, { apiGqlRequest }) {
-      return fp.function.pipe(
-        apiGqlRequest(CreateTestGroupDocument, {
-          appId: options.appId,
-          enabled: options.enabled,
-          platformIds: options.platformIds,
-          title: options.title,
-          url: options.url,
-          userIds: options.userIds,
-        }),
-        fp.taskEither.map(r => r.createAppTestGroup),
-      );
+      const result = await apiGqlRequest(CreateTestGroupDocument, {
+        appId: options.appId,
+        enabled: options.enabled,
+        platformIds: options.platformIds,
+        title: options.title,
+        url: options.url,
+        userIds: options.userIds,
+      });
+      return result.ok ? Result.ok(result.data.createAppTestGroup) : result;
     },
     onError() {
       hapticNotificationOccurred('error');

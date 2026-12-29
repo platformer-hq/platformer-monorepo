@@ -35,7 +35,7 @@ const { t } = useI18n({
 const platform = useTmaPlatform();
 const { options: queryOptions, setData: setQueryData } = usePrivacyPageQueryMeta();
 const { data: pageData, isPending: isLoadingPageData } = useQuery(queryOptions);
-const { isLoading: isUpdating, mutate: updatePermissions } = useFpMutation({
+const { isLoading: isUpdating, mutate: updatePermissions } = useResultMutation({
   mutation(
     options: { canAcceptAppTransfers: boolean; canBeInvitedToManage: boolean },
     { apiGqlRequest },

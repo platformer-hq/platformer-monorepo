@@ -18,7 +18,7 @@ const { t } = useI18n({
   },
 });
 const isPageEntered = useIsPageEntered(PageNames.CreateApp);
-const { isLoading: isCreatingApp, mutate: createApp } = useFpMutation({
+const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
   key: [CreateAppDocument],
   mutation(options: { title: string }, { apiGqlRequest }) {
     return apiGqlRequest(CreateAppDocument, { title: options.title });

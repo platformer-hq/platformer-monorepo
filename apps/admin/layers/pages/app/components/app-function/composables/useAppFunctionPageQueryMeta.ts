@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AppFunctionsPageDataDocument } from '../operations';
 
@@ -6,34 +6,32 @@ export function useAppFunctionPageQueryMeta() {
   return useParametrizedQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((options: { appId: number; fnId?: number }) => ({
       key: [AppFunctionsPageDataDocument, options.appId, options.fnId || 0],
-      query: throwify(() => {
-        return fp.function.pipe(
-          apiGqlRequest(AppFunctionsPageDataDocument, {
+      async query() {
+        const { app, appFunction } = Result.unwrap(
+          await apiGqlRequest(AppFunctionsPageDataDocument, {
             appId: options.appId,
             funcId: options.fnId || 0,
             skipFuncData: options.fnId === undefined,
           }),
-          fp.taskEither.map(({ app, appFunction }) => {
-            return app
-              ? {
-                currentUserRole: apiAppRoleToLocal(app.currentUserRole),
-                function: appFunction
-                  ? {
-                    code: appFunction.code,
-                    enabled: appFunction.enabled,
-                    id: appFunction.id,
-                    name: appFunction.name,
-                  }
-                  : null,
-                limits: {
-                  maxCodeLength: app.limits.functions.maxCodeLength || undefined,
-                  maxNameLength: app.limits.functions.maxNameLength || undefined,
-                },
-              }
-              : null;
-          }),
         );
-      }),
+        return app
+          ? {
+            currentUserRole: apiAppRoleToLocal(app.currentUserRole),
+            function: appFunction
+              ? {
+                code: appFunction.code,
+                enabled: appFunction.enabled,
+                id: appFunction.id,
+                name: appFunction.name,
+              }
+              : null,
+            limits: {
+              maxCodeLength: app.limits.functions.maxCodeLength || undefined,
+              maxNameLength: app.limits.functions.maxNameLength || undefined,
+            },
+          }
+          : null;
+      },
     }));
   });
 }

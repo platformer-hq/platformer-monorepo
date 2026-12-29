@@ -4,29 +4,31 @@ import type { MethodName } from '../types';
 import { parsePlatformerEvent } from './parsePlatformerEvent';
 
 it('should return undefined if value is not an object', () => {
-  expect(parsePlatformerEvent(null)).toMatchObject({ right: undefined });
-  expect(parsePlatformerEvent('')).toMatchObject({ right: undefined });
-  expect(parsePlatformerEvent(123)).toMatchObject({ right: undefined });
+  expect(parsePlatformerEvent(null)).toMatchObject({ data: undefined, ok: true });
+  expect(parsePlatformerEvent('')).toMatchObject({ data: undefined, ok: true });
+  expect(parsePlatformerEvent(123)).toMatchObject({ data: undefined, ok: true });
 });
 
 it('should return undefined if value contains "event" field missing "platformer:" prefix', () => {
-  expect(parsePlatformerEvent({})).toMatchObject({ right: undefined });
-  expect(parsePlatformerEvent({ event: 'platformer' })).toMatchObject({ right: undefined });
+  expect(parsePlatformerEvent({})).toMatchObject({ data: undefined, ok: true });
+  expect(parsePlatformerEvent({ event: 'platformer' })).toMatchObject({ data: undefined, ok: true });
 });
 
 it('should return unknown-method error if passed method is unknown', () => {
   expect(parsePlatformerEvent({ event: 'platformer:getMoney', requestId: '1' })).toMatchObject({
-    left: {
+    error: {
       kind: 'unknown-method',
       name: 'platformer:getMoney',
       requestId: '1',
     },
+    ok: false,
   });
 });
 
 it('should return request-id-missing error if request id is missing', () => {
   expect(parsePlatformerEvent({ event: 'platformer:setLocation' })).toMatchObject({
-    left: { kind: 'request-id-missing' },
+    error: { kind: 'request-id-missing' },
+    ok: false,
   });
 });
 
@@ -76,13 +78,14 @@ describe('testing params malformed error', () => {
   }[])('$name', ({ cases, name }) => {
     it.each(cases)('$title', ({ issues, params }) => {
       expect(parsePlatformerEvent({ event: name, params, requestId: '1' })).toMatchObject({
-        left: {
+        error: {
           error: expect.objectContaining({
             issues: issues.map(issue => expect.objectContaining(issue)),
           }),
           kind: 'params-malformed',
           requestId: '1',
         },
+        ok: false,
       });
     });
   });
@@ -96,11 +99,12 @@ describe('testing correct data', () => {
     },
   ])('$name', ({ name, params }) => {
     expect(parsePlatformerEvent({ event: name, params, requestId: '1' })).toMatchObject({
-      right: {
+      data: {
         event: name,
         params,
         requestId: '1',
       },
+      ok: true,
     });
   });
 });

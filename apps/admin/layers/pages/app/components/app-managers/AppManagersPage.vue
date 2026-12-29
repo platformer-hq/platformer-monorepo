@@ -46,7 +46,7 @@ const { t } = useI18n({
 const navigateToUserSelection = useNavigateToUserSelectionPage();
 const queryMeta = useAppManagersPageQueryMeta();
 const { data, isPending } = useQuery(() => queryMeta.options(props.appId));
-const { isLoading: isRevokingInvite, mutate: revokeManageInvite } = useFpMutation({
+const { isLoading: isRevokingInvite, mutate: revokeManageInvite } = useResultMutation({
   key: [RevokeManageInviteDocument],
   mutation(options: { inviteId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RevokeManageInviteDocument, { inviteId: options.inviteId });

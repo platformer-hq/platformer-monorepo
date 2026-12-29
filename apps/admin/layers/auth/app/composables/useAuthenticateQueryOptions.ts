@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AuthenticateDocument } from './_api/operations';
 
@@ -7,14 +7,14 @@ export function useAuthenticateQueryOptions() {
   const { initDataRaw } = useTmaStore();
   return defineQueryOptions({
     key: [AuthenticateDocument],
-    query: throwify(() => {
-      return fp.function.pipe(
-        request(AuthenticateDocument, { initData: initDataRaw }),
-        fp.taskEither.map(({ authenticateTelegram }) => ({
-          expiresAt: new Date(authenticateTelegram.expiresAt),
-          token: authenticateTelegram.token,
-        })),
+    async query() {
+      const { authenticateTelegram } = Result.unwrap(
+        await request(AuthenticateDocument, { initData: initDataRaw }),
       );
-    }),
+      return {
+        expiresAt: new Date(authenticateTelegram.expiresAt),
+        token: authenticateTelegram.token,
+      };
+    },
   });
 }

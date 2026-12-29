@@ -28,7 +28,7 @@ const { t } = useI18n({
 const isPageEntered = useIsCurrentPageEntered();
 const { options: queryOptions, setData: setQueryData } = useAppTgIntegrationPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
-const { isLoading: isUpdatingApp, mutate: updateApp } = useFpMutation({
+const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
   key: [UpdateAppTelegramDataDocument],
   mutation(options: { appId: number; botId?: number }, { apiGqlRequest }) {
     return apiGqlRequest(UpdateAppTelegramDataDocument, {

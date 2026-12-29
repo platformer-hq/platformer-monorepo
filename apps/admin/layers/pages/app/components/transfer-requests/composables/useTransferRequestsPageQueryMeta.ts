@@ -1,15 +1,13 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { TransferRequestsPageDataDocument } from '../operations';
 
 export function useTransferRequestsPageQueryMeta() {
   return useNonParametrizedQueryMeta(({ apiGqlRequest }) => defineQueryOptions({
     key: [TransferRequestsPageDataDocument],
-    query: throwify(() => {
-      return fp.function.pipe(
-        apiGqlRequest(TransferRequestsPageDataDocument, {}),
-        fp.taskEither.map(r => r.currentUser.appTransferRequests),
-      );
-    }),
+    async query() {
+      const data = Result.unwrap(await apiGqlRequest(TransferRequestsPageDataDocument, {}));
+      return data.currentUser.appTransferRequests;
+    },
   }));
 }

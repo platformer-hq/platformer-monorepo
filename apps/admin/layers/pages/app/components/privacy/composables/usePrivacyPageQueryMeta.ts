@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { PrivacyPageDataDocument } from '../operations';
 
@@ -6,16 +6,12 @@ export function usePrivacyPageQueryMeta() {
   return useNonParametrizedQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions({
       key: [PrivacyPageDataDocument],
-      query() {
-        return throwifyAnyEither(
-          fp.function.pipe(
-            apiGqlRequest(PrivacyPageDataDocument, {}),
-            fp.taskEither.map(({ currentUser }) => ({
-              canAcceptAppTransfers: currentUser.canAcceptAppTransfers,
-              canBeInvitedToManage: currentUser.canBeInvitedToManage,
-            })),
-          ),
-        );
+      async query() {
+        const { currentUser } = Result.unwrap(await apiGqlRequest(PrivacyPageDataDocument, {}));
+        return {
+          canAcceptAppTransfers: currentUser.canAcceptAppTransfers,
+          canBeInvitedToManage: currentUser.canBeInvitedToManage,
+        };
       },
     });
   });

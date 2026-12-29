@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 import * as v from 'valibot';
 
 import { RespondAppTransferRequestDocument } from './operations';
@@ -42,16 +42,14 @@ const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const { setData: setTransferRequestsPageQueryData } = useTransferRequestsPageQueryMeta();
 const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
-const { isLoading: isResponding, mutate: respondRequest } = useFpMutation({
+const { isLoading: isResponding, mutate: respondRequest } = useResultMutation({
   key: [RespondAppTransferRequestDocument],
-  mutation(options: { accept: boolean; requestId: number }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(RespondAppTransferRequestDocument, {
-        accept: options.accept,
-        requestId: options.requestId,
-      }),
-      fp.taskEither.map(r => r.respondAppTransferRequest),
-    );
+  async mutation(options: { accept: boolean; requestId: number }, { apiGqlRequest }) {
+    const result = await apiGqlRequest(RespondAppTransferRequestDocument, {
+      accept: options.accept,
+      requestId: options.requestId,
+    });
+    return result.ok ? Result.ok(result.data.respondAppTransferRequest) : result;
   },
   onError() {
     hapticNotificationOccurred('error');

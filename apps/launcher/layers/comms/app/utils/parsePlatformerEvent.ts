@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 import * as v from 'valibot';
 
 import type { MethodName, MethodParams, MethodsMap } from '../types';
@@ -25,13 +25,13 @@ const eventSchema = v.variant('event', [
 /**
  * Parses incoming data as a Platformer event.
  * @param data - data to parse.
- * @returns Either an error or parsed event data.
+ * @returns Result with the parsed event data or the error.
  */
-export function parsePlatformerEvent(data: unknown): fp.either.Either<(
+export function parsePlatformerEvent(data: unknown): Result<AnyEvent | undefined, (
   | { kind: 'unknown-method'; name: string; requestId: string }
   | { kind: 'params-malformed'; error: v.ValiError<typeof eventSchema>; requestId: string }
   | { kind: 'request-id-missing' }
-), AnyEvent | undefined> {
+)> {
   const dataObjParseResult = v.safeParse(
     v.pipe(
       v.union([
@@ -45,27 +45,27 @@ export function parsePlatformerEvent(data: unknown): fp.either.Either<(
     data,
   );
   if (!dataObjParseResult.success) {
-    return fp.either.right(undefined);
+    return Result.ok(undefined);
   }
   const dataObj = dataObjParseResult.output;
   const knownEventParseResult = v.safeParse(eventSchema, dataObj);
   if (knownEventParseResult.success) {
-    return fp.either.right(knownEventParseResult.output);
+    return Result.ok(knownEventParseResult.output);
   }
   if (!v.is(v.looseObject({ requestId: v.string() }), dataObj)) {
-    return fp.either.left({ kind: 'request-id-missing' });
+    return Result.err({ kind: 'request-id-missing' });
   }
   const knownEvents: Record<MethodName, 1> = {
     'platformer:callAppFunction': 1,
   };
   if (!(dataObj.event in knownEvents)) {
-    return fp.either.left({
+    return Result.err({
       kind: 'unknown-method',
       name: dataObj.event,
       requestId: dataObj.requestId,
     });
   }
-  return fp.either.left({
+  return Result.err({
     error: new v.ValiError(knownEventParseResult.issues),
     kind: 'params-malformed',
     requestId: dataObj.requestId,

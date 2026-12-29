@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { UpdateAppDocument } from './operations';
 
@@ -71,21 +71,19 @@ const isPageEntered = useIsCurrentPageEntered();
 //#region Requests.
 const { options: pageDataOptions, setData: setPageData } = useAppGeneralPageQueryMeta();
 const { data: pageData } = useQuery(() => pageDataOptions(props.appId));
-const { isLoading: isUpdatingApp, mutate: updateApp } = useFpMutation({
+const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
   key: [UpdateAppDocument],
-  mutation(options: {
+  async mutation(options: {
     appId: number;
     privacy: LocalAppPrivacy;
     title: string;
   }, { apiGqlRequest }) {
-    return fp.function.pipe(
-      apiGqlRequest(UpdateAppDocument, {
-        appId: options.appId,
-        privacy: localAppPrivacyToApi(options.privacy),
-        title: options.title,
-      }),
-      fp.taskEither.map(response => response.updateApp),
-    );
+    const result = await apiGqlRequest(UpdateAppDocument, {
+      appId: options.appId,
+      privacy: localAppPrivacyToApi(options.privacy),
+      title: options.title,
+    });
+    return result.ok ? Result.ok(result.data.updateApp) : result;
   },
   onError() {
     // TODO: popup

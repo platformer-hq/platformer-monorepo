@@ -1,4 +1,4 @@
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AppSplashScreenPageDataDocument } from '../operations';
 
@@ -6,16 +6,12 @@ export function useAppSplashScreenPageQueryMeta() {
   return useParametrizedQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppSplashScreenPageDataDocument, appId],
-      query() {
-        return throwifyAnyEither(
-          fp.function.pipe(
-            apiGqlRequest(AppSplashScreenPageDataDocument, { appId }),
-            fp.taskEither.map(r => ({
-              iconUrl: r.app?.splashScreenIconUrl || undefined,
-              // iconUrl: null,
-            })),
-          ),
-        );
+      async query() {
+        const data = Result.unwrap(await apiGqlRequest(AppSplashScreenPageDataDocument, { appId }));
+        return {
+          iconUrl: data.app?.splashScreenIconUrl || undefined,
+          // iconUrl: null,
+        };
       },
     }));
   });

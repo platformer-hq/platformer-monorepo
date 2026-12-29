@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import * as fp from 'fp-ts';
+import { Result } from '@workspace/result';
 
 import { AccountPageDataDocument } from './operations';
 
@@ -53,26 +53,22 @@ const { locale, setLocale, t } = useI18n({
 const request = useMakeApiGqlRequest();
 const { data, isPending } = useQuery({
   key: [AccountPageDataDocument],
-  query: throwify(() => {
-    return fp.function.pipe(
-      request(AccountPageDataDocument, {}),
-      fp.taskEither.map(({ currentUser }) => {
-        const { telegramData } = currentUser;
-        return {
-          id: currentUser.id,
-          name: currentUser.name,
-          telegramData: telegramData
-            ? {
-              firstName: telegramData.firstName || undefined,
-              id: telegramData.id || undefined,
-              lastName: telegramData.lastName || undefined,
-              login: telegramData.login || undefined,
-            }
-            : undefined,
-        };
-      }),
-    );
-  }),
+  async query() {
+    const { currentUser } = Result.unwrap(await request(AccountPageDataDocument, {}));
+    const { telegramData } = currentUser;
+    return {
+      id: currentUser.id,
+      name: currentUser.name,
+      telegramData: telegramData
+        ? {
+          firstName: telegramData.firstName || undefined,
+          id: telegramData.id || undefined,
+          lastName: telegramData.lastName || undefined,
+          login: telegramData.login || undefined,
+        }
+        : undefined,
+    };
+  },
 });
 
 const sections = computed(() => {
@@ -102,7 +98,7 @@ const sections = computed(() => {
 const saveLocale = async (locale: 'ru' | 'en') => {
   await Promise.all([
     setLocale(locale),
-    csSaveLocale(locale)(),
+    csSaveLocale(locale),
   ]);
 };
 </script>
