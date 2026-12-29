@@ -1,9 +1,8 @@
-import type { GqlRequestOptions } from '@workspace/graphql';
-import { gqlRequest } from '@workspace/graphql';
 import { Result } from '@workspace/result';
 import { ClientError, type Variables } from 'graphql-request';
 
 import { ApiGraphQLResponseError } from './ApiGraphQLResponseError.js';
+import { gqlRequest, type GqlRequestOptions } from './gqlRequest.js';
 
 /**
  * Performs a GraphQL request using specified client.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { hapticFeedback } from '@tma.js/sdk-vue';
-import { TimeoutError } from '@workspace/graphql';
+import { TimeoutError } from '@workspace/api';
 
 import prerenderScriptUrl from '@/scripts/prerender?iife-url';
 
