@@ -387,9 +387,9 @@ importers:
       '@workspace/api':
         specifier: workspace:*
         version: link:../../packages/api
-      '@workspace/errors':
+      '@workspace/graphql':
         specifier: workspace:*
-        version: link:../../packages/errors
+        version: link:../../packages/graphql
       '@workspace/icons':
         specifier: workspace:*
         version: link:../../packages/icons
@@ -610,25 +610,6 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  packages/errors:
-    dependencies:
-      error-kid:
-        specifier: ^2.0.0
-        version: 2.0.0
-    devDependencies:
-      '@workspace/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@workspace/tsconfigs':
-        specifier: workspace:*
-        version: link:../tsconfigs
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
   packages/eslint-config:
     dependencies:
       '@nuxt/eslint-config':
@@ -662,9 +643,9 @@ importers:
       '@graphql-typed-document-node/core':
         specifier: ^3.0.0
         version: 3.2.0(graphql@16.12.0)
-      '@workspace/errors':
-        specifier: workspace:*
-        version: link:../errors
+      error-kid:
+        specifier: ^2.0.0
+        version: 2.0.0
       fp-ts:
         specifier: ^2.0.0
         version: 2.16.11

@@ -1,5 +1,4 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { TimeoutError } from '@workspace/errors';
 import * as fp from 'fp-ts';
 import {
   request,
@@ -8,6 +7,8 @@ import {
   type RequestExtendedOptions,
   type Variables,
 } from 'graphql-request';
+
+import { TimeoutError } from './TimeoutError.js';
 
 export interface GqlRequestOptions<TData, TVars extends Variables> {
   client?: GraphQLClient;
