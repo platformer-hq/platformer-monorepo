@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { hapticFeedback, retrieveLaunchParamsFp, retrieveRawInitDataFp, retrieveRawLaunchParamsFp, type LaunchParams } from '@tma.js/sdk-vue';
+import { hapticFeedback } from '@tma.js/sdk-vue';
 import { TimeoutError } from '@workspace/errors';
-import * as fp from 'fp-ts';
 
 import prerenderScriptUrl from '@/scripts/prerender?iife-url';
+
+import type { HashLaunchParams } from '@/utils/retrieveLaunchParamsFromHash';
 
 import AppFrame from './_app-frame/AppFrame.vue';
 import { useAppData } from './_composables/useAppData';
@@ -23,7 +24,9 @@ useHead({
 
 const launcherOptions = useLauncherOptions();
 
-const launchParams = ref<LaunchParams>();
+// Launch parameters are retrieved in the "init" plugin before the router corrupts the hash part.
+const { $init } = useNuxtApp();
+const launchParams = shallowRef<HashLaunchParams['parsed']>();
 const launchParamsRaw = ref<string>();
 const initDataRaw = ref<string>();
 const frameSrc = ref<{ kind: 'original' | 'fallback'; src: string }>();
@@ -116,27 +119,9 @@ const { refetch: refetchAppUrl } = useAppUrl({
 });
 
 onMounted(() => {
-  fp.function.pipe(
-    fp.either.Do,
-    fp.either.bindW('launchParams', retrieveLaunchParamsFp),
-    fp.either.bindW('launchParamsRaw', retrieveRawLaunchParamsFp),
-    fp.either.bindW('initData', () => {
-      return fp.function.pipe(
-        retrieveRawInitDataFp(),
-        fp.either.map(fp.option.match(() => '', v => v)),
-      );
-    }),
-    fp.either.match(
-      e => {
-        state.value = { error: e, kind: 'init-data-missing' };
-      },
-      result => {
-        launchParams.value = result.launchParams;
-        launchParamsRaw.value = result.launchParamsRaw;
-        initDataRaw.value = result.initData;
-      },
-    ),
-  );
+  launchParams.value = $init.launchParams.parsed;
+  launchParamsRaw.value = $init.launchParams.raw;
+  initDataRaw.value = $init.launchParams.initDataRaw;
 });
 
 const hapticError = () => hapticFeedback.notificationOccurred.ifAvailable('error');
