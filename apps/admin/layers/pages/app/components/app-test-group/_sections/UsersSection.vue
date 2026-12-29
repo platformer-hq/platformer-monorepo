@@ -11,16 +11,16 @@ const users = defineModel<{ id: number; name: string }[]>({ required: true });
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Users',
       add: 'Add users',
       empty: 'No users selected',
       footer: 'A list of users to which this test group URL will be applied',
+      title: 'Users',
     },
     ru: {
-      title: 'Пользователи',
       add: 'Добавить пользователей',
       empty: 'Пользователи не выбраны',
       footer: 'Список пользователей, к которым будет применён URL тестовой группы',
+      title: 'Пользователи',
     },
   },
 });

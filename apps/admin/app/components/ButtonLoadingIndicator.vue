@@ -2,11 +2,11 @@
 defineProps<{ show?: boolean }>();
 
 const transition = createReversibleTransition({
-  animatedProperties({ transition, el }) {
+  animatedProperties({ el, transition }) {
     return reverseTransitionKeyframesIfLeave({
+      marginLeft: ['0px', '8px', '8px'],
       opacity: [0, 0, 1],
       transform: ['scale(0.93)', 'scale(1)'],
-      marginLeft: ['0px', '8px', '8px'],
       width: ['0px', el.clientWidth + 'px'],
     }, transition);
   },

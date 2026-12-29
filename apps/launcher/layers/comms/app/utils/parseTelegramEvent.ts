@@ -14,8 +14,8 @@ export function parseTelegramEvent(data: unknown) {
         v.looseObject({}),
       ]),
       v.looseObject({
-        eventType: v.string(),
         eventData: v.optional(v.unknown()),
+        eventType: v.string(),
       }),
     ),
     data,

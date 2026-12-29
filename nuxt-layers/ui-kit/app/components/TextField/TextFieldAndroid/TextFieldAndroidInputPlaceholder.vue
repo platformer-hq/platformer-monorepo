@@ -2,7 +2,7 @@
 import type {
   TypographyAndroidVariant,
   TypographyAndroidWeight,
-} from '#ui-kit/components/Typography/TypographyAndroid/TypographyAndroid.vue';
+} from '~ui-kit/components/Typography/TypographyAndroid/TypographyAndroid.vue';
 
 export interface TextFieldAndroidInputPlaceholderProps {
   fontVariant?: TypographyAndroidVariant;
@@ -14,7 +14,7 @@ defineProps<TextFieldAndroidInputPlaceholderProps>();
 
 <template>
   <TypographyAndroid
-    class="tgui-text-field-android-input-placeholder"
+    :class="cn.root"
     :variant="fontVariant"
     :weight="fontWeight"
   >
@@ -22,13 +22,16 @@ defineProps<TextFieldAndroidInputPlaceholderProps>();
   </TypographyAndroid>
 </template>
 
-<style>
-.tgui-text-field-android-input-placeholder {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 0;
-  pointer-events: none;
-  color: var(--tgui-text-field-android-input-placeholder-color, #8E8E93);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: var(--text-field-placeholder-display, block);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 0;
+    pointer-events: none;
+    color: var(--tgui-text-field-android-input-placeholder-color);
+  }
 }
 </style>

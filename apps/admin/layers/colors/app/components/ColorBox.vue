@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue';
 
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 import type { UseColorBoxProps, UseColorBoxColor } from './UseColorBox.vue';
 

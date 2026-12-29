@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-splash-screen',
+  name: PageNames.AppSplashScreen,
   validate: validateParamsAppId,
 });
 

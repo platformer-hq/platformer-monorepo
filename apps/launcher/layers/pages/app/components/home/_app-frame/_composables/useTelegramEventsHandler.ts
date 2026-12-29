@@ -1,5 +1,9 @@
 import {
-  miniApp, postEvent, type KnownThemeParamsKey, type MethodName, type RGB,
+  miniApp,
+  postEvent,
+  type KnownThemeParamsKey,
+  type MethodName,
+  type RGB,
 } from '@tma.js/sdk-vue';
 import { useEventListener } from '@vueuse/core';
 import * as fp from 'fp-ts';
@@ -32,9 +36,9 @@ export function useTelegramEventsHandler(options: {
       const initialColors = toValue(options.initialColors);
       const requestNames = new Set(pausedRequests.map(r => r.eventType));
       const uiColors = [
-        { component: 'header' as const, color: initialColors.header },
-        { component: 'background' as const, color: initialColors.background },
-        { component: 'bottomBar' as const, color: initialColors.bottomBar },
+        { color: initialColors.header, component: 'header' as const },
+        { color: initialColors.background, component: 'background' as const },
+        { color: initialColors.bottomBar, component: 'bottomBar' as const },
       ].filter(({ component }) => {
         if (component === 'header') {
           return !requestNames.has('web_app_set_header_color');
@@ -51,9 +55,9 @@ export function useTelegramEventsHandler(options: {
         (postEvent as any)(request.eventType, request.eventData);
       });
       // Run UI related requests.
-      uiColors.forEach(({ component, color }) => {
+      uiColors.forEach(({ color, component }) => {
         try {
-          console.log('Restoring UI color', { component, color });
+          console.log('Restoring UI color', { color, component });
           if (component === 'header') {
             miniApp.setHeaderColor.ifAvailable(color);
             return;
@@ -89,8 +93,8 @@ export function useTelegramEventsHandler(options: {
       return (postEvent as any)(eventType, eventData);
     }
 
-    console.log('Delaying call until the app is ready:', { eventType, eventData });
-    pausedRequests.push({ eventType, eventData });
+    console.log('Delaying call until the app is ready:', { eventData, eventType });
+    pausedRequests.push({ eventData, eventType });
   };
 
   const handleContainerReadyEvent = (eventType: string, eventData: unknown) => {
@@ -132,7 +136,7 @@ export function useTelegramEventsHandler(options: {
     }
     fp.function.pipe(
       parseTelegramEvent(data),
-      fp.either.map(({ eventType, eventData }) => {
+      fp.either.map(({ eventData, eventType }) => {
         if (isContainerReady) {
           handleContainerReadyEvent(eventType, eventData);
         } else {

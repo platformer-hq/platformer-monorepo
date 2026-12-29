@@ -28,6 +28,9 @@ export function useUpdateTestGroup(appId: number) {
         fp.taskEither.map(r => r.updateAppTestGroup),
       );
     },
+    onError() {
+      hapticNotificationOccurred('error');
+    },
     onSuccess({ enabled, id, platforms, title, url, users }) {
       hapticNotificationOccurred('success');
 
@@ -43,8 +46,8 @@ export function useUpdateTestGroup(appId: number) {
                   enabled,
                   platformsCount: platforms.length,
                   title,
-                  usersCount: users.length,
                   url,
+                  usersCount: users.length,
                 }
                 : t
             )),
@@ -55,11 +58,8 @@ export function useUpdateTestGroup(appId: number) {
       // Update existing test group page data.
       setAppTestGroupPageQueryData({ appId, testGroupId: id }, prev => ({
         ...prev,
-        testGroup: { id, enabled, platformIds: platforms.map(p => p.id), title, users, url },
+        testGroup: { enabled, id, platformIds: platforms.map(p => p.id), title, url, users },
       }));
-    },
-    onError() {
-      hapticNotificationOccurred('error');
     },
   });
 }

@@ -1,14 +1,19 @@
 import path from 'node:path';
 
-function resolve(...p: string[]) {
-  return path.resolve(import.meta.dirname, ...p);
+function resolve(...filePath: string[]) {
+  return path.resolve(__dirname, ...filePath);
 }
 
 export default defineNuxtConfig({
+  $meta: {
+    name: 'api',
+  },
   alias: {
-    '#api': resolve('app'),
+    '~api': resolve('app'),
   },
   imports: {
-    dirs: [resolve('app/stores/*.ts')],
+    dirs: [
+      resolve('app/stores/*.ts'),
+    ],
   },
 });

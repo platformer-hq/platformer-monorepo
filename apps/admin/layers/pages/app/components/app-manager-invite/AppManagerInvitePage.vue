@@ -11,22 +11,38 @@ const userSelectionStore = useUserSelectionPageStore();
 const { t } = useI18n({
   messages: {
     en: {
-      'selectedUser.title': 'Selected user',
-      'role.title': 'Role',
-      'role.admin.title': 'Admin',
-      'role.admin.subtitle': 'Complete access over the application',
-      'role.member.title': 'Member',
-      'role.member.subtitle': 'Read-only access',
       invite: 'Invite',
+      role: {
+        admin: {
+          subtitle: 'Complete access over the application',
+          title: 'Admin',
+        },
+        member: {
+          subtitle: 'Read-only access',
+          title: 'Member',
+        },
+        title: 'Role',
+      },
+      selectedUser: {
+        title: 'Selected user',
+      },
     },
     ru: {
-      'selectedUser.title': 'Выбранный пользователь',
-      'role.title': 'Роль',
-      'role.admin.title': 'Администратор',
-      'role.admin.subtitle': 'Полный контроль над приложением',
-      'role.member.title': 'Участник',
-      'role.member.subtitle': 'Доступ только на чтение',
       invite: 'Пригласить',
+      role: {
+        admin: {
+          subtitle: 'Полный контроль над приложением',
+          title: 'Администратор',
+        },
+        member: {
+          subtitle: 'Доступ только на чтение',
+          title: 'Участник',
+        },
+        title: 'Роль',
+      },
+      selectedUser: {
+        title: 'Выбранный пользователь',
+      },
     },
   },
 });
@@ -34,7 +50,7 @@ const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
-const { mutate: invite, isLoading } = useFpMutation({
+const { isLoading, mutate: invite } = useFpMutation({
   key: [InviteToManageDocument],
   mutation(options: {
     appId: number;
@@ -50,6 +66,10 @@ const { mutate: invite, isLoading } = useFpMutation({
       fp.taskEither.map(r => r.createAppManagementInvite),
     );
   },
+  onError() {
+    hapticNotificationOccurred('error');
+    // TODO: Popup
+  },
   onSuccess({ from, id, role, to }, { appId }) {
     hapticNotificationOccurred('success');
     appManagersPageQueryMeta.setData(appId, prev => (
@@ -57,9 +77,9 @@ const { mutate: invite, isLoading } = useFpMutation({
         ? {
           ...prev,
           invites: [...prev.invites, {
+            from: from.name,
             id,
             role: apiAppManagementInviteRoleToLocal(role),
-            from: from.name,
             to,
           }],
         }
@@ -67,22 +87,17 @@ const { mutate: invite, isLoading } = useFpMutation({
     ));
     router.go(-1);
   },
-  onError() {
-    hapticNotificationOccurred('error');
-    // TODO: Popup
-  },
 });
 
-const { e } = bem('app-manager-invite-page');
 const user = userSelectionStore.selectedUsers![0]!;
 
 const roles = computed(() => [{
-  title: t('role.admin.title'),
   subtitle: t('role.admin.subtitle'),
+  title: t('role.admin.title'),
   value: LocalAppManagementInviteRole.Admin,
 }, {
-  title: t('role.member.title'),
   subtitle: t('role.member.subtitle'),
+  title: t('role.member.title'),
   value: LocalAppManagementInviteRole.Member,
 }]);
 const role = ref(LocalAppManagementInviteRole.Admin);
@@ -127,7 +142,7 @@ const role = ref(LocalAppManagementInviteRole.Admin);
               v-for="item in roles"
               :key="item.value"
               large
-              :class="e('role', platform.mapped)"
+              :class="platform.isMappedIos && cn.roleIos"
               :clickable="platform.isMappedAndroid"
               @click="role = item.value"
             >
@@ -180,14 +195,12 @@ const role = ref(LocalAppManagementInviteRole.Admin);
   </PageRoot>
 </template>
 
-<style lang="scss">
-@use "@/scss/mixins";
+<style lang="scss" module="cn">
+@use "~scss/mixins";
 
-.app-manager-invite-page {
-  &__role {
-    &--ios {
-      @include mixins.clickable();
-    }
+@layer components {
+  .roleIos {
+    @include mixins.clickable;
   }
 }
 </style>

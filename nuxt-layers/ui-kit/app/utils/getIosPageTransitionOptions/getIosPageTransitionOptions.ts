@@ -1,12 +1,18 @@
-import type { UsePageTransitionOptions } from '~ui-kit/composables/usePageTransition.js';
+import type {
+  UsePageTransitionOptions,
+  UsePageTransitionPageType,
+} from '~ui-kit/composables/usePageTransition';
 
-import './ios-page-transition.scss';
+import cn from './ios-page-transition.module.scss';
+
+const getClasses = (page: UsePageTransitionPageType) => {
+  return [cn.root, page === 'right' && cn.rootRight].filter(value => !!value) as string[];
+};
 
 export function getIosPageTransitionOptions(): Required<Pick<
   UsePageTransitionOptions,
   'afterEnter' | 'animate' | 'beforeAnimate'
 >> {
-  const { b } = bem('ios-page-transition');
   const animationOptions = { duration: 300, easing: 'ease-out' };
   const leftTransition = createReversibleTransition({
     animatedProperties: { transform: ['translateX(-100px)', 'translateX(0)'] },
@@ -18,16 +24,16 @@ export function getIosPageTransitionOptions(): Required<Pick<
   });
 
   return {
-    beforeAnimate({ el, page, transition }) {
-      el.classList.add(...b(page, transition).split(' '));
+    afterEnter({ el, page }) {
+      el.classList.remove(...getClasses(page));
     },
-    animate({ transition, page, el, done }) {
+    animate({ done, el, page, transition }) {
       (page === 'left' ? leftTransition : rightTransition)[
         transition === 'enter' ? 'onEnter' : 'onLeave'
       ](el, done);
     },
-    afterEnter({ el, page }) {
-      el.classList.remove(...b(page, 'enter').split(' '));
+    beforeAnimate({ el, page }) {
+      el.classList.add(...getClasses(page));
     },
   };
 }

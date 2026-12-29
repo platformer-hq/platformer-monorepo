@@ -3,7 +3,6 @@ defineProps<{
   error?: string;
 }>();
 
-const { b, e } = bem('app-function-page-error-section');
 </script>
 
 <template>
@@ -20,8 +19,8 @@ const { b, e } = bem('app-function-page-error-section');
     })"
     :css="false"
   >
-    <div v-if="error" :class="b()">
-      <AutoRoundedPanel :class="e('panel')">
+    <div v-if="error" class="pt-3">
+      <AutoRoundedPanel class="bg-(--destructive-opaque-bg-color) text-(--destructive-text-color) p-4">
         <AutoTypography variant="body">
           {{ error }}
         </AutoTypography>
@@ -29,15 +28,3 @@ const { b, e } = bem('app-function-page-error-section');
     </div>
   </Transition>
 </template>
-
-<style lang="scss">
-.app-function-page-error-section {
-  padding-top: 12px;
-
-  &__panel {
-    background-color: var(--destructive-opaque-bg-color);
-    color: var(--destructive-text-color);
-    padding: 16px;
-  }
-}
-</style>

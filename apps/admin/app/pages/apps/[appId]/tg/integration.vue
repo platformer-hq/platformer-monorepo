@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-tg-integration',
+  name: PageNames.AppTgIntegration,
   validate: validateParamsAppId,
 });
 

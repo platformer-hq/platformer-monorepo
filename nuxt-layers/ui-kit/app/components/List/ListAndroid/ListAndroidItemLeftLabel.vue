@@ -2,17 +2,19 @@
 </script>
 
 <template>
-  <TypographyAndroid variant="body" class="tgui-list-android-item-left-label">
+  <TypographyAndroid variant="body" :class="cn.root">
     <slot />
   </TypographyAndroid>
 </template>
 
-<style>
-.tgui-list-android-item-left-label {
-  padding-right: 16px;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  color: var(--tgui-list-android-item-left-label-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    padding-right: 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--tgui-list-android-item-left-label-color);
+  }
 }
 </style>

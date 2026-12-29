@@ -15,8 +15,8 @@ export function useAppFunctionsPageQueryMeta() {
                 ? ({
                   currentUserRole: apiAppRoleToLocal(r.app.currentUserRole),
                   functions: r.app.functions.map(fn => ({
-                    id: fn.id,
                     enabled: fn.enabled,
+                    id: fn.id,
                     name: fn.name,
                   })),
                   maxFunctionsCount: r.app.limits.functions.maxCount,

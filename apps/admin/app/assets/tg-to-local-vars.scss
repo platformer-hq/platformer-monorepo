@@ -19,6 +19,7 @@
   ) {
     --#{$name}: var(--tg-theme-#{$name});
   }
+
   @each $name in (
     "app-bg-color",
     "app-bottom-bar-color",
@@ -26,6 +27,7 @@
   ) {
     --#{$name}: var(--tg-#{$name});
   }
+
   @each $key, $fallback in (
     "section-bg-color": "bg-color",
     "accent-text-color": "link-color",

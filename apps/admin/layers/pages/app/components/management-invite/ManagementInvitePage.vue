@@ -7,35 +7,43 @@ import { RespondManagementInviteDocument } from './operations';
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Invite information',
       app: 'Application',
+      button: {
+        accept: 'Accept',
+        decline: 'Decline',
+      },
+      role: {
+        admin: 'Admin',
+        member: 'Member',
+        title: 'Role',
+      },
       sender: 'Sender',
-      'role.title': 'Role',
-      'role.admin': 'Admin',
-      'role.member': 'Member',
-      'button.accept': 'Accept',
-      'button.decline': 'Decline',
+      title: 'Invite information',
     },
     ru: {
-      title: 'Информация о приглашении',
       app: 'Приложение',
+      button: {
+        accept: 'Принять',
+        decline: 'Отклонить',
+      },
+      role: {
+        admin: 'Админ',
+        member: 'Участник',
+        title: 'Роль',
+      },
       sender: 'Отправитель',
-      'role.title': 'Роль',
-      'role.admin': 'Админ',
-      'role.member': 'Участник',
-      'button.accept': 'Принять',
-      'button.decline': 'Отклонить',
+      title: 'Информация о приглашении',
     },
   },
 });
 const { query } = useParsedQuery({
-  inviteId: v.pipe(v.string(), v.transform(Number)),
   app: v.pipe(v.string(), v.parseJson(), v.looseObject({
     id: v.number(),
     title: v.string(),
   })),
-  sender: v.pipe(v.string(), v.parseJson(), v.looseObject({ id: v.number(), name: v.string() })),
+  inviteId: v.pipe(v.string(), v.transform(Number)),
   role: v.enum(LocalAppManagementInviteRole),
+  sender: v.pipe(v.string(), v.parseJson(), v.looseObject({ id: v.number(), name: v.string() })),
 });
 const isPageEntered = useIsCurrentPageEntered();
 
@@ -43,30 +51,30 @@ const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const { setData: setManagementInvitesPageQueryData } = useManagementInvitesPageQueryMeta();
 const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
-const { mutate: respondInvite, isLoading: isResponding } = useFpMutation({
+const { isLoading: isResponding, mutate: respondInvite } = useFpMutation({
   key: [RespondManagementInviteDocument],
   mutation(options: { accept: boolean; inviteId: number }, { apiGqlRequest }) {
     return fp.function.pipe(
       apiGqlRequest(RespondManagementInviteDocument, {
-        inviteId: options.inviteId,
         accept: options.accept,
+        inviteId: options.inviteId,
       }),
       fp.taskEither.map(r => r.respondAppManagementInvite),
     );
-  },
-  onSuccess(_, { inviteId, accept }) {
-    hapticNotificationOccurred('success');
-    setManagementInvitesPageQueryData(data => data.filter(item => item.id !== inviteId));
-    if (accept) {
-      invalidateAppsPageQuery();
-    }
-    router.back();
   },
   onError() {
     hapticNotificationOccurred('error');
   },
   onSettled() {
     accept.value = undefined;
+  },
+  onSuccess(_, { accept, inviteId }) {
+    hapticNotificationOccurred('success');
+    setManagementInvitesPageQueryData(data => data.filter(item => item.id !== inviteId));
+    if (accept) {
+      invalidateAppsPageQuery();
+    }
+    router.back();
   },
 });
 //#endregion
@@ -75,10 +83,10 @@ const accept = ref<boolean>();
 
 const respond = (value: boolean) => {
   accept.value = value;
-  respondInvite({ inviteId: query.value.inviteId, accept: value });
+  respondInvite({ accept: value, inviteId: query.value.inviteId });
 };
 
-preloadRouteComponents({ name: PageNames.ManagementInvites });
+preloadManagementInvitesPage();
 </script>
 
 <template>

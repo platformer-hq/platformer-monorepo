@@ -14,11 +14,11 @@ type AnyEvent = {
 const eventSchema = v.variant('event', [
   v.looseObject({
     event: v.literal('platformer:callAppFunction'),
-    requestId: v.string(),
     params: v.strictObject({
       name: v.string(),
       params: v.unknown(),
     }),
+    requestId: v.string(),
   }),
 ]) satisfies v.BaseSchema<unknown, AnyEvent, v.BaseIssue<unknown>>;
 
@@ -66,8 +66,8 @@ export function parsePlatformerEvent(data: unknown): fp.either.Either<(
     });
   }
   return fp.either.left({
-    kind: 'params-malformed',
     error: new v.ValiError(knownEventParseResult.issues),
+    kind: 'params-malformed',
     requestId: dataObj.requestId,
   });
 }

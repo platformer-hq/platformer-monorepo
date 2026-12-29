@@ -37,53 +37,116 @@ defineEmits<{ retry: [] }>();
 const { t } = useI18n({
   messages: {
     en: {
-      'appNotFound.title': 'App not found',
-      'appNotFound.message': 'This application was not found',
-      'appDeviceInaccessible.title': 'Nothing here',
-      'appDeviceInaccessible.message': 'The application is inaccessible on your device',
-      'loading.title': 'Loading application',
-      'loading.gettingData.message': 'Getting app information',
-      'loading.waitingLoad.message': 'Waiting for the app to load',
-      defaultErrorTitle: 'Something went wrong',
+      apiError: {
+        known: {
+          message: 'Request error: {error}',
+        },
+        unknown: {
+          message: 'Unknown request error',
+        },
+      },
+      apiTimeout: {
+        message: 'Failed to get app information (timed out {timeout}ms)',
+      },
+      appDeviceInaccessible: {
+        message: 'The application is inaccessible on your device',
+        title: 'Nothing here',
+      },
+      appError: {
+        message: 'An unknown error occurred while loading the application',
+      },
+      appHttpUrl: {
+        error: {
+          message: 'Due to web restrictions, Platformer doesn\'t support HTTP links in web clients. Try using an HTTPS link or a different client',
+        },
+        title: 'HTTP URL detected',
+        warning: {
+          message: 'Due to web restrictions, Platformer doesn\'t support HTTP links, but can redirect you to them.\n\nIn this case Platformer\'s functionality will be unavailable',
+        },
+      },
+      appNotFound: {
+        message: 'This application was not found',
+        title: 'App not found',
+      },
+      appTimeout: {
+        message: 'The app took too long to load',
+      },
+      configInvalid: {
+        title: 'Incorrect launcher configuration',
+      },
       defaultErrorMessage: 'Unknown error occurred{error}',
-      'initDataMissing.title': 'Init data is missing',
-      'initDataMissing.message': 'It is the most likely that the application was launched improperly',
-      'configInvalid.title': 'Incorrect launcher configuration',
-      'apiTimeout.message': 'Failed to get app information (timed out {timeout}ms)',
-      'apiError.known.message': 'Request error: {error}',
-      'apiError.unknown.message': 'Unknown request error',
-      'appTimeout.message': 'The app took too long to load',
-      'appError.message': 'An unknown error occurred while loading the application',
-      'appHttpUrl.title': 'HTTP URL detected',
-      'appHttpUrl.error.message': 'Due to web restrictions, Platformer doesn\'t support HTTP links in web clients. Try using an HTTPS link or a different client',
-      'appHttpUrl.warning.message': 'Due to web restrictions, Platformer doesn\'t support HTTP links, but can redirect you to them.\n\nIn this case Platformer\'s functionality will be unavailable',
+      defaultErrorTitle: 'Something went wrong',
+      initDataMissing: {
+        message: 'It is the most likely that the application was launched improperly',
+        title: 'Init data is missing',
+      },
+      loading: {
+        gettingData: {
+          message: 'Getting app information',
+        },
+        title: 'Loading application',
+        waitingLoad: {
+          message: 'Waiting for the app to load',
+        },
+      },
     },
     ru: {
-      'appNotFound.title': 'Приложение не найдено',
-      'appNotFound.message': 'Это приложение не было найдено',
-      'appDeviceInaccessible.title': 'Тут пусто',
-      'appDeviceInaccessible.message': 'Приложение недоступно на Вашем устройстве',
-      'loading.title': 'Загрузка приложения',
-      'loading.gettingData.message': 'Получение информации о приложении',
-      'loading.waitingLoad.message': 'Ожидание загрузки приложения',
-      defaultErrorTitle: 'Что-то пошло не так',
+      apiError: {
+        known: {
+          message: 'Ошибка отправки запроса: {error}',
+        },
+        unknown: {
+          message: 'Неизвестная ошибка отправки запроса',
+        },
+      },
+      apiTimeout: {
+        message: 'Не удалось получить информацию о приложении (время истекло {timeout}мс)',
+      },
+      appDeviceInaccessible: {
+        message: 'Приложение недоступно на Вашем устройстве',
+        title: 'Тут пусто',
+      },
+      appError: {
+        message: 'Произошла неизвестная ошибка при загрузке приложения',
+      },
+      appHttpUrl: {
+        error: {
+          message: 'Из-за веб-ограничений, Платформер не поддерживает HTTP-ссылки в веб-клиентах. Попробуйте указать HTTPS-ссылку, или использовать другой клиент',
+        },
+        title: 'Обнаружена HTTP-ссылка',
+        warning: {
+          message: 'Платформер не поддерживает HTTP-ссылки из-за веб-ограничений, но может перенаправить Вас на них.\n\nВ этом случае функционал Платформера не будет доступен',
+        },
+      },
+      appNotFound: {
+        message: 'Это приложение не было найдено',
+        title: 'Приложение не найдено',
+      },
+      appTimeout: {
+        message: 'Загрузка приложения оказалась слишком долгой',
+      },
+      configInvalid: {
+        title: 'Некорректная настройка лаунчера',
+      },
       defaultErrorMessage: 'Произошла неизвестная ошибка{error}',
-      'initDataMissing.title': 'Данные инициализации отсутствуют',
-      'initDataMissing.message': 'Скорее всего приложение было запущено некорректно',
-      'configInvalid.title': 'Некорректная настройка лаунчера',
-      'apiTimeout.message': 'Не удалось получить информацию о приложении (время истекло {timeout}мс)',
-      'apiError.known.message': 'Ошибка отправки запроса: {error}',
-      'apiError.unknown.message': 'Неизвестная ошибка отправки запроса',
-      'appTimeout.message': 'Загрузка приложения оказалась слишком долгой',
-      'appError.message': 'Произошла неизвестная ошибка при загрузке приложения',
-      'appHttpUrl.error.message': 'Из-за веб-ограничений, Платформер не поддерживает HTTP-ссылки в веб-клиентах. Попробуйте указать HTTPS-ссылку, или использовать другой клиент',
-      'appHttpUrl.title': 'Обнаружена HTTP-ссылка',
-      'appHttpUrl.warning.message': 'Платформер не поддерживает HTTP-ссылки из-за веб-ограничений, но может перенаправить Вас на них.\n\nВ этом случае функционал Платформера не будет доступен',
+      defaultErrorTitle: 'Что-то пошло не так',
+      initDataMissing: {
+        message: 'Скорее всего приложение было запущено некорректно',
+        title: 'Данные инициализации отсутствуют',
+      },
+      loading: {
+        gettingData: {
+          message: 'Получение информации о приложении',
+        },
+        title: 'Загрузка приложения',
+        waitingLoad: {
+          message: 'Ожидание загрузки приложения',
+        },
+      },
     },
   },
 });
 
-const { b, e } = bem('launcher-state');
 const contentTransition = createReversibleTransition({
   animatedProperties: {
     maxHeight: ['0px', '260px'],
@@ -145,11 +208,6 @@ const texts = computed<
         ? state.error.response?.errors?.[0]?.message
         : undefined;
       return {
-        kind: 'server-error',
-        title: t('defaultErrorTitle'),
-        message: errorMessage
-          ? t('apiError.known.message', { error: errorMessage })
-          : t('apiError.unknown.message'),
         codes: ApiGraphQLResponseError.is(state.error)
           ? state.error.response.errors?.reduce<string[]>((acc, e) => {
             if (typeof e.extensions.code === 'string') {
@@ -158,6 +216,11 @@ const texts = computed<
             return acc;
           }, []) || []
           : [],
+        kind: 'server-error',
+        message: errorMessage
+          ? t('apiError.known.message', { error: errorMessage })
+          : t('apiError.unknown.message'),
+        title: t('defaultErrorTitle'),
       };
     }
     case 'loading':
@@ -193,8 +256,8 @@ const texts = computed<
           t('appDeviceInaccessible.title'),
           t('appDeviceInaccessible.message'),
         ],
-        'app-not-found': [t('appNotFound.title'), t('appNotFound.message')],
         'app-error': [t('defaultErrorTitle'), t('appError.message')],
+        'app-not-found': [t('appNotFound.title'), t('appNotFound.message')],
         'init-data-missing': [t('initDataMissing.title'), t('initDataMissing.message')],
       } as const)[state.kind];
       break;
@@ -206,7 +269,7 @@ const texts = computed<
           : '',
       });
   }
-  return { kind: 'static', title, message };
+  return { kind: 'static', message, title };
 });
 const contentKey = computed(() => {
   const { state } = props;
@@ -234,20 +297,20 @@ watch(() => props.data?.iconUrl, url => {
 </script>
 
 <template>
-  <SafeAreaInsets :class="b()" top right left>
-    <div :class="e('body')">
-      <div :class="e('logo')">
+  <SafeAreaInsets :class="cn.root" top right left>
+    <div :class="cn.body">
+      <div class="relative">
         <ShimmerBox
           v-if="!data"
           :width="80"
           :height="80"
-          :class="e('image', isDark ? 'dark' : 'light')"
+          :class="[cn.image, isDark ? cn.imageDark : cn.imageLight]"
         />
         <ProgressiveImage
           v-else
           v-slot="{src, srcset, onError, onLoad, isLoaded}"
           :src="splashIcon || platformerLogoSrc"
-          :class="e('image')"
+          :class="cn.image"
           :width="80"
           :height="80"
         >
@@ -262,7 +325,7 @@ watch(() => props.data?.iconUrl, url => {
         <LauncherStateStatusIcon :status="icon"/>
       </div>
       <Transition v-bind="contentTransition" :css="false" mode="out-in" appear>
-        <div :key="contentKey" :class="e('content')">
+        <div :key="contentKey" class="text-center text-balance">
           <template v-if="texts.kind !== 'none'">
             <LauncherStateTitle>
               {{ texts.title }}
@@ -294,19 +357,18 @@ watch(() => props.data?.iconUrl, url => {
   </SafeAreaInsets>
 </template>
 
-<style lang="scss">
-@use "sass:map" as map;
-@use "sass:list" as list;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    text-align: center;
+    background: var(--tg-app-bg-color);
+  }
 
-.launcher-state {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  text-align: center;
-  background: var(--tg-app-bg-color);
-
-  &__body {
+  .body {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -314,28 +376,21 @@ watch(() => props.data?.iconUrl, url => {
     padding-inline: 16px;
   }
 
-  &__logo {
-    position: relative;
-  }
-
-  &__image {
+  .image {
     border-radius: 16px;
     overflow: hidden;
-
-    &--dark {
-      background-color: rgba(255,255,255,.1);
-      --tgui-shimmer-box-shine-color: rgba(255,255,255,0.2);
-    }
-
-    &--light {
-      background-color: rgba(0,0,0,.1);
-      --tgui-shimmer-box-shine-color: rgba(255,255,255,0.2);
-    }
   }
 
-  &__content {
-    text-align: center;
-    text-wrap: balance;
+  .imageDark {
+    background-color: var(--overlay-dark-bg-color);
+
+    --tgui-shimmer-box-shine-color: var(--overlay-shine-color);
+  }
+
+  .imageLight {
+    background-color: var(--overlay-light-bg-color);
+
+    --tgui-shimmer-box-shine-color: var(--overlay-shine-color);
   }
 }
 </style>

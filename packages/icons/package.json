@@ -6,13 +6,19 @@
   "main": "src/index.ts",
   "license": "ISC",
   "scripts": {
-    "build": "tsx build-icons.ts"
-  },
-  "dependencies": {
-    "@workspace/tsconfigs": "workspace:*"
+    "build": "tsx build-icons.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^25.5.2",
-    "svgo": "^4.0.1"
+    "@types/node": "^22.20.8",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/tsconfigs": "workspace:*",
+    "eslint": "^10.17.0",
+    "svgo": "^4.0.1",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.5"
   }
 }

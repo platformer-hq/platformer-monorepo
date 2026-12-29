@@ -3,28 +3,27 @@ defineProps<{ show?: boolean }>();
 </script>
 
 <template>
-  <Transition name="tgui-ios-activation-highlight">
-    <span v-if="show" key="active" class="tgui-ios-activation-highlight"/>
+  <Transition :leave-active-class="cn.leaveActive" :leave-to-class="cn.leaveTo">
+    <span v-if="show" key="active" :class="cn.root"/>
   </Transition>
 </template>
 
-<style lang="scss">
-.tgui-ios-activation-highlight {
-  background: currentColor;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: inherit;
-  opacity: 0.1;
-  pointer-events: none;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    background: currentcolor;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0.1;
+    pointer-events: none;
+  }
 
-  &-leave-active {
+  .leaveActive {
     transition: 300ms all;
   }
 
-  &-leave-to {
+  .leaveTo {
     opacity: 0;
   }
 }

@@ -4,11 +4,13 @@ import { IconMagnify24 } from '@workspace/icons';
 </script>
 
 <template>
-  <IconMagnify24 class="tgui-text-field-ios-left-magnify-icon" :size="22"/>
+  <IconMagnify24 :class="cn.root" :size="22"/>
 </template>
 
-<style>
-.tgui-text-field-ios-left-magnify-icon {
-  color: var(--tgui-text-field-ios-left-magnify-icon-color, #8E8E93);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    color: var(--tgui-text-field-ios-left-magnify-icon-color);
+  }
 }
 </style>

@@ -1,27 +1,25 @@
 <script lang="ts" setup>
 import { IconXmark24 } from '@workspace/icons';
 
-const { b, e } = bem('tgui-text-field-android-right-clear');
 </script>
 
 <template>
-  <div :class="b()">
-    <IconXmark24 :class="e('icon')" :size="24"/>
+  <div :class="cn.root">
+    <IconXmark24 class="block" :size="24"/>
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-text-field-android-right-clear {
-  box-sizing: content-box;
-  padding: 8px;
-  margin-right: -6px;
-  color: var(--tgui-text-field-android-right-clear-color, #8E8E93);
-  @include mixins.clickable;
+@layer components {
+  .root {
+    box-sizing: content-box;
+    padding: 8px;
+    margin-right: -6px;
+    color: var(--tgui-text-field-android-right-clear-color);
 
-  &__icon {
-    display: block;
+    @include mixins.clickable;
   }
 }
 </style>

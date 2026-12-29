@@ -4,8 +4,8 @@ import type {
   UseTypographyAndroidAttrsAlign,
   UseTypographyAndroidAttrsVariant,
   UseTypographyAndroidAttrsWeight,
-} from '#ui-kit/composables/useTypographyAndroidAttrs/types';
-import type { KnownHtmlTag } from '#ui-kit/types';
+} from '~ui-kit/composables/useTypographyAndroidAttrs/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export type TypographyAndroidAlign = UseTypographyAndroidAttrsAlign;
 export type TypographyAndroidVariant = UseTypographyAndroidAttrsVariant;

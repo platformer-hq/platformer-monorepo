@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 import { injectListItemOptions } from './_provider.js';
 
@@ -22,19 +22,20 @@ defineSlots<{
 }>();
 
 const { large } = injectListItemOptions();
-const { b, e } = bem('tgui-list-ios-item-body-left');
 </script>
 
 <template>
-  <component :is="as" :class="b()">
+  <component :is="as" :class="cn.root">
     <slot v-if="'input' in $slots" name="input"/>
     <div
       v-else
-      :class="e('texts', large ? 'large' : 'small', {
-        reversed,
-        'small-reversed': reversed && !large,
-        'label-only': !('subtitle' in $slots)
-      })"
+      :class="[
+        cn.texts,
+        large ? cn.textsLarge : cn.textsSmall,
+        reversed && cn.textsReversed,
+        reversed && !large && cn.textsSmallReversed,
+        !('subtitle' in $slots) && cn.textsLabelOnly,
+      ]"
     >
       <slot name="label" />
       <slot name="subtitle"/>
@@ -42,38 +43,40 @@ const { b, e } = bem('tgui-list-ios-item-body-left');
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-ios-item-body-left {
-  height: 100%;
-  min-width: 0;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    height: 100%;
+    min-width: 0;
+  }
 
-  &__texts {
+  .texts {
     height: 100%;
     display: flex;
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
+  }
 
-    &--reversed {
-      flex-flow: column-reverse;
-    }
+  .textsReversed {
+    flex-flow: column-reverse;
+  }
 
-    &--small {
-      padding: 4px 0 6px;
-    }
+  .textsSmall {
+    padding: 4px 0 6px;
+  }
 
-    &--small-reversed {
-      padding: 6px 0 4px;
-    }
+  .textsSmallReversed {
+    padding: 6px 0 4px;
+  }
 
-    &--large {
-      padding: 10px 0 9px;
-      gap: 1px;
-    }
+  .textsLarge {
+    padding: 10px 0 9px;
+    gap: 1px;
+  }
 
-    &--label-only {
-      padding: 15px 0;
-    }
+  .textsLabelOnly {
+    padding: 15px 0;
   }
 }
 </style>

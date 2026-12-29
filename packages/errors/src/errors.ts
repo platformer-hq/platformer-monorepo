@@ -1,8 +1,8 @@
 import { errorClassWithData } from 'error-kid';
 
 export class TimeoutError extends errorClassWithData<{ timeout: number }, [timeout: number]>({
-  name: 'TimeoutError',
   data: timeout => ({ timeout }),
+  name: 'TimeoutError',
   super: timeout => [`Timeout: ${timeout}ms`],
 }) {
 }

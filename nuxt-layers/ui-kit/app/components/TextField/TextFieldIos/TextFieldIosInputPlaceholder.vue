@@ -2,7 +2,7 @@
 import type {
   TypographyIosVariant,
   TypographyIosWeight,
-} from '#ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
+} from '~ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
 
 export interface TextFieldIosInputPlaceholderProps {
   fontVariant?: TypographyIosVariant;
@@ -14,7 +14,7 @@ defineProps<TextFieldIosInputPlaceholderProps>();
 
 <template>
   <TypographyIos
-    class="tgui-text-field-ios-input-placeholder"
+    :class="cn.root"
     :variant="fontVariant"
     :weight="fontWeight"
   >
@@ -22,13 +22,16 @@ defineProps<TextFieldIosInputPlaceholderProps>();
   </TypographyIos>
 </template>
 
-<style>
-.tgui-text-field-ios-input-placeholder {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 0;
-  pointer-events: none;
-  color: var(--tgui-text-field-ios-input-placeholder-color, #8E8E93);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: var(--text-field-placeholder-display, block);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 0;
+    pointer-events: none;
+    color: var(--tgui-text-field-ios-input-placeholder-color);
+  }
 }
 </style>

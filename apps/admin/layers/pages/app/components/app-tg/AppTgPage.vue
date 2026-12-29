@@ -8,13 +8,13 @@ const props = defineProps<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      integration: 'Интеграция',
-      launcher: 'Настройка лаунчера',
-    },
     en: {
       integration: 'Integration',
       launcher: 'Launcher configuration',
+    },
+    ru: {
+      integration: 'Интеграция',
+      launcher: 'Настройка лаунчера',
     },
   },
 });
@@ -25,25 +25,27 @@ const createCustomIcon = <C extends Component>(
   color: ColorReferenceAnyColor,
   bgColor: ColorReferenceAnyColor,
   size: number,
-) => ({ kind: 'custom' as const, component, color, bgColor, size });
+) => ({ bgColor, color, component, kind: 'custom' as const, size });
 const createStaticIcon = <C extends Component>(component: C) => ({
-  kind: 'static' as const,
   component,
+  kind: 'static' as const,
 });
 
 const items = computed(() => [{
-  title: t('integration'),
-  page: PageNames.AppTgIntegration,
   icon: createCustomIcon(IconGearFillIOS28, 'white', '#8E8E93', 24),
+  navigate: navigateToAppTgIntegrationPage,
+  preload: preloadAppTgIntegrationPage,
+  title: t('integration'),
 }, {
-  title: t('launcher'),
-  page: PageNames.AppTgLauncher,
   icon: createStaticIcon(IconLevels30),
+  navigate: navigateToAppTgLauncherPage,
+  preload: preloadAppTgLauncherPage,
+  title: t('launcher'),
 }] as const);
 
 watch(items, items => {
   items.forEach(item => {
-    preloadRouteComponents({ name: item.page, params: { appId: props.appId } });
+    item.preload({ appId: props.appId });
   });
 });
 </script>
@@ -55,10 +57,10 @@ watch(items, items => {
         <AutoSection list-bg-color="section-bg">
           <AutoList>
             <AutoListItem
-              v-for="{icon, page, title} in items"
-              :key="page"
+              v-for="{icon, navigate, title} in items"
+              :key="title"
               clickable
-              @click="navigateTo({name: page, params: {appId}})"
+              @click="navigate({ appId })"
             >
               <template #left>
                 <AutoListItemLeft>

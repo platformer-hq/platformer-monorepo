@@ -43,7 +43,7 @@ useTelegramEventsHandler({
 <template>
   <iframe
     ref="iframe"
-    class="app-frame"
+    :class="cn.root"
     :src
     @error="
       removeTimeout();
@@ -52,11 +52,13 @@ useTelegramEventsHandler({
   />
 </template>
 
-<style>
-.app-frame {
-  display: block;
-  border: none;
-  height: 100%;
-  width: 100%;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: block;
+    border: none;
+    height: 100%;
+    width: 100%;
+  }
 }
 </style>

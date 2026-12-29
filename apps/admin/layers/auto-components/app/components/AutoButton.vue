@@ -2,7 +2,7 @@
 import { reactivePick } from '@vueuse/core';
 
 import { ButtonAndroid, ButtonIos } from '#components';
-import type { ButtonBaseProps } from '#ui-kit/components/Button/ButtonBase.vue';
+import type { ButtonBaseProps } from '~ui-kit/components/Button/ButtonBase.vue';
 
 interface IosSpecificProps {
   /**
@@ -55,11 +55,11 @@ interface Props extends Omit<ButtonBaseProps, 'palette'>, IosSpecificProps, Andr
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  clickable: undefined,
   active: undefined,
-  ripples: undefined,
+  clickable: undefined,
   highlightOnActive: undefined,
   pressable: undefined,
+  ripples: undefined,
 });
 
 const platform = useTmaPlatform();

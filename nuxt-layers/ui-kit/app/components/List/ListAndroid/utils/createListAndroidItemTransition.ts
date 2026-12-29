@@ -1,6 +1,6 @@
 export function createListAndroidItemTransition() {
   return createReversibleTransition({
-    animatedProperties({ transition, el }) {
+    animatedProperties({ el, transition }) {
       return reverseTransitionKeyframesIfLeave({
         marginBottom: [`-${el.clientHeight}px`, '0px'],
         opacity: [0, 1],

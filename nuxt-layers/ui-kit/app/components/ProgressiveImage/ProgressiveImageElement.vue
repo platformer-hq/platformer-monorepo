@@ -25,39 +25,46 @@ onMounted(() => {
   }
 });
 
-const { b } = bem('tgui-progressive-image-element');
+const cn = useCssModule('cn');
+
+const fitClasses: Record<'cover' | 'contain', string | undefined> = {
+  contain: cn.rootContain,
+  cover: cn.rootCover,
+};
 </script>
 
 <template>
   <img
     ref="img"
-    :class="b(fit, {show})"
+    :class="[cn.root, fitClasses[fit], show && cn.rootShow]"
     :style="{objectPosition: position}"
     @load="$emit('ready')"
   >
 </template>
 
-<style lang="scss">
-.tgui-progressive-image-element {
-  position: absolute;
-  inset: 0;
-  -webkit-touch-callout: none;
-  user-select: none;
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: all 300ms ease-out;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    position: absolute;
+    inset: 0;
+    -webkit-touch-callout: none;
+    user-select: none;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: all 300ms ease-out;
+  }
 
-  &--show {
+  .rootShow {
     opacity: 1;
   }
 
-  &--contain {
+  .rootContain {
     object-fit: contain;
   }
 
-  &--cover {
+  .rootCover {
     object-fit: cover;
   }
 }

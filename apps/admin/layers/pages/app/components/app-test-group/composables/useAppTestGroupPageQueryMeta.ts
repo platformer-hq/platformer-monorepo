@@ -13,23 +13,23 @@ export function useAppTestGroupPageQueryMeta() {
         return fp.function.pipe(
           apiGqlRequest(AppTestGroupPageDataDocument, {
             appId: options.appId,
-            testGroupId: options.testGroupId || 0,
             skipTestGroup: options.testGroupId === undefined,
+            testGroupId: options.testGroupId || 0,
           }),
           fp.taskEither.map(({ app, appTestGroup, platforms }) => ({
-            maxTestGroupsCount: app?.limits.testGroups.maxCount,
             currentUserRole: app ? apiAppRoleToLocal(app.currentUserRole) : undefined,
+            maxTestGroupsCount: app?.limits.testGroups.maxCount,
+            platforms: platforms.map(p => ({ id: p.id, title: p.completeTitle })),
             testGroup: appTestGroup
               ? {
+                enabled: appTestGroup.enabled,
                 id: appTestGroup.id,
+                platformIds: appTestGroup.platforms.map(item => item.id),
                 title: appTestGroup.title,
                 url: appTestGroup.url,
-                enabled: appTestGroup.enabled,
-                platformIds: appTestGroup.platforms.map(item => item.id),
                 users: appTestGroup.users.map(u => ({ id: u.id, name: u.name })),
               }
               : null,
-            platforms: platforms.map(p => ({ id: p.id, title: p.completeTitle })),
           })),
         );
       }),

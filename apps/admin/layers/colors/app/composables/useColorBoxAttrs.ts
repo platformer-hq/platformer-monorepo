@@ -15,8 +15,8 @@ export function useColorBoxAttrs(options: MaybeRefOrGetter<UseColorBoxAttrsOptio
       const values = toValue(options);
       return {
         backgroundColor: colorReference(values.bg) || undefined,
-        color: colorReference(values.text) || undefined,
         borderColor: colorReference(values.border) || undefined,
+        color: colorReference(values.text) || undefined,
       };
     }),
   };

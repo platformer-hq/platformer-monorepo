@@ -4,10 +4,10 @@ import { reactiveOmit } from '@vueuse/core';
 import { TextFieldAndroidInputPlaceholder, TextFieldIosInputPlaceholder } from '#components';
 import type {
   TextFieldAndroidInputPlaceholderProps,
-} from '#ui-kit/components/TextField/TextFieldAndroid/TextFieldAndroidInputPlaceholder.vue';
+} from '~ui-kit/components/TextField/TextFieldAndroid/TextFieldAndroidInputPlaceholder.vue';
 import type {
   TextFieldIosInputPlaceholderProps,
-} from '#ui-kit/components/TextField/TextFieldIos/TextFieldIosInputPlaceholder.vue';
+} from '~ui-kit/components/TextField/TextFieldIos/TextFieldIosInputPlaceholder.vue';
 
 type FontVariant = (
   | 'title1'

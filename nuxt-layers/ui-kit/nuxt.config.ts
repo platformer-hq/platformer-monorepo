@@ -9,16 +9,44 @@ export default defineNuxtConfig({
     name: 'ui-kit',
   },
   alias: {
-    '#ui-kit': resolve('app'),
     '~ui-kit': resolve('app'),
   },
-  css: [resolve('app/assets/global.scss')],
-  components: [{
-    path: resolve('app/components'),
-    pathPrefix: false,
-    extensions: ['.vue'],
-    ignore: ['**/_/**', '**/_*'],
-  }],
+  app: {
+    head: {
+      style: [
+        {
+          // Cascade layer order is set by the first stylesheet mentioning a layer. In dev a
+          // component's stylesheet may come before Tailwind's, putting `components` before
+          // `base`, so the order is declared ahead of all stylesheets. Sublayers hold base
+          // components: the ones built on top of them live in `components` itself and win.
+          innerHTML: [
+            '@layer theme, base, components, utilities;',
+            `@layer ${[
+              'typography-base',
+              'typography',
+              'button-base',
+              'button',
+              'rounded-panel',
+              'shimmer-box',
+              'safe-area-insets',
+              'page-transition',
+            ].map(name => `components.${name}`).join(', ')};`,
+          ].join(''),
+          tagPriority: 'critical',
+        },
+      ],
+    },
+  },
+  components: [
+    {
+      extensions: ['.vue'],
+      // Private helpers (`_components/`, `_Foo.vue`) stay local to their folder.
+      ignore: ['**/_/**', '**/_*'],
+      path: resolve('app/components'),
+      pathPrefix: false,
+    },
+  ],
+  css: [resolve('app/assets/css/colors.css'), resolve('app/assets/global.scss')],
   extends: ['../scss'],
   imports: {
     dirs: [

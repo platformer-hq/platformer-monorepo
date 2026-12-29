@@ -25,9 +25,9 @@ export function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
   {
     client,
     document,
-    variables,
-    timeout,
     signal,
+    timeout,
+    variables,
   }: GqlRequestOptions<TData, TVars>,
 ): fp.taskEither.TaskEither<ClientError | TError, TData> {
   const controller = new AbortController();
@@ -46,8 +46,8 @@ export function gqlRequest<TData, TVars extends Variables, TError = TypeError>(
   return fp.taskEither.tryCatch(() => {
     const options = {
       document,
-      variables,
       signal: controller.signal,
+      variables,
     } as unknown as RequestExtendedOptions<TVars, TData>;
     return (client ? client.request(options) : request(options)).finally(() => {
       clearTimeout(timeoutId);

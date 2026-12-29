@@ -7,7 +7,7 @@ defineProps<{ href: string }>();
 <template>
   <a
     :href
-    class="external-link"
+    class="no-underline text-(--link-color)"
     target="_blank"
     rel="noopener noreferrer"
     @click.prevent="openAnyLink(href)"
@@ -15,10 +15,3 @@ defineProps<{ href: string }>();
     <slot/>
   </a>
 </template>
-
-<style>
-.external-link {
-  text-decoration: none;
-  color: var(--link-color);
-}
-</style>

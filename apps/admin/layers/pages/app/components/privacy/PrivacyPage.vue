@@ -4,18 +4,30 @@ import { UpdatePermissionsDocument } from './operations';
 const { t } = useI18n({
   messages: {
     en: {
-      'invites.title': 'App management',
-      'invites.footer': 'Allows other users to invite you to manager their applications',
-      'transfers.title': 'App transfers',
-      'transfers.footer': 'Allows other users to send you transfer requests related to their applications',
-      'button.save': 'Save',
+      button: {
+        save: 'Save',
+      },
+      invites: {
+        footer: 'Allows other users to invite you to manager their applications',
+        title: 'App management',
+      },
+      transfers: {
+        footer: 'Allows other users to send you transfer requests related to their applications',
+        title: 'App transfers',
+      },
     },
     ru: {
-      'invites.title': 'Управление приложениями',
-      'invites.footer': 'Разрешает другим пользователям приглашать Вас к управлению их приложениями',
-      'transfers.title': 'Перенос приложений',
-      'transfers.footer': 'Разрешает другим пользователям отправлять Вам запросы на передачу их приложений',
-      'button.save': 'Сохранить',
+      button: {
+        save: 'Сохранить',
+      },
+      invites: {
+        footer: 'Разрешает другим пользователям приглашать Вас к управлению их приложениями',
+        title: 'Управление приложениями',
+      },
+      transfers: {
+        footer: 'Разрешает другим пользователям отправлять Вам запросы на передачу их приложений',
+        title: 'Перенос приложений',
+      },
     },
   },
 });
@@ -23,7 +35,7 @@ const { t } = useI18n({
 const platform = useTmaPlatform();
 const { options: queryOptions, setData: setQueryData } = usePrivacyPageQueryMeta();
 const { data: pageData, isPending: isLoadingPageData } = useQuery(queryOptions);
-const { mutate: updatePermissions, isLoading: isUpdating } = useFpMutation({
+const { isLoading: isUpdating, mutate: updatePermissions } = useFpMutation({
   mutation(
     options: { canAcceptAppTransfers: boolean; canBeInvitedToManage: boolean },
     { apiGqlRequest },
@@ -33,17 +45,17 @@ const { mutate: updatePermissions, isLoading: isUpdating } = useFpMutation({
       canBeInvitedToManage: options.canBeInvitedToManage,
     });
   },
+  onError(error) {
+    hapticNotificationOccurred('error');
+    console.error(error);
+    // TODO: Popup?
+  },
   onSuccess(_, variables) {
     hapticNotificationOccurred('success');
     setQueryData({
       canAcceptAppTransfers: variables.canAcceptAppTransfers,
       canBeInvitedToManage: variables.canBeInvitedToManage,
     });
-  },
-  onError(error) {
-    hapticNotificationOccurred('error');
-    console.error(error);
-    // TODO: Popup?
   },
 });
 
@@ -58,7 +70,7 @@ watch(pageData, data => {
   }
 });
 
-preloadRouteComponents({ name: PageNames.Main });
+preloadHomePage();
 </script>
 
 <template>

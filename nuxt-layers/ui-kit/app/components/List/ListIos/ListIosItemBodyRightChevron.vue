@@ -3,7 +3,7 @@
 
 <template>
   <svg
-    class="tgui-list-ios-item-body-right-chevron"
+    :class="cn.root"
     width="20"
     height="20"
     viewBox="0 0 10 20"
@@ -17,9 +17,11 @@
   </svg>
 </template>
 
-<style>
-.tgui-list-ios-item-body-right-chevron {
-  margin: 0 -5px;
-  color: var(--tgui-list-ios-item-body-right-chevron-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    margin: 0 -5px;
+    color: var(--tgui-list-ios-item-body-right-chevron-color);
+  }
 }
 </style>

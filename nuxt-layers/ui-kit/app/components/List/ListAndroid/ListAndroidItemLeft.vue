@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -15,26 +15,32 @@ withDefaults(defineProps<{
   as: 'div',
   size: 'default',
 });
-const { b } = bem('tgui-list-android-item-left');
+const cn = useCssModule('cn');
+
+const sizeClasses: Record<'default' | 'small' | 'large', string | undefined> = {
+  default: cn.rootDefault,
+  large: cn.rootLarge,
+  small: cn.rootSmall,
+};
 </script>
 
 <template>
-  <component :is="as" :class="b(size)" :style="{width: toPx(width)}">
+  <component :is="as" :class="sizeClasses[size]" :style="{width: toPx(width)}">
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-android-item-left {
-  &--small {
+<style lang="scss" module="cn">
+@layer components {
+  .rootSmall {
     width: 32px;
   }
 
-  &--default {
+  .rootDefault {
     width: 44px;
   }
 
-  &--large {
+  .rootLarge {
     width: 51px;
   }
 }

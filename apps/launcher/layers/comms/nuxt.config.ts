@@ -5,10 +5,10 @@ function resolve(...filePath: string[]) {
 }
 
 export default defineNuxtConfig({
-  alias: {
-    '~comms': resolve('app'),
-  },
   $meta: {
     name: 'comms',
+  },
+  alias: {
+    '~comms': resolve('app'),
   },
 });

@@ -17,7 +17,7 @@ const options = computed(() => (
     ? getIosPageTransitionOptions()
     : getAndroidPageTransitionOptions()
 ));
-const { transition, state } = usePageTransition(() => ({
+const { state, transition } = usePageTransition(() => ({
   navigationDirection: navigationDirection.value,
   ...options.value,
   afterEnter(...args) {
@@ -27,8 +27,8 @@ const { transition, state } = usePageTransition(() => ({
 }));
 
 providePageTransition({
-  state,
   enteredPage: readonly(enteredPage),
+  state,
 });
 </script>
 

@@ -1,33 +1,39 @@
-import type { UsePageTransitionOptions } from '~ui-kit/composables/usePageTransition.js';
+import type {
+  UsePageTransitionOptions,
+  UsePageTransitionPageType,
+} from '~ui-kit/composables/usePageTransition';
 
-import './android-page-transition.scss';
+import cn from './android-page-transition.module.scss';
+
+const getClasses = (page: UsePageTransitionPageType) => {
+  return [cn.root, page === 'right' && cn.rootRight].filter(value => !!value) as string[];
+};
 
 export function getAndroidPageTransitionOptions(): Required<Pick<
   UsePageTransitionOptions,
   'afterEnter' | 'animate' | 'beforeAnimate'
 >> {
-  const { b } = bem('android-page-transition');
   const duration = 200;
   const tr = createReversibleTransition({
     animatedProperties: {
-      transform: ['translateX(10%)', 'translateX(0)'],
       opacity: [0, 1],
+      transform: ['translateX(10%)', 'translateX(0)'],
     },
     animationOptions: { duration, easing: 'ease-out' },
   });
 
   return {
-    beforeAnimate({ el, page, transition }) {
-      el.classList.add(...b(page, transition).split(' '));
+    afterEnter({ el, page }) {
+      el.classList.remove(...getClasses(page));
     },
-    animate({ transition, page, el, done }) {
+    animate({ done, el, page, transition }) {
       if (page === 'left') {
         return setTimeout(done, duration - 5);
       }
       tr[transition === 'enter' ? 'onEnter' : 'onLeave'](el, done);
     },
-    afterEnter({ el, page }) {
-      el.classList.remove(...b(page, 'enter').split(' '));
+    beforeAnimate({ el, page }) {
+      el.classList.add(...getClasses(page));
     },
   };
 }

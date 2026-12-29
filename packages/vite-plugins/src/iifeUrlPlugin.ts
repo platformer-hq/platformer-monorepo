@@ -11,7 +11,6 @@ export function iifeUrlPlugin(): Plugin {
   let config: ResolvedConfig;
 
   return {
-    name: 'iife-url',
     configResolved(resolvedConfig) {
       config = resolvedConfig;
     },
@@ -35,9 +34,8 @@ export function iifeUrlPlugin(): Plugin {
 
       const { output: [{ code }] } = await (
         await rollup({
-          input: url,
           external: [],
-          treeshake: true,
+          input: url,
           onwarn(warning, warn) {
             // TODO: This will ignore such warnings as "Module not found". At the moment, we
             // have some troubles relate to ".vue" modules, this plugin attempts to compute
@@ -51,12 +49,12 @@ export function iifeUrlPlugin(): Plugin {
           },
           plugins: [
             {
-              name: 'raw-loader',
               load(id) {
                 if (id.endsWith('?raw')) {
                   return this.fs.readFile(id.replace('?raw', ''), { encoding: 'utf8' });
                 }
               },
+              name: 'raw-loader',
               transform(code, id) {
                 if (id.endsWith('?raw')) {
                   return {
@@ -71,11 +69,12 @@ export function iifeUrlPlugin(): Plugin {
             typescript(),
             alias({ entries: [{ find: '@', replacement: config.root }] }),
             nodeResolve({ browser: true, extensions: ['.js', '.ts'] }),
-            esbuild({ sourceMap: false, minify: !isDev }),
+            esbuild({ minify: !isDev, sourceMap: false }),
           ],
+          treeshake: true,
         })
       )
-        .generate({ format: 'iife', sourcemap: false, compact: !isDev });
+        .generate({ compact: !isDev, format: 'iife', sourcemap: false });
       if (isDev) {
         return code;
       }
@@ -84,8 +83,9 @@ export function iifeUrlPlugin(): Plugin {
         .digest('hex')
         .slice(0, 8);
       const fileName = `_nuxt/${path.parse(url).name}.${hash}.js`;
-      this.emitFile({ type: 'prebuilt-chunk', fileName, code });
+      this.emitFile({ code, fileName, type: 'prebuilt-chunk' });
       return `export default ${JSON.stringify(`/${fileName}`)}`;
     },
+    name: 'iife-url',
   };
 }

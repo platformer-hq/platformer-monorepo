@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-urls',
+  name: PageNames.AppUrls,
   validate: validateParamsAppId,
 });
 

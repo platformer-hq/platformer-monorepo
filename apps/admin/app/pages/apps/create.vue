@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ name: 'create-app' });
+definePageMeta({ name: PageNames.CreateApp });
 </script>
 
 <template>

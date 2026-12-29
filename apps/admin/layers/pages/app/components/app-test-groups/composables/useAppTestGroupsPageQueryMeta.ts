@@ -15,11 +15,11 @@ export function useAppTestGroupsPageQueryMeta() {
                 currentUserRole: apiAppRoleToLocal(app.currentUserRole),
                 maxTestGroupsCount: app.limits.testGroups.maxCount,
                 testGroups: app.testGroups.map(group => ({
-                  id: group.id,
-                  title: group.title,
                   enabled: group.enabled,
-                  usersCount: group.users.length,
+                  id: group.id,
                   platformsCount: group.platforms.length,
+                  title: group.title,
+                  usersCount: group.users.length,
                 })),
               }
               : null

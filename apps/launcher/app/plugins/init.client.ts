@@ -29,12 +29,12 @@ export default defineNuxtPlugin({
     applyPolyfills();
 
     const {
-      tgWebAppPlatform,
-      tgWebAppThemeParams,
-      tgWebAppStartParam,
-      tgWebAppVersion,
       tgWebAppBotInline,
       tgWebAppData,
+      tgWebAppPlatform,
+      tgWebAppStartParam,
+      tgWebAppThemeParams,
+      tgWebAppVersion,
     } = launchParams.parsed;
 
     // Init eruda.
@@ -53,6 +53,7 @@ export default defineNuxtPlugin({
     setDebug(tgWebAppStartParam?.includes('debug') || import.meta.env.DEV);
     setTargetOrigin(import.meta.env.DEV ? '*' : 'https://web.telegram.org');
     init({
+      isInlineMode: !!tgWebAppBotInline,
       themeParams: tgWebAppPlatform === 'ios'
         // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
         // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
@@ -60,7 +61,6 @@ export default defineNuxtPlugin({
         ? (await request2('web_app_request_theme', 'theme_changed')).theme_params
         : tgWebAppThemeParams,
       version: tgWebAppVersion,
-      isInlineMode: !!tgWebAppBotInline,
     });
 
     // Intercept broken mini apps events and respond with a correct data.
@@ -70,9 +70,9 @@ export default defineNuxtPlugin({
     });
 
     const initialColors = {
-      header: miniApp.headerColor(),
       background: miniApp.bgColor(),
       bottomBar: miniApp.bottomBarColor(),
+      header: miniApp.headerColor(),
     };
 
     // Initialize required components.

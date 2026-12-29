@@ -1,24 +1,31 @@
 import type { CSSProperties } from 'vue';
 
+import cn from './safe-area-insets.module.scss';
 import type {
-  UseSafeAreaInsetsAttrsOptions, UseSafeAreaInsetsAttrsReturn, UseSafeAreaInsetsAttrsSide,
+  UseSafeAreaInsetsAttrsOptions,
+  UseSafeAreaInsetsAttrsReturn,
+  UseSafeAreaInsetsAttrsSide,
   UseSafeAreaInsetsAttrsSpecificInset,
 } from './types';
 
-import './safe-area-insets.scss';
+const sideClasses: Record<UseSafeAreaInsetsAttrsSide, string | undefined> = {
+  bottom: cn.bottom,
+  left: cn.left,
+  right: cn.right,
+  top: cn.top,
+};
 
 export function useSafeAreaInsetsAttrs(
   options: MaybeRefOrGetter<UseSafeAreaInsetsAttrsOptions>,
 ): ComputedRef<UseSafeAreaInsetsAttrsReturn> {
-  const { b } = bem('tgui-safe-area-insets');
   const sides: UseSafeAreaInsetsAttrsSide[] = ['top', 'bottom', 'left', 'right'];
 
   return computed(() => {
     const values = toValue(options);
     const createReferredCssVar = values.createReferredCssVar || (context => {
       return `--tg-viewport-${{
-        sa: 'safe-area-inset',
         csa: 'content-safe-area-inset',
+        sa: 'safe-area-inset',
         sum: 'sum-inset',
       }[context.inset]}-${context.side}`;
     });
@@ -33,14 +40,17 @@ export function useSafeAreaInsetsAttrs(
     }, {});
 
     return {
+      classes: sides
+        .filter(side => insets[side])
+        .map(side => sideClasses[side])
+        .filter(value => !!value) as string[],
       style: sides.reduce<CSSProperties>((acc, side) => {
         const inset = insets[side];
         if (inset) {
-          acc[`--padding-${side}`] = `var(${createReferredCssVar({ side, inset })})`;
+          acc[`--padding-${side}`] = `var(${createReferredCssVar({ inset, side })})`;
         }
         return acc;
       }, {}),
-      classes: b(Object.keys(insets)),
     };
   });
 }

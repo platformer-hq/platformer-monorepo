@@ -9,6 +9,9 @@ export function useDeleteTestGroup(appId: number) {
     mutation(options: { testGroupId: number }, { apiGqlRequest }) {
       return apiGqlRequest(DeleteTestGroupDocument, { testGroupId: options.testGroupId });
     },
+    onError() {
+      hapticNotificationOccurred('error');
+    },
     onSuccess(_, { testGroupId }) {
       hapticNotificationOccurred('success');
       setAppTestGroupsPageQueryData(appId, prev => (
@@ -17,9 +20,6 @@ export function useDeleteTestGroup(appId: number) {
           : prev
       ));
       router.back();
-    },
-    onError() {
-      hapticNotificationOccurred('error');
     },
   });
 }

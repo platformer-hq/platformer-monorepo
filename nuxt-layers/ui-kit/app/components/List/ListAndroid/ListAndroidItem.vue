@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 import { provideListItemOptions } from './_provider.js';
 
@@ -25,8 +25,8 @@ const props = withDefaults(defineProps<{
   variant?: ListAndroidItemVariant;
 }>(), {
   as: 'li',
-  variant: 'regular',
   large: false,
+  variant: 'regular',
 });
 defineSlots<{
   left(): unknown;
@@ -38,7 +38,14 @@ defineSlots<{
   bodyRight(): unknown;
 }>();
 
-const { b } = bem('tgui-list-android-item');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<ListAndroidItemVariant, string | undefined> = {
+  accent: cn.rootAccent,
+  destructive: cn.rootDestructive,
+  placeholder: cn.rootPlaceholder,
+  regular: cn.rootRegular,
+};
 
 provideListItemOptions({
   large: computed(() => props.large),
@@ -52,9 +59,9 @@ const bodyLeftSlots = [
 
 const rootRef = useTemplateRef<HTMLElement>('root');
 useRipples({
-  enabled: () => props.clickable,
-  containerRef: rootRef,
   clickRef: rootRef,
+  containerRef: rootRef,
+  enabled: () => props.clickable,
 });
 </script>
 
@@ -62,7 +69,13 @@ useRipples({
   <component
     :is="as"
     ref="root"
-    :class="b(variant, large ? 'large' : 'small', {clickable, 'no-left': !$slots.left})"
+    :class="[
+      cn.root,
+      variantClasses[variant],
+      large ? cn.rootLarge : cn.rootSmall,
+      clickable && cn.rootClickable,
+      !$slots.left && cn.rootNoLeft,
+    ]"
   >
     <slot name="left"/>
     <slot name="body">
@@ -88,39 +101,51 @@ useRipples({
   </component>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-list-android-item {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  padding: 0 0 0 20px;
-  background: transparent;
-  overflow: hidden;
-  position: relative;
-  transition: 300ms ease-out;
+@layer components {
+  .root {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 0 0 0 20px;
+    background: transparent;
+    overflow: hidden;
+    position: relative;
+    transition: 300ms ease-out;
+  }
 
-  &--no-left {
+  .rootNoLeft {
     grid-template-columns: 1fr;
   }
 
-  &--clickable {
+  .rootClickable {
     @include mixins.clickable;
   }
 
-  &--small {
+  .rootSmall {
     min-height: 50px;
   }
 
-  &--large {
+  .rootLarge {
     min-height: 58px;
   }
 
-  @each $variant in ("regular", "destructive", "accent", "placeholder") {
-    &--#{$variant} {
-      color: var(--tgui-list-android-item-#{$variant}-color);
-    }
+  .rootRegular {
+    color: var(--tgui-list-android-item-regular-color);
+  }
+
+  .rootDestructive {
+    color: var(--tgui-list-android-item-destructive-color);
+  }
+
+  .rootAccent {
+    color: var(--tgui-list-android-item-accent-color);
+  }
+
+  .rootPlaceholder {
+    color: var(--tgui-list-android-item-placeholder-color);
   }
 }
 </style>

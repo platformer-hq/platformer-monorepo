@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { reactiveOmit } from '@vueuse/core';
 
-import ShimmerBox, { type ShimmerBoxProps } from '#ui-kit/components/ShimmerBox.vue';
+import ShimmerBox, { type ShimmerBoxProps } from '~ui-kit/components/ShimmerBox.vue';
 
 interface Props extends Omit<ShimmerBoxProps, 'bgColor' | 'shimmerColor'> {
   /**

@@ -7,16 +7,18 @@ defineProps<{
 
 <template>
   <div
-    class="tgui-progressive-image-placeholder"
+    :class="cn.root"
     :style="{borderRadius: toPx(borderRadius), backgroundColor: color}"
   />
 </template>
 
-<style>
-.tgui-progressive-image-placeholder {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 </style>

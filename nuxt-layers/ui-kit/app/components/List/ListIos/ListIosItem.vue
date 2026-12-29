@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMousePressed, watchThrottled } from '@vueuse/core';
 
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 import { provideListItemOptions } from './_provider.js';
 
@@ -28,8 +28,8 @@ const props = withDefaults(defineProps<{
   variant?: ListIosItemVariant;
 }>(), {
   as: 'li',
-  variant: 'regular',
   large: false,
+  variant: 'regular',
 });
 defineSlots<{
   left(): unknown;
@@ -56,7 +56,14 @@ watchThrottled(pressed, v => {
   pressedDebounced.value = v;
 }, { throttle: 50 });
 
-const { b } = bem('tgui-list-ios-item');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<ListIosItemVariant, string | undefined> = {
+  accent: cn.rootAccent,
+  destructive: cn.rootDestructive,
+  placeholder: cn.rootPlaceholder,
+  regular: cn.rootRegular,
+};
 const bodyLeftSlots = [
   { id: 'bodyLeftInput', name: 'input' },
   { id: 'bodyLeftLabel', name: 'label' },
@@ -68,7 +75,12 @@ const bodyLeftSlots = [
   <component
     :is="as"
     ref="root"
-    :class="b(variant, large ? 'large' : 'small', {'no-left': !$slots.left})"
+    :class="[
+      cn.root,
+      variantClasses[variant],
+      large ? cn.rootLarge : cn.rootSmall,
+      !$slots.left && cn.rootNoLeft,
+    ]"
   >
     <IosActivationHighlight v-if="clickable" :show="pressedDebounced"/>
     <slot name="left"/>
@@ -95,34 +107,46 @@ const bodyLeftSlots = [
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-ios-item {
-  position: relative;
-  appearance: none;
-  border: none;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  padding: 0 0 0 16px;
-  background: transparent;
-  transition: 300ms ease-out;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    position: relative;
+    appearance: none;
+    border: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 0 0 0 16px;
+    background: transparent;
+    transition: 300ms ease-out;
+  }
 
-  &--no-left {
+  .rootNoLeft {
     grid-template-columns: 1fr;
   }
 
-  &--small {
+  .rootSmall {
     min-height: 52px;
   }
 
-  &--large {
+  .rootLarge {
     min-height: 60px;
   }
 
-  @each $variant in ("regular", "destructive", "accent", "placeholder") {
-    &--#{$variant} {
-      color: var(--tgui-list-ios-item-#{$variant}-color);
-    }
+  .rootRegular {
+    color: var(--tgui-list-ios-item-regular-color);
+  }
+
+  .rootDestructive {
+    color: var(--tgui-list-ios-item-destructive-color);
+  }
+
+  .rootAccent {
+    color: var(--tgui-list-ios-item-accent-color);
+  }
+
+  .rootPlaceholder {
+    color: var(--tgui-list-ios-item-placeholder-color);
   }
 }
 </style>

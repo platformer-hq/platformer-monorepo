@@ -46,6 +46,6 @@ export interface UseSafeAreaInsetsAttrsOptions {
 }
 
 export interface UseSafeAreaInsetsAttrsReturn {
-  classes: string;
+  classes: string[];
   style: StyleValue;
 }

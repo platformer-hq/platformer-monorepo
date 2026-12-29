@@ -11,8 +11,8 @@ export function useAuthenticateQueryOptions() {
       return fp.function.pipe(
         request(AuthenticateDocument, { initData: initDataRaw }),
         fp.taskEither.map(({ authenticateTelegram }) => ({
-          token: authenticateTelegram.token,
           expiresAt: new Date(authenticateTelegram.expiresAt),
+          token: authenticateTelegram.token,
         })),
       );
     }),

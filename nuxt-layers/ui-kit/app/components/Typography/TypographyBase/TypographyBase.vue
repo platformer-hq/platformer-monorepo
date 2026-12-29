@@ -2,8 +2,8 @@
 import type {
   UseTypographyBaseAttrsOptions,
   UseTypographyBaseAttrsAlign,
-} from '#ui-kit/composables/useTypographyBaseAttrs/types';
-import type { KnownHtmlTag } from '#ui-kit/types';
+} from '~ui-kit/composables/useTypographyBaseAttrs/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export type TypographyBaseAlign = UseTypographyBaseAttrsAlign;
 export interface TypographyBaseProps extends UseTypographyBaseAttrsOptions {

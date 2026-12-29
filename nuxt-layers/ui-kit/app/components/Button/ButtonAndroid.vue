@@ -29,14 +29,21 @@ export interface ButtonAndroidProps extends ButtonBaseProps {
 }
 
 const props = withDefaults(defineProps<ButtonAndroidProps>(), {
-  variant: 'regular',
+  active: undefined,
+  clickable: undefined,
   pressable: undefined,
   ripples: undefined,
-  clickable: undefined,
-  active: undefined,
+  variant: 'regular',
 });
 
-const { b } = bem('tgui-button-android');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<NonNullable<ButtonAndroidProps['variant']>, string | undefined> = {
+  medium: cn.rootMedium,
+  multiline: cn.rootMultiline,
+  regular: cn.rootRegular,
+  small: cn.rootSmall,
+};
 
 const basedOnActive = (key: 'ripples' | 'pressable' | 'clickable') => {
   return props[key] ?? props.active ?? true;
@@ -46,9 +53,9 @@ const pressed = ref(false);
 const ripplesRef = computed(() => rootRef.value?.element);
 
 useRipples({
-  enabled: () => basedOnActive('ripples'),
-  containerRef: ripplesRef,
   clickRef: ripplesRef,
+  containerRef: ripplesRef,
+  enabled: () => basedOnActive('ripples'),
 });
 </script>
 
@@ -59,7 +66,11 @@ useRipples({
     :clickable="basedOnActive('clickable')"
     :palette
     :full-width
-    :class="b({pressed: basedOnActive('pressable') && pressed, palette}, variant)"
+    :class="[
+      cn.root,
+      basedOnActive('pressable') && pressed && cn.rootPressed,
+      variantClasses[variant],
+    ]"
     @pointerdown="pressed = true"
     @pointerup="pressed = false"
     @pointerleave="pressed = false"
@@ -69,23 +80,25 @@ useRipples({
   </ButtonBase>
 </template>
 
-<style lang="scss">
-.tgui-button-android {
-  position: relative;
-  overflow: hidden;
-  transition: 300ms ease-out;
+<style lang="scss" module="cn">
+@layer components.button {
+  .root {
+    position: relative;
+    overflow: hidden;
+    transition: 300ms ease-out;
+  }
 
-  &--pressed {
+  .rootPressed {
     transform: scale(0.95);
   }
 
-  &--regular {
+  .rootRegular {
     padding: 12px 30px 12px 24px;
     min-height: 48px;
     border-radius: 28px;
   }
 
-  &--multiline {
+  .rootMultiline {
     padding: 7px 24px 8px;
     min-height: 58px;
     border-radius: 16px;
@@ -94,23 +107,16 @@ useRipples({
     justify-content: center;
   }
 
-  &--small {
+  .rootSmall {
     padding: 6px 12px;
     min-height: 28px;
     border-radius: 1000px;
   }
 
-  &--medium {
+  .rootMedium {
     padding: 4px 16px;
     min-height: 34px;
     border-radius: 1000px;
-  }
-
-  @each $palette in ('filled', 'tinted', 'plain', 'gray', 'disabled') {
-    &--#{$palette} {
-      background-color: var(--tgui-button-android-#{$palette}-bg-color);
-      color: var(--tgui-button-android-#{$palette}-text-color);
-    }
   }
 }
 </style>

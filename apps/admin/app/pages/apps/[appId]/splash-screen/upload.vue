@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-splash-screen-upload',
+  name: PageNames.AppSplashScreenUpload,
   validate: validateParamsAppId,
 });
 

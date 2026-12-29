@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -19,39 +19,46 @@ defineSlots<{
   subtitle(): unknown;
 }>();
 
-const { b, e } = bem('tgui-list-android-item-body-left');
 </script>
 
 <template>
-  <component :is="as" :class="b()">
+  <component :is="as" :class="cn.root">
     <slot v-if="'input' in $slots" name="input"/>
-    <div v-else :class="e('texts', {reversed, 'label-only': !('subtitle' in $slots)})">
+    <div
+      v-else
+      :class="[
+        cn.texts,
+        reversed && cn.textsReversed,
+        !('subtitle' in $slots) && cn.textsLabelOnly,
+      ]"
+    >
       <slot name="label" />
       <slot name="subtitle"/>
     </div>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-android-item-body-left {
-  min-width: 0;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    min-width: 0;
+  }
 
-  &__texts {
+  .texts {
     display: flex;
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
     gap: 2px;
     padding: 10px 0;
+  }
 
-    &--label-only {
-      padding: 15px 0;
-    }
+  .textsLabelOnly {
+    padding: 15px 0;
+  }
 
-    &--reversed {
-      flex-flow: column-reverse;
-    }
+  .textsReversed {
+    flex-flow: column-reverse;
   }
 }
-
 </style>

@@ -10,12 +10,12 @@ const platformIds = defineModel<number[]>({ required: true });
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Platforms',
       footer: 'Platforms which the test group is applicable to',
+      title: 'Platforms',
     },
     ru: {
-      title: 'Платформы',
       footer: 'Платформы, к которым применима эта тестовая группа',
+      title: 'Платформы',
     },
   },
 });

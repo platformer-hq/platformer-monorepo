@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { TypographyAndroid, TypographyIos } from '#components';
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 const { as = 'p' } = defineProps<{
   /**
@@ -11,7 +11,23 @@ const { as = 'p' } = defineProps<{
   weight?: 'regular' | 'semibold';
 }>();
 
-const { b } = bem('v-typography');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<'heading' | 'body' | 'footnote', string | undefined> = {
+  body: cn.rootBody,
+  footnote: cn.rootFootnote,
+  heading: cn.rootHeading,
+};
+
+const weightClasses: Record<'regular' | 'semibold', string | undefined> = {
+  regular: cn.rootRegular,
+  semibold: cn.rootSemibold,
+};
+
+const platformClasses: Record<'ios' | 'android', string | undefined> = {
+  android: cn.rootAndroid,
+  ios: cn.rootIos,
+};
 const platform = usePlatform();
 </script>
 
@@ -19,47 +35,54 @@ const platform = usePlatform();
   <component
     :is="platform === 'ios' ? TypographyIos : TypographyAndroid"
     :as
-    :class="b(variant, weight, platform)"
+    :class="[
+      cn.root,
+      variant && variantClasses[variant],
+      weight && weightClasses[weight],
+      platformClasses[platform],
+    ]"
   >
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.v-typography {
-  margin: 0;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    margin: 0;
+  }
 
-  &--footnote {
+  .rootFootnote {
     font-size: 13px;
     line-height: 16px;
     font-weight: 400;
   }
 
-  &--body {
+  .rootBody {
     font-size: 16px;
     line-height: 20px;
     font-weight: 400;
   }
 
-  &--heading {
+  .rootHeading {
     line-height: 26px;
     font-size: 22px;
     font-weight: 600;
   }
 
-  &--regular {
+  .rootRegular {
     font-weight: 400;
   }
 
-  &--semibold {
+  .rootSemibold {
     font-weight: 600;
   }
 
-  &--ios {
-    font-family: -apple-system, 'SF Pro', BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  .rootIos {
+    font-family: -apple-system, "SF Pro", BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   }
 
-  &--android {
+  .rootAndroid {
     font-family: Roboto, "Segoe UI", "Helvetica Neue", sans-serif;
   }
 }

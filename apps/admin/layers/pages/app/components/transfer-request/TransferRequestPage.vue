@@ -7,29 +7,33 @@ import { RespondAppTransferRequestDocument } from './operations';
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Request information',
-      footer: 'After accepting the application transfer request, you will become its owner',
       app: 'Application',
+      button: {
+        accept: 'Accept',
+        decline: 'Decline',
+      },
+      footer: 'After accepting the application transfer request, you will become its owner',
       sender: 'Sender',
-      'button.accept': 'Accept',
-      'button.decline': 'Decline',
+      title: 'Request information',
     },
     ru: {
-      title: 'Информация о запросе',
-      footer: 'После принятия запроса на передачу приложения, Вы станете его владельцем',
       app: 'Приложение',
+      button: {
+        accept: 'Принять',
+        decline: 'Отклонить',
+      },
+      footer: 'После принятия запроса на передачу приложения, Вы станете его владельцем',
       sender: 'Отправитель',
-      'button.accept': 'Принять',
-      'button.decline': 'Отклонить',
+      title: 'Информация о запросе',
     },
   },
 });
 const { query } = useParsedQuery({
-  requestId: v.pipe(v.string(), v.transform(Number)),
   app: v.pipe(v.string(), v.parseJson(), v.looseObject({
     id: v.number(),
     title: v.string(),
   })),
+  requestId: v.pipe(v.string(), v.transform(Number)),
   sender: v.pipe(v.string(), v.parseJson(), v.looseObject({ id: v.number(), name: v.string() })),
 });
 const isPageEntered = useIsCurrentPageEntered();
@@ -38,30 +42,30 @@ const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const { setData: setTransferRequestsPageQueryData } = useTransferRequestsPageQueryMeta();
 const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
-const { mutate: respondRequest, isLoading: isResponding } = useFpMutation({
+const { isLoading: isResponding, mutate: respondRequest } = useFpMutation({
   key: [RespondAppTransferRequestDocument],
   mutation(options: { accept: boolean; requestId: number }, { apiGqlRequest }) {
     return fp.function.pipe(
       apiGqlRequest(RespondAppTransferRequestDocument, {
-        requestId: options.requestId,
         accept: options.accept,
+        requestId: options.requestId,
       }),
       fp.taskEither.map(r => r.respondAppTransferRequest),
     );
-  },
-  onSuccess(_, { requestId, accept }) {
-    hapticNotificationOccurred('success');
-    setTransferRequestsPageQueryData(data => data.filter(item => item.id !== requestId));
-    if (accept) {
-      invalidateAppsPageQuery();
-    }
-    router.back();
   },
   onError() {
     hapticNotificationOccurred('error');
   },
   onSettled() {
     accept.value = undefined;
+  },
+  onSuccess(_, { accept, requestId }) {
+    hapticNotificationOccurred('success');
+    setTransferRequestsPageQueryData(data => data.filter(item => item.id !== requestId));
+    if (accept) {
+      invalidateAppsPageQuery();
+    }
+    router.back();
   },
 });
 //#endregion
@@ -70,10 +74,10 @@ const accept = ref<boolean>();
 
 const respond = (value: boolean) => {
   accept.value = value;
-  respondRequest({ requestId: query.value.requestId, accept: value });
+  respondRequest({ accept: value, requestId: query.value.requestId });
 };
 
-preloadRouteComponents({ name: PageNames.TransferRequests });
+preloadTransferRequestsPage();
 </script>
 
 <template>

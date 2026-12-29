@@ -14,13 +14,13 @@ export function useAppsPageQueryMeta() {
             return {
               apps: currentUser.apps.map(({ app, role }) => ({
                 id: app.id,
-                title: app.title,
                 isPublic: app.privacy === AppPrivacy.Visible,
                 role: ({
                   [AppRole.Admin]: 'admin',
-                  [AppRole.Owner]: 'owner',
                   [AppRole.Member]: 'member',
+                  [AppRole.Owner]: 'owner',
                 } as const)[role],
+                title: app.title,
               })),
               maxOwnedAppsCount: currentUser.limits.maxOwnedAppsCount ?? undefined,
             };

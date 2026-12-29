@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import {
-  autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap,
+  autocompletion,
+  completionKeymap,
+  closeBrackets,
+  closeBracketsKeymap,
 } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { javascript } from '@codemirror/lang-javascript';
@@ -8,9 +11,15 @@ import { indentOnInput, bracketMatching } from '@codemirror/language';
 import { lintKeymap } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
 import {
-  keymap, highlightSpecialChars, drawSelection, highlightActiveLine,
-  rectangularSelection, crosshairCursor,
-  lineNumbers, highlightActiveLineGutter, EditorView,
+  keymap,
+  highlightSpecialChars,
+  drawSelection,
+  highlightActiveLine,
+  rectangularSelection,
+  crosshairCursor,
+  lineNumbers,
+  highlightActiveLineGutter,
+  EditorView,
 } from '@codemirror/view';
 import { vsCodeDark } from '@fsegurai/codemirror-theme-vscode-dark';
 import { vsCodeLight } from '@fsegurai/codemirror-theme-vscode-light';
@@ -73,16 +82,16 @@ watch([codeEditorRef, isDark, isEditorDisabled], ([element, dark, disabled]) => 
         ]),
         javascript(),
         EditorView.theme({
-          '&': {
-            color: 'var(--text-color)',
-            backgroundColor: 'var(--section-bg-color)',
-            fontSize: '15px',
-          },
+          '.cm-cursorLayer': disabled ? { animation: 'none !important' } : {},
           '.cm-gutters': {
             backgroundColor: 'var(--section-bg-color)',
             color: 'var(--text-color)',
           },
-          '.cm-cursorLayer': disabled ? { animation: 'none !important' } : {},
+          '&': {
+            backgroundColor: 'var(--section-bg-color)',
+            color: 'var(--text-color)',
+            fontSize: '15px',
+          },
         }),
         EditorState.readOnly.of(disabled),
         EditorView.updateListener.of(update => {
@@ -101,13 +110,17 @@ watch([codeEditorRef, isDark, isEditorDisabled], ([element, dark, disabled]) => 
   }
 }, { immediate: true });
 
-const { b, e } = bem('app-function-page-code-section');
 </script>
 
 <template>
-  <Transition :name="e('transition')">
-    <section v-if="!initialLoading" :class="b()">
-      <AutoRoundedPanel :class="e('panel')">
+  <Transition
+    :enter-active-class="cn.active"
+    :enter-from-class="cn.hidden"
+    :leave-active-class="cn.active"
+    :leave-to-class="cn.hidden"
+  >
+    <section v-if="!initialLoading" :class="cn.root">
+      <AutoRoundedPanel class="overflow-hidden">
         <div ref="code-editor"/>
       </AutoRoundedPanel>
       <AutoSectionFooter>
@@ -121,31 +134,22 @@ const { b, e } = bem('app-function-page-code-section');
   </Transition>
 </template>
 
-<style lang="scss">
-.app-function-page-code-section {
-  margin: 16px auto 0;
-  max-width: 700px;
-
-  &__panel {
-    overflow: hidden;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    margin: 16px auto 0;
+    max-width: 700px;
   }
 
-  &__transition {
-    &-enter-active, &-leave-active {
-      transition: 300ms ease-out;
-    }
+  .active {
+    transition: 300ms ease-out;
+  }
 
-    &-enter-from, &-leave-to {
-      margin-top: 8px;
-      opacity: 0;
-      transform: scale(0.95);
-    }
-
-    &-enter-to, &-leave-from {
-      margin-top: 16px;
-      opacity: 1;
-      transform: scale(1);
-    }
+  // Declared after the root to override its margin.
+  .hidden {
+    margin-top: 8px;
+    opacity: 0;
+    transform: scale(0.95);
   }
 }
 </style>

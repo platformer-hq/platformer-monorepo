@@ -15,23 +15,31 @@ const props = defineProps<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      title: 'Иконка',
-      'inputButton.initialFile': 'Выбрать файл',
-      'inputButton.anotherFile': 'Выбрать другой файл',
-      uploadButton: 'Сохранить изменения',
-      footer: 'Выберите SVG-иконку для отображения в лаунчере Платформера.',
-      preview: 'Превью',
-      'maxSizePopup.message': 'Размер файла превышает допустимый размер в {maxSize}KB.',
-    },
     en: {
-      title: 'Icon',
-      'inputButton.initialFile': 'Select file',
-      'inputButton.anotherFile': 'Select another file',
-      uploadButton: 'Save changes',
       footer: 'Select an SVG icon to display in the Platformer launcher.',
+      inputButton: {
+        anotherFile: 'Select another file',
+        initialFile: 'Select file',
+      },
+      maxSizePopup: {
+        message: 'File size exceeds the allowed size {maxSize}KB.',
+      },
       preview: 'Preview',
-      'maxSizePopup.message': 'File size exceeds the allowed size {maxSize}KB.',
+      title: 'Icon',
+      uploadButton: 'Save changes',
+    },
+    ru: {
+      footer: 'Выберите SVG-иконку для отображения в лаунчере Платформера.',
+      inputButton: {
+        anotherFile: 'Выбрать другой файл',
+        initialFile: 'Выбрать файл',
+      },
+      maxSizePopup: {
+        message: 'Размер файла превышает допустимый размер в {maxSize}KB.',
+      },
+      preview: 'Превью',
+      title: 'Иконка',
+      uploadButton: 'Сохранить изменения',
     },
   },
 });
@@ -40,7 +48,7 @@ const router = useRouter();
 //#region Requests.
 const { options: queryOptions, setData: setQueryData } = useAppSplashScreenUploadPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
-const { mutate: updateIcon, isLoading: isUpdatingIcon } = useFpMutation({
+const { isLoading: isUpdatingIcon, mutate: updateIcon } = useFpMutation({
   key: [UpdateAppSplashScreenIconDocument],
   mutation(options: { appId: number; svg: string }, { apiGqlRequest }) {
     return fp.function.pipe(
@@ -53,6 +61,10 @@ const { mutate: updateIcon, isLoading: isUpdatingIcon } = useFpMutation({
       })),
     );
   },
+  onError() {
+    hapticNotificationOccurred('error');
+    // FIXME: error popup
+  },
   onSuccess({ iconUrl }) {
     selectedFile.value = undefined;
     setQueryData(props.appId, data => (
@@ -62,10 +74,6 @@ const { mutate: updateIcon, isLoading: isUpdatingIcon } = useFpMutation({
     ));
     hapticNotificationOccurred('success');
     router.back();
-  },
-  onError() {
-    hapticNotificationOccurred('error');
-    // FIXME: error popup
   },
 });
 //#endregion
@@ -87,8 +95,8 @@ const handleInputChange = async (event: Event) => {
     await popup.show({ message: t('maxSizePopup.message', { maxSize }) });
   } else {
     selectedFile.value = {
-      url: URL.createObjectURL(file),
       file,
+      url: URL.createObjectURL(file),
     };
   }
   input.value = '';
@@ -107,13 +115,12 @@ const handleSave = () => {
   };
   reader.readAsText(file);
 };
-const { e } = bem('app-splash-screen-upload-page');
 const previewTransition = createReversibleTransition({
   animatedProperties({ el, transition }) {
     return reverseTransitionKeyframesIfLeave({
-      overflow: ['hidden', 'hidden'],
       height: ['0px', el.clientHeight + 'px'],
       opacity: [0, 1],
+      overflow: ['hidden', 'hidden'],
     }, transition);
   },
   animationOptions: { duration: 300, easing: 'ease-out' },
@@ -205,7 +212,7 @@ const previewTransition = createReversibleTransition({
             <SubsectionTitle>
               {{ t('preview') }}
             </SubsectionTitle>
-            <AutoRoundedPanel :class="e('preview')">
+            <AutoRoundedPanel :class="cn.preview">
               <ProgressiveImage
                 v-slot="{isError, isLoaded, onError, onLoad, src, srcset}"
                 :src="selectedFile.url"
@@ -250,9 +257,9 @@ const previewTransition = createReversibleTransition({
   </PageRoot>
 </template>
 
-<style lang="scss">
-.app-splash-screen-upload-page {
-  &__preview {
+<style lang="scss" module="cn">
+@layer components {
+  .preview {
     background-color: var(--section-bg-color);
     height: 200px;
     display: flex;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const { b } = bem('tgui-bottom-bar-inner');
+
+const cn = useCssModule('cn');
 
 const props = defineProps<{
   variant?: '2-columns' | {
@@ -11,44 +12,46 @@ const props = defineProps<{
   };
 }>();
 
-const variantMod = computed(() => {
+const variantClasses = computed(() => {
   const { variant } = props;
   if (!variant) {
     return;
   }
   if (variant === '2-columns') {
-    return '2-columns';
+    return cn.rootTwoColumns;
   }
-  return ['rows', variant.size || 'fr'];
+  return [cn.rootRows, variant.size === 'auto' ? cn.rootRowsAuto : cn.rootRowsFr];
 });
 </script>
 
 <template>
-  <div :class="b(variantMod)">
+  <div :class="[cn.root, variantClasses]">
     <slot/>
   </div>
 </template>
 
-<style lang="scss">
-.tgui-bottom-bar-inner {
-  padding: 8px 16px 16px;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    padding: 8px 16px 16px;
+  }
 
-  &--2-columns {
+  .rootTwoColumns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
 
-  &--rows {
+  .rootRows {
     display: grid;
     gap: 16px;
   }
 
-  &--rows-fr {
+  .rootRowsFr {
     grid-auto-rows: 1fr;
   }
 
-  &--rows-auto {
+  .rootRowsAuto {
     grid-auto-rows: auto;
   }
 }

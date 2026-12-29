@@ -3,7 +3,7 @@ import type { StyleValue } from 'vue';
 
 import type {
   UseTypographyIosAttrsOptions,
-} from '#ui-kit/composables/useTypographyIosAttrs/types';
+} from '~ui-kit/composables/useTypographyIosAttrs/types';
 
 export interface UseTypographyIosAttrsProps extends UseTypographyIosAttrsOptions {
   class?: unknown;

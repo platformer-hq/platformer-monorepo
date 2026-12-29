@@ -23,15 +23,15 @@ const props = defineProps<{
 }>();
 
 const createIconComponent = <C extends Component>(component: C, size?: number) => ({
-  kind: 'component' as const,
   component,
+  kind: 'component' as const,
   size,
 });
 const createCustomIconComponent = <C extends Component>(
   component: C,
   size: number,
   bgColor: ColorReferenceAnyColor,
-) => ({ kind: 'custom' as const, component, size, bgColor });
+) => ({ bgColor, component, kind: 'custom' as const, size });
 
 const GeneralIcon = createIconComponent(IconAdvancedSettings30);
 const ManagersIcon = createIconComponent(IconUsers30);
@@ -48,42 +48,62 @@ const router = useRouter();
 const { t } = useI18n({
   messages: {
     en: {
-      'common.general': 'General',
-      'common.managers': 'Managers',
-      'common.urls': 'URLs',
-      'common.testGroups': 'Test Groups',
-      'common.transfer': 'Transfer',
-      'common.splashScreen': 'Splash Screen',
-      'common.functions': 'Functions',
-      'integrations.title': 'Integrations',
-      'integrations.tg': 'Telegram',
-      'utils.title': 'Utilities',
-      'utils.urlViewer': 'URL Viewer',
-      'utils.cache': 'Caching',
-      'popup.delete.title': 'Confirm app deletion',
-      'popup.delete.message': 'Are you sure you want to delete the application? This action is irreversible.',
-      'popup.delete.cancel': 'Cancel',
-      'popup.delete.confirm': 'Delete',
+      common: {
+        functions: 'Functions',
+        general: 'General',
+        managers: 'Managers',
+        splashScreen: 'Splash Screen',
+        testGroups: 'Test Groups',
+        transfer: 'Transfer',
+        urls: 'URLs',
+      },
       deleteApp: 'Delete application',
+      integrations: {
+        tg: 'Telegram',
+        title: 'Integrations',
+      },
+      popup: {
+        delete: {
+          cancel: 'Cancel',
+          confirm: 'Delete',
+          message: 'Are you sure you want to delete the application? This action is irreversible.',
+          title: 'Confirm app deletion',
+        },
+      },
+      utils: {
+        cache: 'Caching',
+        title: 'Utilities',
+        urlViewer: 'URL Viewer',
+      },
     },
     ru: {
-      'common.general': 'Основная информация',
-      'common.managers': 'Менеджеры',
-      'common.urls': 'Ссылки',
-      'common.testGroups': 'Тестовые группы',
-      'common.transfer': 'Передача приложения',
-      'common.splashScreen': 'Сплеш-скрин',
-      'common.functions': 'Функции',
-      'integrations.title': 'Интеграции',
-      'integrations.tg': 'Telegram',
-      'utils.title': 'Утилиты',
-      'utils.urlViewer': 'Обозреватель ссылок',
-      'utils.cache': 'Кеширование',
-      'popup.delete.title': 'Подтвердите удаление приложения',
-      'popup.delete.message': 'Вы уверены, что хотите удалить приложение? Это действие необратимо.',
-      'popup.delete.cancel': 'Отмена',
-      'popup.delete.confirm': 'Удалить',
+      common: {
+        functions: 'Функции',
+        general: 'Основная информация',
+        managers: 'Менеджеры',
+        splashScreen: 'Сплеш-скрин',
+        testGroups: 'Тестовые группы',
+        transfer: 'Передача приложения',
+        urls: 'Ссылки',
+      },
       deleteApp: 'Удалить приложение',
+      integrations: {
+        tg: 'Telegram',
+        title: 'Интеграции',
+      },
+      popup: {
+        delete: {
+          cancel: 'Отмена',
+          confirm: 'Удалить',
+          message: 'Вы уверены, что хотите удалить приложение? Это действие необратимо.',
+          title: 'Подтвердите удаление приложения',
+        },
+      },
+      utils: {
+        cache: 'Кеширование',
+        title: 'Утилиты',
+        urlViewer: 'Обозреватель ссылок',
+      },
     },
   },
 });
@@ -95,24 +115,24 @@ const { data: appData, isPending: isLoadingApp } = useQuery({
       request(AppPageDataDocument, { appID: props.appId }),
       fp.taskEither.map(({ app }) => (
         app
-          ? { id: app.id, title: app.title, role: apiAppRoleToLocal(app.currentUserRole) }
+          ? { id: app.id, role: apiAppRoleToLocal(app.currentUserRole), title: app.title }
           : null
       )),
     );
   }),
 });
-const { mutate: deleteApp, isLoading: isDeletingApp } = useFpMutation({
+const { isLoading: isDeletingApp, mutate: deleteApp } = useFpMutation({
   key: [DeleteAppDocument],
   mutation(options: { appId: number }, { apiGqlRequest }) {
     return apiGqlRequest(DeleteAppDocument, { appID: options.appId });
   },
-  onSuccess() {
-    hapticNotificationOccurred('success');
-    router.back();
-  },
   onError() {
     hapticNotificationOccurred('error');
     // TODO: Popup.
+  },
+  onSuccess() {
+    hapticNotificationOccurred('success');
+    router.back();
   },
 });
 const platform = useTmaPlatform();
@@ -121,38 +141,38 @@ const isSendingRequest = computed(() => isLoadingApp.value || isDeletingApp.valu
 const sections = computed(() => [
   {
     items: [
-      { icon: GeneralIcon, title: t('common.general'), name: PageNames.AppGeneral },
-      { icon: ManagersIcon, title: t('common.managers'), name: PageNames.AppManagers },
-      { icon: URLsIcon, title: t('common.urls'), name: PageNames.AppUrls },
-      { icon: TestGroupsIcon, title: t('common.testGroups'), name: PageNames.AppTestGroups },
-      { icon: TransferIcon, title: t('common.transfer'), name: PageNames.AppTransfer },
-      { icon: SplashScreenIcon, title: t('common.splashScreen'), name: PageNames.AppSplashScreen },
-      { icon: ServerlessFunctionsIcon, title: t('common.functions'), name: PageNames.AppFunctions },
+      { icon: GeneralIcon, navigate: navigateToAppGeneralPage, preload: preloadAppGeneralPage, title: t('common.general') },
+      { icon: ManagersIcon, navigate: navigateToAppManagersPage, preload: preloadAppManagersPage, title: t('common.managers') },
+      { icon: URLsIcon, navigate: navigateToAppUrlsPage, preload: preloadAppUrlsPage, title: t('common.urls') },
+      { icon: TestGroupsIcon, navigate: navigateToAppTestGroupsPage, preload: preloadAppTestGroupsPage, title: t('common.testGroups') },
+      { icon: TransferIcon, navigate: navigateToAppTransferPage, preload: preloadAppTransferPage, title: t('common.transfer') },
+      { icon: SplashScreenIcon, navigate: navigateToAppSplashScreenPage, preload: preloadAppSplashScreenPage, title: t('common.splashScreen') },
+      { icon: ServerlessFunctionsIcon, navigate: navigateToAppFunctionsPage, preload: preloadAppFunctionsPage, title: t('common.functions') },
     ],
   },
   {
+    items: [
+      { icon: TelegramIcon, navigate: navigateToAppTgPage, preload: preloadAppTgPage, title: t('integrations.tg') },
+    ],
     title: t('integrations.title'),
-    items: [
-      { icon: TelegramIcon, title: t('integrations.tg'), name: PageNames.AppTg },
-    ],
   },
   {
-    title: t('utils.title'),
     items: [
-      { icon: UrlViewerIcon, title: t('utils.urlViewer'), name: PageNames.AppUrlViewer },
-      { icon: CacheIcon, title: t('utils.cache'), name: PageNames.AppCache },
+      { icon: UrlViewerIcon, navigate: navigateToAppUrlViewerPage, preload: preloadAppUrlViewerPage, title: t('utils.urlViewer') },
+      { icon: CacheIcon, navigate: navigateToAppCachePage, preload: preloadAppCachePage, title: t('utils.cache') },
     ],
+    title: t('utils.title'),
   },
 ] as const);
 
 const handleDelete = async () => {
   const response = await popup.show({
-    title: t('popup.delete.title'),
-    message: t('popup.delete.message'),
     buttons: [
-      { id: 'no', type: 'default', text: t('popup.delete.cancel') },
-      { id: 'yes', type: 'destructive', text: t('popup.delete.confirm') },
+      { id: 'no', text: t('popup.delete.cancel'), type: 'default' },
+      { id: 'yes', text: t('popup.delete.confirm'), type: 'destructive' },
     ],
+    message: t('popup.delete.message'),
+    title: t('popup.delete.title'),
   });
   if (response === 'yes') {
     deleteApp({ appId: props.appId });
@@ -162,26 +182,22 @@ const handleDelete = async () => {
 watch(sections, sections => {
   for (const section of sections) {
     for (const item of section.items) {
-      preloadRouteComponents({
-        name: item.name,
-        params: { appId: props.appId },
-      });
+      item.preload({ appId: props.appId });
     }
   }
 }, { deep: true, immediate: true });
 
-const { e } = bem('app-page');
 </script>
 
 <template>
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AppIcon :class="e('icon')"/>
+        <AppIcon class="block my-0 mx-auto rounded-[20px] mb-3"/>
         <AutoTypography
           as="h1"
           variant="title2"
-          :class="e('title')"
+          class="text-center mt-0 mx-0 mb-4"
           weight="semibold"
         >
           <template v-if="appData">
@@ -200,7 +216,7 @@ const { e } = bem('app-page');
           v-for="(section, sectionIdx) in sections"
           :key="sectionIdx"
           list-bg-color="section-bg"
-          :class="e('section', sectionIdx && 'offset-top')"
+          :class="sectionIdx && cn.sectionOffsetTop"
         >
           <template v-if="'title' in section" #header>
             <AutoSectionHeader>
@@ -210,13 +226,10 @@ const { e } = bem('app-page');
           <AutoList>
             <AutoListItem
               v-for="item in section.items"
-              :key="item.name"
+              :key="item.title"
               :variant="isSendingRequest ? 'placeholder' : 'regular'"
               :clickable="!isSendingRequest"
-              @click="!isSendingRequest && navigateTo({
-                name: item.name,
-                params: {appId}
-              })"
+              @click="!isSendingRequest && item.navigate({ appId })"
             >
               <template #left>
                 <AutoListItemLeft>
@@ -249,7 +262,7 @@ const { e } = bem('app-page');
             </AutoListItem>
           </AutoList>
         </AutoSection>
-        <AutoSection :class="e('section', 'offset-top')" list-bg-color="section-bg">
+        <AutoSection :class="cn.sectionOffsetTop" list-bg-color="section-bg">
           <AutoList>
             <AutoListItem
               :variant="isSendingRequest ? 'placeholder' : 'destructive'"
@@ -278,30 +291,10 @@ const { e } = bem('app-page');
   </PageRoot>
 </template>
 
-<style lang="scss">
-.app-page {
-  &__icon {
-    display: block;
-    margin: 0 auto;
-    border-radius: 20px;
-    margin-bottom: 12px;
-  }
-
-  &__section {
-    &--offset-top {
-      margin-top: 16px;
-    }
-  }
-
-  &__title {
-    text-align: center;
-    margin: 0 0 16px;
-  }
-
-  &__title-shimmer {
-    margin: 0 auto 16px;
-    display: flex;
-    align-items: center;
+<style lang="scss" module="cn">
+@layer components {
+  .sectionOffsetTop {
+    margin-top: 16px;
   }
 }
 </style>

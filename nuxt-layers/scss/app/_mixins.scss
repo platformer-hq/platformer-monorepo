@@ -6,6 +6,7 @@
 // Removes highlights and sets the cursor to pointer.
 @mixin clickable {
   @include noHighlight;
+
   cursor: pointer;
 }
 

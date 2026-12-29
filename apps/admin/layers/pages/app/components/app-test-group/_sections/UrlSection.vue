@@ -13,14 +13,14 @@ const value = defineModel<string>({ required: true });
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'URL',
       footer: 'Link that will be opened whenever test group users visit the application. It must either have {0} or {1} protocol',
       placeholder: 'required',
+      title: 'URL',
     },
     ru: {
-      title: 'Ссылка',
       footer: 'Ссылка, которая будет использована для показа пользователям из тестовой группы. Она должна иметь {0} или {1} протокол',
       placeholder: 'обязательно',
+      title: 'Ссылка',
     },
   },
 });

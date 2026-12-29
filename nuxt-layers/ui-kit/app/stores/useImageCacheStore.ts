@@ -55,6 +55,7 @@ export const useImageCacheStore = defineStore('image-cache', () => {
     mark(source: MaybeRefOrGetter<AnySource>, state: 'loading' | 'loaded' | 'error') {
       states.value[getKey(source)] = { state };
     },
+    normalizeSource,
     /**
      * Tracks the image loading state.
      */
@@ -63,6 +64,5 @@ export const useImageCacheStore = defineStore('image-cache', () => {
         return states.value[getKey(source)] || { state: 'unknown' };
       });
     },
-    normalizeSource,
   };
 });

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ColorReferenceAnyColor } from '#colors/utils/utils';
 import { LoadingIndicatorAndroid, LoadingIndicatorIos } from '#components';
+import type { ColorReferenceAnyColor } from '~colors/utils/utils';
 
 defineProps<{
   size: number;

@@ -6,10 +6,20 @@
   "main": "src/index.ts",
   "license": "ISC",
   "dependencies": {
-    "@workspace/tsconfigs": "workspace:*",
     "@workspace/utils": "workspace:*"
   },
   "peerDependencies": {
     "@tma.js/sdk-vue": "^1.0.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/tsconfigs": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3"
   }
 }

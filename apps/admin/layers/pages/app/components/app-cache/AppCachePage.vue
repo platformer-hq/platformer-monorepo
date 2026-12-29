@@ -5,37 +5,57 @@ import { ResetAppCacheDocument } from './operations';
 
 const props = defineProps<{ appId: number }>();
 
-const { t, locale } = useI18n({
+const { locale, t } = useI18n({
   messages: {
     en: {
-      'reset.button': 'Reset URL cache',
-      'reset.footer': 'Resetting the cache will update the app URLs by appending a special query parameter, forcing Telegram clients to load the latest assets from your URLs',
-      'date.title': 'Cache reset date',
-      'date.value.never': 'never',
-      'popup.title': 'Confirm cache reset',
-      'popup.message': 'Are you sure you want to reset the application cache?',
-      'popup.cancel': 'Cancel',
-      'popup.confirm': 'Reset cache',
+      date: {
+        title: 'Cache reset date',
+        value: {
+          never: 'never',
+        },
+      },
+      popup: {
+        cancel: 'Cancel',
+        confirm: 'Reset cache',
+        message: 'Are you sure you want to reset the application cache?',
+        title: 'Confirm cache reset',
+      },
+      reset: {
+        button: 'Reset URL cache',
+        footer: 'Resetting the cache will update the app URLs by appending a special query parameter, forcing Telegram clients to load the latest assets from your URLs',
+      },
     },
     ru: {
-      'reset.button': 'Сбросить кеш',
-      'reset.footer': 'Сброс кеша приведет к обновлению ссылок на приложение при помощи добавления специального query-параметра, вынуждающего клиент Telegram загрузить самое актуальное состояние по указанным ссылкам',
-      'date.title': 'Дата сброса кеша',
-      'date.value.never': 'Никогда',
-      'popup.title': 'Подтвердите сброс кеша',
-      'popup.message': 'Вы уверены, что хотите сбросить кеш приложения?',
-      'popup.cancel': 'Отмена',
-      'popup.confirm': 'Сбросить кеш',
+      date: {
+        title: 'Дата сброса кеша',
+        value: {
+          never: 'Никогда',
+        },
+      },
+      popup: {
+        cancel: 'Отмена',
+        confirm: 'Сбросить кеш',
+        message: 'Вы уверены, что хотите сбросить кеш приложения?',
+        title: 'Подтвердите сброс кеша',
+      },
+      reset: {
+        button: 'Сбросить кеш',
+        footer: 'Сброс кеша приведет к обновлению ссылок на приложение при помощи добавления специального query-параметра, вынуждающего клиент Telegram загрузить самое актуальное состояние по указанным ссылкам',
+      },
     },
   },
 });
 
 const { options: queryOptions, setData: setQueryData } = useAppCachePageQueryMeta();
 const { data: pageData, isPending: isLoadingApp } = useQuery(() => queryOptions(props.appId));
-const { mutate: resetCache, isLoading: isResettingCache } = useFpMutation({
+const { isLoading: isResettingCache, mutate: resetCache } = useFpMutation({
   key: [ResetAppCacheDocument],
   mutation(options: { appId: number }, { apiGqlRequest }) {
     return apiGqlRequest(ResetAppCacheDocument, { appID: options.appId });
+  },
+  onError() {
+    hapticNotificationOccurred('error');
+    // TODO: Popup.
   },
   onSuccess({ updateApp: { urlsCacheResetAt } }, { appId }) {
     hapticNotificationOccurred('success');
@@ -45,29 +65,25 @@ const { mutate: resetCache, isLoading: isResettingCache } = useFpMutation({
         : data
     ));
   },
-  onError() {
-    hapticNotificationOccurred('error');
-    // TODO: Popup.
-  },
 });
 
 const isSendingRequest = computed(() => isLoadingApp.value || isResettingCache.value);
 
 const handleReset = async () => {
   const response = await popup.show({
-    title: t('popup.title'),
-    message: t('popup.message'),
     buttons: [
-      { id: 'no', type: 'default', text: t('popup.cancel') },
-      { id: 'yes', type: 'default', text: t('popup.confirm') },
+      { id: 'no', text: t('popup.cancel'), type: 'default' },
+      { id: 'yes', text: t('popup.confirm'), type: 'default' },
     ],
+    message: t('popup.message'),
+    title: t('popup.title'),
   });
   if (response === 'yes') {
     resetCache({ appId: props.appId });
   }
 };
 
-preloadRouteComponents({ name: PageNames.App });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

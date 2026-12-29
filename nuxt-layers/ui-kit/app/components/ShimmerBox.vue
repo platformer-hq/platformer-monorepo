@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export interface ShimmerBoxProps {
   /**
@@ -17,13 +17,12 @@ export interface ShimmerBoxProps {
 }
 
 const { as = 'div', bgColor } = defineProps<ShimmerBoxProps>();
-const { b, e } = bem('tgui-shimmer-box');
 </script>
 
 <template>
   <component
     :is="as"
-    :class="b({rounded})"
+    :class="[cn.root, rounded && cn.rootRounded]"
     :style="{
       background: bgColor,
       height: toPx(height),
@@ -34,40 +33,40 @@ const { b, e } = bem('tgui-shimmer-box');
       '--tgui-shimmer-box-shine-color': shimmerColor,
     }"
   >
-    <span :class="e('shine')"/>
+    <span :class="cn.shine"/>
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-shimmer-box {
-  position: relative;
-  overflow: hidden;
+<style lang="scss" module="cn">
+@layer components.shimmer-box {
+  .root {
+    position: relative;
+    overflow: hidden;
+  }
 
-  &--rounded {
+  .rootRounded {
     border-radius: 10000px;
   }
 
-  &__shine {
-    @keyframes tgui-shimmer-box-shine {
-      0% {
-        transform: translateX(-100%);
-      }
-      50%, 100% {
-        transform: translateX(100%);
-      }
-    }
+  .shine {
     inset: 0;
     position: absolute;
     min-width: 150px;
     z-index: 0;
-    background-image: linear-gradient(
-      95deg,
-      transparent,
-      var(--tgui-shimmer-box-shine-color),
-      transparent
-    );
-    animation: tgui-shimmer-box-shine 2s linear infinite;
+    background-image: linear-gradient(95deg, transparent, var(--tgui-shimmer-box-shine-color), transparent);
+    animation: shine 2s linear infinite;
+  }
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  50%,
+  100% {
+    transform: translateX(100%);
   }
 }
 </style>

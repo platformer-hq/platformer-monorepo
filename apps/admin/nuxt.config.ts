@@ -1,3 +1,5 @@
+import tailwindcss from '@tailwindcss/vite';
+import { createCssModuleScopedName } from '@workspace/vite-plugins';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import path from 'node:path';
 import * as v from 'valibot';
@@ -25,64 +27,88 @@ function higherPriorityComponents(componentsPath: string, options: {
   extensions?: string[];
 } = {}) {
   return {
-    path: componentsPath,
-    pattern: options.pattern,
-    pathPrefix: options.pathPrefix || false,
     extensions: options.pattern
       ? undefined
       : options.extensions || ['.vue'],
     ignore: componentsIgnore,
+    path: componentsPath,
+    pathPrefix: options.pathPrefix || false,
+    pattern: options.pattern,
     priority: 100,
   };
 }
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  $development: {
+    vite: {
+      css: {
+        modules: {
+          generateScopedName: createCssModuleScopedName({
+            rootDir: resolve('../..'),
+            withComponentName: true,
+          }),
+        },
+      },
+    },
+  },
+  $production: {
+    vite: {
+      css: {
+        modules: {
+          generateScopedName: createCssModuleScopedName({
+            rootDir: resolve('../..'),
+            withComponentName: false,
+          }),
+        },
+      },
+    },
+  },
+  alias: {
+    '@': resolve('app'),
+  },
+  app: {
+    head: {
+      link: [
+        { href: 'https://fonts.googleapis.com', rel: 'preconnect' },
+        { crossorigin: '', href: 'https://fonts.gstatic.com', rel: 'preconnect' },
+        { href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&display=swap', rel: 'stylesheet' },
+      ],
+    },
+    rootTag: 'main',
+  },
+  appId: 'admin-panel',
   compatibilityDate: '2025-07-15',
+  components: [higherPriorityComponents(resolve('app/components'))],
+  css: [resolve('app/assets/css/main.css'), resolve('app/assets/global.scss')],
   devtools: { enabled: true },
   experimental: {
     // This disables loading _payload.json file between navigations. This
     // file is only used when you have the server side.
     payloadExtraction: false,
-    typedPages: true,
   },
-  modules: [
-    '@pinia/nuxt',
-    '@nuxtjs/i18n',
-    '@pinia/colada-nuxt',
-    // '@sentry/nuxt/module'
-  ],
-  alias: {
-    '@': resolve('app'),
-  },
-  app: {
-    rootTag: 'main',
-    head: {
-      link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&display=swap' },
-      ],
-    },
-  },
-  appId: 'admin-panel',
-  css: [resolve('app/assets/global.scss')],
-  components: [higherPriorityComponents(resolve('app/components'))],
   extends: ['@workspace-layers/ui-kit', '@workspace-layers/scss'],
   i18n: {
-    strategy: 'no_prefix',
-    locales: [
-      { code: 'en', name: 'English', language: 'en-US' },
-      { code: 'ru', name: 'Russian', language: 'ru-RU' },
-    ],
-    defaultLocale: 'en',
     bundle: {
       // Disables lazy loading of locale files. We are disabling it because all our
       // translations are locally defined in components, so lazy loaded translation
       // files are always empty.
       runtimeOnly: true,
     },
+    defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en-US', name: 'English' },
+      { code: 'ru', language: 'ru-RU', name: 'Russian' },
+    ],
+    strategy: 'no_prefix',
   },
+  modules: [
+    '@nuxt/eslint',
+    '@pinia/nuxt',
+    '@nuxtjs/i18n',
+    '@pinia/colada-nuxt',
+    // '@sentry/nuxt/module'
+  ],
   postcss: {
     plugins: {
       autoprefixer: {},
@@ -95,17 +121,19 @@ export default defineNuxtConfig({
     },
   },
   typescript: {
+    appTsConfig: {
+      vueCompilerOptions: {
+        // Type checking fails on template tags that resolve to no known component.
+        checkUnknownComponents: true,
+      },
+    },
+    // Type checking runs on `nuxt build` only, so it doesn't slow down `nuxt dev`.
     typeCheck: 'build',
   },
   vite: {
-    plugins: [
-      // @ts-expect-error Its ok. Nothing really dangerous here.
-      svgLoader({
-        defaultImport: 'url',
-      }),
-    ],
     build: {
-      target: browserslistToEsbuild(),
+      // Resolved from .browserslistrc.
+      target: browserslistToEsbuild(undefined, { path: import.meta.dirname }),
     },
     optimizeDeps: {
       include: [
@@ -117,11 +145,17 @@ export default defineNuxtConfig({
         'valibot',
       ],
     },
+    plugins: [
+      tailwindcss(),
+      svgLoader({
+        defaultImport: 'url',
+      }),
+    ],
     server: {
       proxy: {
         '/api/gql': {
-          target: env.API_PROXY_BASE_URL,
           changeOrigin: true,
+          target: env.API_PROXY_BASE_URL,
         },
       },
     },

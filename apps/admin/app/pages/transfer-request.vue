@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ name: 'transfer-request' });
+definePageMeta({ name: PageNames.TransferRequest });
 </script>
 
 <template>

@@ -18,17 +18,17 @@ defineEmits<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      title: 'Менеджеры приложения',
-      footer: 'У каждого менеджера есть роль, которая определяет уровень доступа в приложении. Чтобы назначить кого-либо менеджером, необходимо отправить приглашение на управление.',
-      learnMore: 'Подробнее',
-      invite: 'Пригласить на управление',
-    },
     en: {
-      title: 'Application managers',
       footer: 'Each manager has a role that defines their permissions for application management. To assign someone as a manager, you need to send them an invitation.',
-      learnMore: 'Learn more',
       invite: 'Invite to manage',
+      learnMore: 'Learn more',
+      title: 'Application managers',
+    },
+    ru: {
+      footer: 'У каждого менеджера есть роль, которая определяет уровень доступа в приложении. Чтобы назначить кого-либо менеджером, необходимо отправить приглашение на управление.',
+      invite: 'Пригласить на управление',
+      learnMore: 'Подробнее',
+      title: 'Менеджеры приложения',
     },
   },
 });

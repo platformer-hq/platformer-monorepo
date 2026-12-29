@@ -14,23 +14,43 @@ const props = defineProps<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      title: 'Требования',
-      'expand.expand': 'Развернуть',
-      'expand.collapse': 'Свернуть',
-      'attibutes.subtitle': 'Доступные атрибуты',
-      'tags.subtitle': 'Доступные теги',
-      'maxSize.subtitle': 'Максимальный размер',
-      'xmlns.subtitle': 'Доступные значения xmlns',
-    },
     en: {
+      attibutes: {
+        subtitle: 'Allowed attributes',
+      },
+      expand: {
+        collapse: 'Collapse',
+        expand: 'Expand',
+      },
+      maxSize: {
+        subtitle: 'Max size',
+      },
+      tags: {
+        subtitle: 'Allowed tags',
+      },
       title: 'Rules',
-      'expand.expand': 'Expand',
-      'expand.collapse': 'Collapse',
-      'attibutes.subtitle': 'Allowed attributes',
-      'tags.subtitle': 'Allowed tags',
-      'maxSize.subtitle': 'Max size',
-      'xmlns.subtitle': 'Allowed xmlns values',
+      xmlns: {
+        subtitle: 'Allowed xmlns values',
+      },
+    },
+    ru: {
+      attibutes: {
+        subtitle: 'Доступные атрибуты',
+      },
+      expand: {
+        collapse: 'Свернуть',
+        expand: 'Развернуть',
+      },
+      maxSize: {
+        subtitle: 'Максимальный размер',
+      },
+      tags: {
+        subtitle: 'Доступные теги',
+      },
+      title: 'Требования',
+      xmlns: {
+        subtitle: 'Доступные значения xmlns',
+      },
     },
   },
 });
@@ -55,13 +75,12 @@ const lines = computed(() => {
   ];
 });
 
-const { e } = bem('app-splash-screen-upload-rules');
 const itemsTransition = createReversibleTransition({
   animatedProperties({ el, transition }) {
     return reverseTransitionKeyframesIfLeave({
-      overflow: ['hidden', 'hidden'],
       height: ['0px', el.clientHeight + 'px'],
       opacity: [0, 1],
+      overflow: ['hidden', 'hidden'],
     }, transition);
   },
   animationOptions: { duration: 300, easing: 'ease-out' },
@@ -83,7 +102,14 @@ const itemsTransition = createReversibleTransition({
           </template>
           <template #bodyRight>
             <AutoListItemBodyRight>
-              <IconChevronDown24 :class="e('expand-icon', {expanded})" :size="18"/>
+              <IconChevronDown24
+                :class="[
+                  cn.expandIcon,
+                  expanded && cn.expandIconExpanded,
+                ]"
+                :size=
+                18
+              />
             </AutoListItemBodyRight>
           </template>
         </AutoListItem>
@@ -115,14 +141,14 @@ const itemsTransition = createReversibleTransition({
   </section>
 </template>
 
-<style lang="scss">
-.app-splash-screen-upload-page-upload-rules {
-  &__expand-icon {
+<style lang="scss" module="cn">
+@layer components {
+  .expandIcon {
     transition: transform 300ms linear;
+  }
 
-    &--expanded {
-      transform: rotate(180deg);
-    }
+  .expandIconExpanded {
+    transform: rotate(180deg);
   }
 }
 </style>

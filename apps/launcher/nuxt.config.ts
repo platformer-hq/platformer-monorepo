@@ -1,4 +1,5 @@
-import { iifeUrlPlugin } from '@workspace/vite-plugins';
+import tailwindcss from '@tailwindcss/vite';
+import { createCssModuleScopedName, iifeUrlPlugin } from '@workspace/vite-plugins';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import path from 'node:path';
 
@@ -11,46 +12,82 @@ const isDev = process.env.NODE_ENV === 'development';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  $development: {
+    vite: {
+      css: {
+        modules: {
+          generateScopedName: createCssModuleScopedName({
+            rootDir: resolve('../..'),
+            withComponentName: true,
+          }),
+        },
+      },
+    },
+  },
+  $production: {
+    vite: {
+      build: {
+        rolldownOptions: {
+          output: {
+            minify: {
+              // Replaces `removeLoggers` of nuxt-security, which relies on esbuild options Vite 8 ignores.
+              compress: { dropConsole: true, dropDebugger: true },
+            },
+          },
+        },
+      },
+      css: {
+        modules: {
+          generateScopedName: createCssModuleScopedName({
+            rootDir: resolve('../..'),
+            withComponentName: false,
+          }),
+        },
+      },
+    },
+  },
   alias: {
     '@': resolve('app'),
     '~': resolve('app'),
   },
   app: {
-    rootTag: 'main',
     head: {
       link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&display=swap' },
+        { href: 'https://fonts.googleapis.com', rel: 'preconnect' },
+        { crossorigin: '', href: 'https://fonts.gstatic.com', rel: 'preconnect' },
+        { href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&display=swap', rel: 'stylesheet' },
       ],
     },
+    rootTag: 'main',
   },
   appId: 'launcher',
-  css: [
-    resolve('app/assets/global.scss'),
-  ],
+  compatibilityDate: '2025-07-15',
   components: [{
-    path: resolve('app/components'),
-    pathPrefix: false,
     extensions: ['.vue'],
     ignore: componentsIgnore,
+    path: resolve('app/components'),
+    pathPrefix: false,
     priority: 100,
   }],
-  compatibilityDate: '2025-07-15',
+  css: [
+    resolve('app/assets/css/main.css'),
+    resolve('app/assets/global.scss'),
+  ],
   devtools: { enabled: true },
-  extends: ['@workspace-layers/ui-kit'],
   experimental: {
     payloadExtraction: false,
   },
+  extends: ['@workspace-layers/ui-kit'],
   i18n: {
-    strategy: 'no_prefix',
-    locales: [
-      { code: 'en', name: 'English', language: 'en-US' },
-      { code: 'ru', name: 'Russian', language: 'ru-RU' },
-    ],
     defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en-US', name: 'English' },
+      { code: 'ru', language: 'ru-RU', name: 'Russian' },
+    ],
+    strategy: 'no_prefix',
   },
   modules: [
+    '@nuxt/eslint',
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@pinia/colada-nuxt',
@@ -66,14 +103,14 @@ export default defineNuxtConfig({
       cssnano: {},
     },
   },
-  runtimeConfig: {
-    public: {
-      gqlApiBaseUrl: isDev ? '/api/gql' : 'https://mini-apps.store/api/gql',
-    },
-  },
   routeRules: {
     '/**': {
       prerender: true,
+    },
+  },
+  runtimeConfig: {
+    public: {
+      gqlApiBaseUrl: isDev ? '/api/gql' : 'https://mini-apps.store/api/gql',
     },
   },
   security: {
@@ -85,13 +122,13 @@ export default defineNuxtConfig({
         'font-src': ['\'self\'', 'https://fonts.gstatic.com'],
         'frame-ancestors': ['https://web.telegram.org'],
         'img-src': ['\'self\'', 'data:', 'https://platformer-s3.s3.cloud.ru'],
+        'script-src-attr': ["'none'"],
         'script-src-elem': [
           "'self'",
           "'unsafe-inline'",
           "'strict-dynamic'",
           "'nonce-{{nonce}}'",
         ],
-        'script-src-attr': ["'none'"],
         'style-src': [
           "'self'",
           "'unsafe-inline'",
@@ -105,25 +142,33 @@ export default defineNuxtConfig({
       crossOriginResourcePolicy: 'same-site',
       originAgentCluster: isDev ? false : '?1',
     },
+    removeLoggers: false,
   },
   typescript: {
+    appTsConfig: {
+      vueCompilerOptions: {
+        // Type checking fails on template tags that resolve to no known component.
+        checkUnknownComponents: true,
+      },
+    },
+    // Type checking runs on `nuxt build` only, so it doesn't slow down `nuxt dev`.
     typeCheck: 'build',
   },
   vite: {
     build: {
-      target: browserslistToEsbuild(),
+      // Resolved from .browserslistrc.
+      target: browserslistToEsbuild(undefined, { path: import.meta.dirname }),
     },
     plugins: [
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-expect-error ABC
+      tailwindcss(),
       iifeUrlPlugin(),
     ],
     server: {
       proxy: {
         '/api': {
+          changeOrigin: true,
           // target: 'https://mini-apps.store',
           target: 'http://localhost:10000',
-          changeOrigin: true,
         },
       },
     },

@@ -1,0 +1,32 @@
+/*
+ * Default color tokens. Components read them as `var(--…)` and never use raw colors. The theme
+ * layer lets applications override any token in their own `:root`.
+ */
+@layer theme {
+  :root {
+    --tgui-radio-android-checked-color: #007aff;
+    --tgui-radio-android-color: #c8c7cc;
+    --tgui-radio-ios-border-color: #c8c7cc;
+    --tgui-radio-ios-checked-color: #007aff;
+    --tgui-radio-ios-icon-color: white;
+    --tgui-switch-android-bg: #a8a8a8;
+    --tgui-switch-android-checked-bg: #50a8eb;
+    --tgui-switch-android-knob-checked-color: #50a8eb;
+    --tgui-switch-android-knob-color: #a8a8a8;
+    --tgui-switch-ios-bg: #747480;
+    --tgui-switch-ios-checked-bg: #2fb250;
+    --tgui-switch-ios-knob-bg: white;
+    --tgui-switch-ios-mark-left-color: black;
+    --tgui-switch-ios-mark-right-color: rgb(255 255 255 / 30%);
+    --tgui-text-field-android-bg-color: rgb(118 118 128 / 24%);
+    --tgui-text-field-android-input-placeholder-color: #8e8e93;
+    --tgui-text-field-android-left-magnify-icon-color: #8e8e93;
+    --tgui-text-field-android-right-clear-color: #8e8e93;
+    --tgui-text-field-android-text-color: black;
+    --tgui-text-field-ios-bg-color: rgb(118 118 128 / 24%);
+    --tgui-text-field-ios-input-placeholder-color: #8e8e93;
+    --tgui-text-field-ios-left-magnify-icon-color: #8e8e93;
+    --tgui-text-field-ios-right-clear-color: #8e8e93;
+    --tgui-text-field-ios-text-color: black;
+  }
+}

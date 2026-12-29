@@ -17,8 +17,8 @@ export function useAppManagersPageQueryMeta() {
                   role: apiAppRoleToLocal(app.currentUserRole),
                 },
                 invites: app.managementInvites.map(invite => ({
-                  id: invite.id,
                   from: invite.from.name,
+                  id: invite.id,
                   role: apiAppManagementInviteRoleToLocal(invite.role),
                   to: {
                     id: invite.to.id,

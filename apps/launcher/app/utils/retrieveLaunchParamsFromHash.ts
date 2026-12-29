@@ -21,9 +21,9 @@ function tryParse(raw: string | null | undefined): HashLaunchParams | undefined 
   }
   try {
     return {
-      raw,
-      parsed: parseLaunchParamsQuery(raw),
       initDataRaw: new URLSearchParams(raw).get('tgWebAppData') || '',
+      parsed: parseLaunchParamsQuery(raw),
+      raw,
     };
   } catch {
     return;

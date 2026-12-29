@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-transfer-create',
+  name: PageNames.AppTransferCreate,
   validate: validateParamsAppId,
 });
 

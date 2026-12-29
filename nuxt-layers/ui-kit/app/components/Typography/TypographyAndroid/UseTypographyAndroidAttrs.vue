@@ -3,7 +3,7 @@ import type { StyleValue } from 'vue';
 
 import type {
   UseTypographyAndroidAttrsOptions,
-} from '#ui-kit/composables/useTypographyAndroidAttrs/types';
+} from '~ui-kit/composables/useTypographyAndroidAttrs/types';
 
 export interface UseTypographyAndroidAttrsProps extends UseTypographyAndroidAttrsOptions {
   class?: unknown;

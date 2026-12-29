@@ -18,15 +18,19 @@ defineEmits<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      title: 'Приглашения на управление',
-      footer: 'Список активных приглашений на управление',
-      'invite.subtitle': 'От {name} → {role}',
-    },
     en: {
-      title: 'Management invites',
       footer: 'List of pending management invites that should be accepted by the invitees',
-      'invite.subtitle': 'From {name} → {role}',
+      invite: {
+        subtitle: 'From {name} → {role}',
+      },
+      title: 'Management invites',
+    },
+    ru: {
+      footer: 'Список активных приглашений на управление',
+      invite: {
+        subtitle: 'От {name} → {role}',
+      },
+      title: 'Приглашения на управление',
     },
   },
 });
@@ -36,7 +40,7 @@ const rootTransition = createReversibleTransition({
   animationOptions: { duration: 200, easing: 'ease-out' },
 });
 const inviteRemoveTransition = createReversibleTransition({
-  animatedProperties: { transform: ['scale(0.8)', 'scale(1.2)', 'scale(1)'], opacity: [0, 1] },
+  animatedProperties: { opacity: [0, 1], transform: ['scale(0.8)', 'scale(1.2)', 'scale(1)'] },
   animationOptions: { duration: 300, easing: 'ease-in-out' },
 });
 </script>

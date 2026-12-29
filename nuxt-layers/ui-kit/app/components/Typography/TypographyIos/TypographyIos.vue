@@ -4,8 +4,8 @@ import type {
   UseTypographyIosAttrsVariant,
   UseTypographyIosAttrsAlign,
   UseTypographyIosAttrsWeight,
-} from '#ui-kit/composables/useTypographyIosAttrs/types';
-import type { KnownHtmlTag } from '#ui-kit/types';
+} from '~ui-kit/composables/useTypographyIosAttrs/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export type TypographyIosAlign = UseTypographyIosAttrsAlign;
 export type TypographyIosVariant = UseTypographyIosAttrsVariant;

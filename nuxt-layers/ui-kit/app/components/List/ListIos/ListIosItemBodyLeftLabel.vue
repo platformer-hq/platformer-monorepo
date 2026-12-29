@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type {
   TypographyIosProps,
-} from '#ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
+} from '~ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
 
 defineProps<{
   /**
@@ -15,7 +15,7 @@ defineProps<{
 <template>
   <TypographyIos
     variant="body"
-    class="tgui-list-ios-item-body-left-label"
+    :class="cn.root"
     :max-lines
     :weight="medium ? 'medium' : undefined"
   >
@@ -23,8 +23,10 @@ defineProps<{
   </TypographyIos>
 </template>
 
-<style>
-.tgui-list-ios-item-body-left-label {
-  width: 100%;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    width: 100%;
+  }
 }
 </style>

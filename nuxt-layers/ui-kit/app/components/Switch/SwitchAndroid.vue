@@ -5,12 +5,11 @@ defineProps<{
   disabled?: boolean;
 }>();
 
-const { b, e } = bem('tgui-switch-android');
 const checked = defineModel<boolean>('checked', { default: false });
 </script>
 
 <template>
-  <label :class="b({ checked, disabled })">
+  <label :class="[cn.root, disabled && cn.rootDisabled]">
     <input
       v-show="false"
       v-model="checked"
@@ -18,59 +17,62 @@ const checked = defineModel<boolean>('checked', { default: false });
       type="checkbox"
       @change="hapticFeedback.selectionChanged.ifAvailable()"
     >
-    <span :class="e('track', {checked})"/>
-    <span :class="e('knob', {checked})" />
+    <span :class="[cn.track, checked && cn.trackChecked]"/>
+    <span :class="[cn.knob, checked && cn.knobChecked]" />
   </label>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-switch-android {
-  display: inline-block;
-  height: 16px;
-  width: 32px;
-  position: relative;
-  transition: 300ms;
-  @include mixins.clickable;
+@layer components {
+  .root {
+    display: inline-block;
+    height: 16px;
+    width: 32px;
+    position: relative;
+    transition: 300ms;
 
-  &--disabled {
+    @include mixins.clickable;
+  }
+
+  .rootDisabled {
     cursor: default;
     opacity: 0.5;
   }
 
-  &__track {
+  .track {
     display: block;
     height: 100%;
     width: 100%;
     border-radius: 100px;
-    background: var(--tgui-switch-android-bg, #A8A8A8);
+    background: var(--tgui-switch-android-bg);
     transition: 300ms;
-    mask-image: radial-gradient(circle 9px, transparent 100%, black 100%);
+    mask-image: radial-gradient(circle 9px, transparent 100%, currentcolor 100%);
     mask-size: 300% 100%;
     mask-repeat: no-repeat;
     mask-position: -39.5px center;
-
-    &--checked {
-      background: var(--tgui-switch-android-checked-bg, #50A8EB);
-      mask-position: -23px center;
-    }
   }
 
-  &__knob {
+  .trackChecked {
+    background: var(--tgui-switch-android-checked-bg);
+    mask-position: -23px center;
+  }
+
+  .knob {
     position: absolute;
     left: -1px;
     top: -1px;
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    outline: 2px solid var(--tgui-switch-android-knob-color, #A8A8A8);
+    outline: 2px solid var(--tgui-switch-android-knob-color);
     transition: left 300ms;
+  }
 
-    &--checked {
-      left: 17px;
-      outline-color: var(--tgui-switch-android-knob-checked-color, #50A8EB);
-    }
+  .knobChecked {
+    left: 17px;
+    outline-color: var(--tgui-switch-android-knob-checked-color);
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -10,20 +10,21 @@ withDefaults(defineProps<{
   as: 'div',
 });
 
-const { b } = bem('tgui-list-android-item-body-right');
 </script>
 
 <template>
-  <component :is="as" :class="b()">
+  <component :is="as" :class="cn.root">
     <slot/>
   </component>
 </template>
 
-<style>
-.tgui-list-android-item-body-right {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 100%;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
 }
 </style>

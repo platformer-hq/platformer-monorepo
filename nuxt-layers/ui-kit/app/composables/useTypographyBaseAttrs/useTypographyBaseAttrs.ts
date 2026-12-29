@@ -1,24 +1,30 @@
-import type { UseTypographyBaseAttrsOptions, UseTypographyBaseAttrsReturn } from './types';
+import type {
+  UseTypographyBaseAttrsAlign,
+  UseTypographyBaseAttrsOptions,
+  UseTypographyBaseAttrsReturn,
+} from './types';
+import cn from './typography-base.module.scss';
 
-import './typography-base.scss';
+const alignClasses: Record<UseTypographyBaseAttrsAlign, string | undefined> = {
+  center: cn.alignCenter,
+  left: cn.alignLeft,
+  right: cn.alignRight,
+};
 
 export function useTypographyBaseAttrs(
   options: MaybeRefOrGetter<UseTypographyBaseAttrsOptions>,
 ): ComputedRef<UseTypographyBaseAttrsReturn> {
-  const { b } = bem('tgui-typography-base');
-
   return computed(() => {
-    const opts = toValue(options);
-    const { maxLines } = opts;
+    const { align, caps, maxLines = 0 } = toValue(options);
     return {
-      classes: b(opts.align, {
-        caps: opts.caps,
-        'single-line': maxLines === 1,
-        clamped: typeof maxLines === 'number' && maxLines > 1,
-      }),
-      style: {
-        '--max-lines': typeof maxLines === 'number' && maxLines > 1 ? maxLines : undefined,
-      },
+      classes: [
+        cn.root,
+        align && alignClasses[align],
+        caps && cn.caps,
+        maxLines === 1 && cn.singleLine,
+        maxLines > 1 && cn.clamped,
+      ].filter(value => !!value) as string[],
+      style: { '--max-lines': maxLines > 1 ? maxLines : undefined },
     };
   });
 }

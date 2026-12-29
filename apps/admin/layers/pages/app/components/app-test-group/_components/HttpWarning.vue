@@ -4,9 +4,9 @@ defineProps<{ show?: boolean }>();
 const transition = createReversibleTransition({
   animatedProperties({ el, transition }) {
     return reverseTransitionKeyframesIfLeave({
-      opacity: [0, 0, 1],
-      marginTop: ['0px', '16px'],
       height: ['0px', el.clientHeight + 'px'],
+      marginTop: ['0px', '16px'],
+      opacity: [0, 0, 1],
       transform: ['scale(0.98)', 'scale(1)'],
     }, transition);
   },

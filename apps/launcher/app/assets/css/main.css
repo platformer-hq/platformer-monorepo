@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Layers live outside the Vite root (`app/`), so automatic source detection misses them. */
+@source "../../../layers";
+@source "../../../../../nuxt-layers";
+
+/* Preflight sets 1.5 here, which stretches every box whose line height is not set explicitly. */
+@layer base {
+  html {
+    line-height: normal;
+  }
+}

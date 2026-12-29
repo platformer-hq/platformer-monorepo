@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-cache',
+  name: PageNames.AppCache,
   validate: validateParamsAppId,
 });
 

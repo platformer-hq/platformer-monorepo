@@ -3,18 +3,25 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "main": "src/index.ts",
+  "main": "src/index.mjs",
+  "license": "ISC",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@nuxt/eslint-config": "^1.17.0",
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "eslint-plugin-antfu": "^3.3.2",
+    "eslint-plugin-compat": "^7.0.2",
+    "eslint-plugin-es-x": "^10.1.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-unicorn": "^81.0.2"
+  },
   "devDependencies": {
-    "@workspace/tsconfigs": "workspace:*"
+    "eslint": "^10.17.0"
   },
   "peerDependencies": {
-    "@nuxt/eslint-config": "^1.15.2",
-    "@stylistic/eslint-plugin": "^5.6.1",
-    "@vue/eslint-config-typescript": "^14.6.0",
-    "@typescript-eslint/utils": "^8.58.0",
-    "eslint": "^9.39.2",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-vue": "^10.6.2"
+    "eslint": "^10.0.0"
   }
 }

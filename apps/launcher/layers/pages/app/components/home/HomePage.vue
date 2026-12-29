@@ -15,11 +15,11 @@ import LauncherState, { type LauncherStateState } from './_launcher-state/Launch
 import { appendLaunchParams } from './_utils/appendLaunchParams';
 
 useHead({
-  script: [{ src: prerenderScriptUrl, tagPosition: 'bodyOpen' }],
   meta: [{
-    name: 'viewport',
     content: 'width=device-width, initial-scale=1, user-scalable=no',
+    name: 'viewport',
   }],
+  script: [{ src: prerenderScriptUrl, tagPosition: 'bodyOpen' }],
 });
 
 const launcherOptions = useLauncherOptions();
@@ -32,12 +32,12 @@ const initDataRaw = ref<string>();
 const frameSrc = ref<{ kind: 'original' | 'fallback'; src: string }>();
 const state = ref<LauncherStateState | { kind: 'ready' }>(
   launcherOptions.value.kind === 'error'
-    ? { kind: 'config-invalid', error: launcherOptions.value.error }
+    ? { error: launcherOptions.value.error, kind: 'config-invalid' }
     : { kind: 'initial' },
 );
 
 onErrorCaptured(error => {
-  state.value = { kind: 'unknown-error', error };
+  state.value = { error, kind: 'unknown-error' };
   return false;
 });
 
@@ -51,7 +51,7 @@ const extractedOptions = computed(() => (
 const handleApiError = (error: Error) => {
   state.value = TimeoutError.is(error)
     ? { kind: 'api-timeout', timeout: error.data.timeout }
-    : { kind: 'api-error', error };
+    : { error, kind: 'api-error' };
   if (extractedOptions.value?.fallbackUrl) {
     frameSrc.value = { kind: 'fallback', src: extractedOptions.value.fallbackUrl };
   }
@@ -59,25 +59,16 @@ const handleApiError = (error: Error) => {
 };
 
 const { data: appData, isLoading: isLoadingAppData } = useAppData({
+  onError: handleApiError,
   params() {
     if (extractedOptions.value) {
       const { appId, initTimeout } = extractedOptions.value;
       return { appId, timeout: initTimeout };
     }
   },
-  onError: handleApiError,
 });
 const { refetch: refetchAppUrl } = useAppUrl({
-  params() {
-    return extractedOptions.value && !!launchParams.value && !!initDataSanitized.value
-      ? {
-        appId: extractedOptions.value.appId,
-        timeout: extractedOptions.value.initTimeout,
-        platform: launchParams.value.tgWebAppPlatform,
-        initData: initDataSanitized.value,
-      }
-      : undefined;
-  },
+  onError: handleApiError,
   onStarted() {
     state.value = { kind: 'loading', step: 'getting-data' };
   },
@@ -115,7 +106,16 @@ const { refetch: refetchAppUrl } = useAppUrl({
       hapticError();
     }
   },
-  onError: handleApiError,
+  params() {
+    return extractedOptions.value && !!launchParams.value && !!initDataSanitized.value
+      ? {
+        appId: extractedOptions.value.appId,
+        initData: initDataSanitized.value,
+        platform: launchParams.value.tgWebAppPlatform,
+        timeout: extractedOptions.value.initTimeout,
+      }
+      : undefined;
+  },
 });
 
 onMounted(() => {
@@ -125,12 +125,11 @@ onMounted(() => {
 });
 
 const hapticError = () => hapticFeedback.notificationOccurred.ifAvailable('error');
-const { b, e } = bem('home-page');
 </script>
 
 <template>
-  <div :class="b()">
-    <Transition :name="e('transition')">
+  <div class="h-screen w-screen">
+    <Transition :leave-active-class="cn.leaveActive">
       <LauncherState
         v-if="state.kind !== 'ready'"
         :data="isLoadingAppData ? undefined : {
@@ -157,30 +156,28 @@ const { b, e } = bem('home-page');
   </div>
 </template>
 
-<style lang="scss">
-.home-page {
-  height: 100vh;
-  width: 100vw;
+<style lang="scss" module="cn">
+@layer components {
+  .leaveActive {
+    animation: leave 300ms ease-out;
+  }
+}
 
-  &__transition {
-    &-leave-active {
-      @keyframes home-page-loader-transition {
-        from {
-          clip-path: circle(100% at 50% 50%);
-          opacity: 1;
-          transform: scale(1);
-        }
-        50% {
-          clip-path: circle(10% at 50% 50%);
-        }
-        to {
-          clip-path: circle(0% at 50% 50%);
-          opacity: 0;
-          transform: scale(1.05);
-        }
-      }
-      animation: home-page-loader-transition 300ms ease-out;
-    }
+@keyframes leave {
+  0% {
+    clip-path: circle(100% at 50% 50%);
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    clip-path: circle(10% at 50% 50%);
+  }
+
+  100% {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 0;
+    transform: scale(1.05);
   }
 }
 </style>

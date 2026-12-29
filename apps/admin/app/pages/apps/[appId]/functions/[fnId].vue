@@ -2,7 +2,7 @@
 import * as v from 'valibot';
 
 definePageMeta({
-  name: 'app-function',
+  name: PageNames.AppFunction,
   validate(route) {
     const idSchema = v.pipe(v.string(), v.transform(Number), v.check(val => !Number.isNaN(val)));
     return v.is(

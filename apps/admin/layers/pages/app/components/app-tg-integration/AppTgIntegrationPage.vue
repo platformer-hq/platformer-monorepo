@@ -9,28 +9,36 @@ const { t } = useI18n({
   messages: {
     en: {
       apply: 'Apply changes',
-      'botId.title': 'Telegram Bot ID',
-      'botId.placeholder': 'Telegram Bot ID identifier',
-      'botId.footer': 'Having a mini application based on Telegram Mini Apps, you should set this value equal to the bound Telegram Bot identifier. Otherwise, Platformer will not be able to display your application due to inability to verify init data, sent to your mini app using init data {link}.',
+      botId: {
+        footer: 'Having a mini application based on Telegram Mini Apps, you should set this value equal to the bound Telegram Bot identifier. Otherwise, Platformer will not be able to display your application due to inability to verify init data, sent to your mini app using init data {link}.',
+        placeholder: 'Telegram Bot ID identifier',
+        title: 'Telegram Bot ID',
+      },
     },
     ru: {
       apply: 'Применить изменения',
-      'botId.title': 'Telegram Bot ID',
-      'botId.placeholder': 'Идентификатор Telegram Bot ID',
-      'botId.footer': 'Имея мини-приложения в Telegram Mini Apps, здесь необходимо установить идентификатор связанного бота Telegram. В противном случае, Платформер не сможет отобразить Ваше приложение ввиду невозможности проверить данные инициализации используя, {link}.',
+      botId: {
+        footer: 'Имея мини-приложения в Telegram Mini Apps, здесь необходимо установить идентификатор связанного бота Telegram. В противном случае, Платформер не сможет отобразить Ваше приложение ввиду невозможности проверить данные инициализации используя, {link}.',
+        placeholder: 'Идентификатор Telegram Bot ID',
+        title: 'Telegram Bot ID',
+      },
     },
   },
 });
 const isPageEntered = useIsCurrentPageEntered();
 const { options: queryOptions, setData: setQueryData } = useAppTgIntegrationPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
-const { mutate: updateApp, isLoading: isUpdatingApp } = useFpMutation({
+const { isLoading: isUpdatingApp, mutate: updateApp } = useFpMutation({
   key: [UpdateAppTelegramDataDocument],
   mutation(options: { appId: number; botId?: number }, { apiGqlRequest }) {
     return apiGqlRequest(UpdateAppTelegramDataDocument, {
       appId: options.appId,
       telegramBotID: options.botId,
     });
+  },
+  onError() {
+    // TODO: popup.
+    hapticNotificationOccurred('error');
   },
   onSuccess({ updateApp: { telegramBotID } }, { appId }) {
     hapticNotificationOccurred('success');
@@ -39,10 +47,6 @@ const { mutate: updateApp, isLoading: isUpdatingApp } = useFpMutation({
         ? { ...data, botId: telegramBotID || undefined }
         : data
     ));
-  },
-  onError() {
-    // TODO: popup.
-    hapticNotificationOccurred('error');
   },
 });
 

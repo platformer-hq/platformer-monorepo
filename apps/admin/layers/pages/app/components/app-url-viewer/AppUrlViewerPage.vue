@@ -3,8 +3,6 @@ import * as fp from 'fp-ts';
 
 import { AppUrlViewerPageDataDocument } from './operations';
 
-const { e } = bem('app-url-viewer-page');
-
 const props = defineProps<{
   appId: number;
 }>();
@@ -12,28 +10,40 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      'title.notSelected': 'URL Viewer',
-      'title.selected': 'Selected user',
+      button: {
+        select: 'Select user',
+        selectAnother: 'Select another user',
+      },
+      exp: {
+        accessNotAllowed: 'User is not a manager and the application is private',
+        appIsPublic: 'Application is public and accessible to everybody by this URL. A public URL is used',
+        testGroup: 'The user belongs to the active test group {name}. The test group URL is used',
+        userIsManager: 'Application is private, but the user is its manager. A public URL is used',
+      },
       footer: 'The URL viewer lets you select a user and displays which URLs will be chosen for them on each platform. It also provides an explanation for why a specific URL was selected',
-      'button.select': 'Select user',
-      'button.selectAnother': 'Select another user',
       noUrl: 'No URL to display',
-      'exp.accessNotAllowed': 'User is not a manager and the application is private',
-      'exp.appIsPublic': 'Application is public and accessible to everybody by this URL. A public URL is used',
-      'exp.userIsManager': 'Application is private, but the user is its manager. A public URL is used',
-      'exp.testGroup': 'The user belongs to the active test group {name}. The test group URL is used',
+      title: {
+        notSelected: 'URL Viewer',
+        selected: 'Selected user',
+      },
     },
     ru: {
-      'title.notSelected': 'Обозреватель ссылок',
-      'title.selected': 'Выбранный пользователь',
+      button: {
+        select: 'Выбрать пользователя',
+        selectAnother: 'Выбрать другого пользователя',
+      },
+      exp: {
+        accessNotAllowed: 'Приложение приватно и пользователь не является его менеджером',
+        appIsPublic: 'Приложение публично и доступному всем по указанной ссылке. Использована общедоступная ссылка',
+        testGroup: 'Пользователь является участником активной тестовой группы {name}. Используется ссылка этой тестовой группы',
+        userIsManager: 'Приложение приватно, но пользователь является его менеджером. Использована общедоступная ссылка',
+      },
       footer: 'Обозреватель ссылок позволяет Вам выбрать пользователя и узнать, какие ссылки будут подобраны под него на каждой платформе. Он также предоставляет пояснение о том, почему именно эта ссылка была выбрана',
-      'button.select': 'Выбрать пользователя',
-      'button.selectAnother': 'Выбрать другого пользователя',
       noUrl: 'Нет ссылки для отображения',
-      'exp.accessNotAllowed': 'Приложение приватно и пользователь не является его менеджером',
-      'exp.appIsPublic': 'Приложение публично и доступному всем по указанной ссылке. Использована общедоступная ссылка',
-      'exp.userIsManager': 'Приложение приватно, но пользователь является его менеджером. Использована общедоступная ссылка',
-      'exp.testGroup': 'Пользователь является участником активной тестовой группы {name}. Используется ссылка этой тестовой группы',
+      title: {
+        notSelected: 'Обозреватель ссылок',
+        selected: 'Выбранный пользователь',
+      },
     },
   },
 });
@@ -48,8 +58,8 @@ const lastSelectedUser = ref<UserSelectionPageStoreSelectedUser | undefined>(
 const { data } = useQuery({
   enabled: () => lastSelectedUser.value !== undefined,
   key: () => [{
-    document: AppUrlViewerPageDataDocument,
     appId: props.appId,
+    document: AppUrlViewerPageDataDocument,
     userId: lastSelectedUser.value?.id,
   }],
   query: throwify(() => {
@@ -69,8 +79,8 @@ const { data } = useQuery({
             | { kind: 'test-group'; testGroupId: number; testGroupTitle?: string };
         }[]>((acc, exp) => {
             const shared = {
-              url: exp.url || undefined,
               platform: exp.platform.completeTitle,
+              url: exp.url || undefined,
             };
             if ('kind' in exp.explanation) {
               const explanationKind = apiAppSimpleExpKindToLocal(exp.explanation.kind);
@@ -105,8 +115,7 @@ const explanations = computed(() => {
 
   return data
     .value
-    ?.map(({ url, platform, explanation }) => ({
-      url,
+    ?.map(({ explanation, platform, url }) => ({
       platform,
       text: explanation.kind === 'test-group'
         ? t('exp.testGroup', {
@@ -115,13 +124,14 @@ const explanations = computed(() => {
             : `#${explanation.testGroupId}`,
         })
         : translations[explanation.kind],
+      url,
     }));
 });
 
 const expTransition = createReversibleTransition({
   animatedProperties: {
-    transform: ['scale(0.95)', 'scale(1)'],
     opacity: [0, 1],
+    transform: ['scale(0.95)', 'scale(1)'],
   },
   animationOptions: {
     duration: 300,
@@ -130,8 +140,8 @@ const expTransition = createReversibleTransition({
 });
 const handleSelectUser = () => {
   navigateToUserSelection({
-    limit: 1,
     autoConfirmOnLimit: true,
+    limit: 1,
   });
 };
 
@@ -141,8 +151,8 @@ watch(() => userSelectionStore.selectedUsers, users => {
   }
 });
 
-preloadRouteComponents({ name: PageNames.Main });
-preloadRouteComponents({ name: PageNames.UserSelection });
+preloadHomePage();
+preloadUserSelectionPage();
 </script>
 
 <template>
@@ -161,13 +171,13 @@ preloadRouteComponents({ name: PageNames.UserSelection });
                 <template #bodyLeftLabel>
                   <AutoListItemBodyLeftLabel>
                     {{ lastSelectedUser.name }}
-                    <span :class="e('user-id')">#{{ lastSelectedUser.id }}</span>
+                    <span class="text-(--subtitle-text-color)">#{{ lastSelectedUser.id }}</span>
                   </AutoListItemBodyLeftLabel>
                 </template>
               </AutoListItem>
             </AutoList>
           </AutoSection>
-          <AutoSection list-bg-color="section-bg" :class="e('section')">
+          <AutoSection list-bg-color="section-bg" class="mt-4">
             <AutoList>
               <AutoListItem variant="accent" clickable @click="handleSelectUser">
                 <template #bodyLeftLabel>
@@ -185,7 +195,7 @@ preloadRouteComponents({ name: PageNames.UserSelection });
                 v-for="explanation in explanations"
                 :key="explanation.platform"
                 list-bg-color="section-bg"
-                :class="e('section')"
+                class="mt-4"
               >
                 <AutoList>
                   <AutoListItem>
@@ -198,7 +208,7 @@ preloadRouteComponents({ name: PageNames.UserSelection });
                   <AutoListItem>
                     <template #bodyLeftLabel>
                       <AutoListItemBodyLeftLabel
-                        :class="e('url', !explanation.url && 'missing')"
+                        :class="!explanation.url && cn.urlMissing"
                       >
                         {{ explanation.url || t('noUrl') }}
                       </AutoListItemBodyLeftLabel>
@@ -206,7 +216,7 @@ preloadRouteComponents({ name: PageNames.UserSelection });
                   </AutoListItem>
                   <AutoListItem>
                     <template #bodyLeftLabel>
-                      <AutoListItemBodyLeftLabel :class="e('explanation')">
+                      <AutoListItemBodyLeftLabel class="text-(--subtitle-text-color)">
                         {{ explanation.text }}
                       </AutoListItemBodyLeftLabel>
                     </template>
@@ -215,7 +225,7 @@ preloadRouteComponents({ name: PageNames.UserSelection });
               </AutoSection>
             </TransitionGroup>
           </template>
-          <AutoLoadingIndicator v-else :class="e('loader')" :size="24"/>
+          <AutoLoadingIndicator v-else class="mt-4 mx-auto mb-0" :size="24"/>
         </template>
 
         <AutoSection v-else list-bg-color="section-bg">
@@ -244,28 +254,10 @@ preloadRouteComponents({ name: PageNames.UserSelection });
   </PageRoot>
 </template>
 
-<style lang="scss">
-.app-url-viewer-page {
-  &__user-id {
+<style lang="scss" module="cn">
+@layer components {
+  .urlMissing {
     color: var(--subtitle-text-color);
-  }
-
-  &__loader {
-    margin: 16px auto 0
-  }
-
-  &__section {
-    margin-top: 16px;
-  }
-
-  &__explanation {
-    color: var(--subtitle-text-color);
-  }
-
-  &__url {
-    &--missing {
-      color: var(--subtitle-text-color);
-    }
   }
 }
 </style>

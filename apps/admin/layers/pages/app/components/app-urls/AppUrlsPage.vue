@@ -5,33 +5,47 @@ import * as fp from 'fp-ts';
 import HttpWarning from './_components/HttpWarning.vue';
 import { UpdateAppUrlsDocument } from './operations';
 
-const { e } = bem('app-urls-page');
-
 const props = defineProps<{ appId: number }>();
 
 const { t } = useI18n({
   messages: {
     en: {
-      'singleUrl.title': 'Single URL',
-      'singleUrl.placeholder': 'optional',
-      'singleUrl.footer': 'This URL will be applied to all Telegram clients.',
-      'platform.placeholder': 'optional',
-      'telegram.footer': 'List of URLs applicable to the Telegram mini-apps platform.',
+      button: {
+        apply: 'Apply changes',
+        platformUrlInvalid: 'Invalid URL in {platform}',
+        singleUrlInvalid: 'URL is invalid',
+      },
       learnMore: 'Learn more about URLs',
-      'button.apply': 'Apply changes',
-      'button.singleUrlInvalid': 'URL is invalid',
-      'button.platformUrlInvalid': 'Invalid URL in {platform}',
+      platform: {
+        placeholder: 'optional',
+      },
+      singleUrl: {
+        footer: 'This URL will be applied to all Telegram clients.',
+        placeholder: 'optional',
+        title: 'Single URL',
+      },
+      telegram: {
+        footer: 'List of URLs applicable to the Telegram mini-apps platform.',
+      },
     },
     ru: {
-      'singleUrl.title': 'Единая ссылка',
-      'singleUrl.placeholder': 'опционально',
-      'singleUrl.footer': 'Эта ссылка будет применена ко всем клиентам Telegram.',
-      'platform.placeholder': 'опционально',
-      'telegram.footer': 'Список ссылок, применимых к платформе мини-приложений Telegram.',
+      button: {
+        apply: 'Применить изменения',
+        platformUrlInvalid: 'Невалидная ссылка для {platform}',
+        singleUrlInvalid: 'Ссылка невалидна',
+      },
       learnMore: 'Подробнее о ссылках',
-      'button.apply': 'Применить изменения',
-      'button.singleUrlInvalid': 'Ссылка невалидна',
-      'button.platformUrlInvalid': 'Невалидная ссылка для {platform}',
+      platform: {
+        placeholder: 'опционально',
+      },
+      singleUrl: {
+        footer: 'Эта ссылка будет применена ко всем клиентам Telegram.',
+        placeholder: 'опционально',
+        title: 'Единая ссылка',
+      },
+      telegram: {
+        footer: 'Список ссылок, применимых к платформе мини-приложений Telegram.',
+      },
     },
   },
 });
@@ -42,7 +56,7 @@ const isPageEntered = useIsCurrentPageEntered();
 //#region Requests.
 const { options: queryOptions, setData: setQueryData } = useAppUrlsPageQueryMeta();
 const { data: pageData, isPending: isPageDataPending } = useQuery(() => queryOptions(props.appId));
-const { mutate: updateUrls, isLoading: isUpdatingUrls } = useFpMutation({
+const { isLoading: isUpdatingUrls, mutate: updateUrls } = useFpMutation({
   key: [UpdateAppUrlsDocument],
   mutation(options: {
     appId: number;
@@ -55,6 +69,10 @@ const { mutate: updateUrls, isLoading: isUpdatingUrls } = useFpMutation({
       }),
       fp.taskEither.map(response => response.updateApp.urls),
     );
+  },
+  onError() {
+    // TODO: Popup
+    hapticNotificationOccurred('error');
   },
   onSuccess(newUrls, { appId }) {
     hapticNotificationOccurred('success');
@@ -70,10 +88,6 @@ const { mutate: updateUrls, isLoading: isUpdatingUrls } = useFpMutation({
         }
         : data.app,
     }));
-  },
-  onError() {
-    // TODO: Popup
-    hapticNotificationOccurred('error');
   },
 });
 //#endregion
@@ -108,7 +122,7 @@ const vendors = computed(() => {
       if (vendor) {
         vendor.platforms.push(vendorPlatform);
       } else {
-        acc.push({ title: platform.vendor, platforms: [vendorPlatform] });
+        acc.push({ platforms: [vendorPlatform], title: platform.vendor });
       }
       return acc;
     }, [])
@@ -183,7 +197,7 @@ watch(pageData, data => {
   }, {});
 }, { immediate: true });
 
-preloadRouteComponents({ name: PageNames.App });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>
@@ -216,9 +230,9 @@ preloadRouteComponents({ name: PageNames.App });
         </AutoSection>
 
         <Transition v-bind="urlsTransition" :css="false" mode="out-in">
-          <AutoLoadingIndicator v-if="!pageData" :class="e('loader')" :size="24"/>
-          <div v-else-if="isSingleUrl" :class="e('state')">
-            <AutoSection list-bg-color="section-bg" :class="e('section')">
+          <AutoLoadingIndicator v-if="!pageData" class="mt-4 mx-auto mb-0 text-(--subtitle-text-color)" :size="24"/>
+          <div v-else-if="isSingleUrl" class="origin-top">
+            <AutoSection list-bg-color="section-bg" class="mt-4">
               <AutoList>
                 <AutoListItem>
                   <template #bodyLeftInput>
@@ -235,7 +249,7 @@ preloadRouteComponents({ name: PageNames.App });
               <template #footer>
                 <AutoSectionFooter v-if="isSingleUrl">
                   {{ t('singleUrl.footer') }}
-                  <a :class="e('more')" :href="docsLink" @click.prevent="openLink(docsLink)">
+                  <a :class="cn.more" :href="docsLink" @click.prevent="openLink(docsLink)">
                     {{ t('learnMore') }}
                   </a>
                 </AutoSectionFooter>
@@ -243,12 +257,12 @@ preloadRouteComponents({ name: PageNames.App });
             </AutoSection>
             <HttpWarning :show="showWarning"/>
           </div>
-          <div v-else :class="e('state')">
+          <div v-else class="origin-top">
             <AutoSection
               v-for="vendor in vendors"
               :key="vendor.title"
               list-bg-color="section-bg"
-              :class="e('section')"
+              class="mt-4"
             >
               <template #header>
                 <AutoSectionHeader>
@@ -278,7 +292,7 @@ preloadRouteComponents({ name: PageNames.App });
               <template #footer>
                 <AutoSectionFooter>
                   {{ t('telegram.footer') }}
-                  <a :class="e('more')" :href="docsLink" @click.prevent="openLink(docsLink)">
+                  <a :class="cn.more" :href="docsLink" @click.prevent="openLink(docsLink)">
                     {{ t('learnMore') }}
                   </a>
                 </AutoSectionFooter>
@@ -317,27 +331,15 @@ preloadRouteComponents({ name: PageNames.App });
   </PageRoot>
 </template>
 
-<style lang="scss">
-@use "@/scss/mixins";
+<style lang="scss" module="cn">
+@use "~scss/mixins";
 
-.app-urls-page {
-  &__section {
-    margin-top: 16px;
-  }
-
-  &__loader {
-    margin: 16px auto 0;
-    color: var(--subtitle-text-color);
-  }
-
-  &__more {
+@layer components {
+  .more {
     text-decoration: none;
     color: var(--link-color);
-    @include mixins.clickable;
-  }
 
-  &__state {
-    transform-origin: top center;
+    @include mixins.clickable;
   }
 }
 </style>

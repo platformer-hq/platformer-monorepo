@@ -10,35 +10,35 @@ import type {
 const knownThemeKeyToSdkKnownThemeKeyMap = {
   'accent-text': 'accent_text_color',
   bg: 'bg_color',
+  'bottom-bar-bg': 'bottom_bar_bg_color',
   button: 'button_color',
   'button-text': 'button_text_color',
   'destructive-text': 'destructive_text_color',
+  'header-bg': 'header_bg_color',
   hint: 'hint_color',
   link: 'link_color',
   'secondary-bg': 'secondary_bg_color',
   'section-bg': 'section_bg_color',
-  'subtitle-text': 'subtitle_text_color',
   'section-header-text': 'section_header_text_color',
-  text: 'text_color',
-  'bottom-bar-bg': 'bottom_bar_bg_color',
-  'header-bg': 'header_bg_color',
   'section-separator': 'section_separator_color',
+  'subtitle-text': 'subtitle_text_color',
+  text: 'text_color',
 } satisfies Record<KnownThemeParamsKey, SdkKnownThemeParamsKey>;
 
 const knownCustomColorKeyMap = {
-  'quaternary-fill-bg': 1,
-  'tertiary-fill-bg': 1,
-  'secondary-fill-bg': 1,
   'button-confirm': 1,
-  'text-main-disabled': 1,
   'button-main-disabled': 1,
   'destructive-opaque-bg': 1,
+  'quaternary-fill-bg': 1,
+  'secondary-fill-bg': 1,
+  'tertiary-fill-bg': 1,
+  'text-main-disabled': 1,
 } satisfies Record<KnownCustomColorKey, 1>;
 
 const knownMiniAppColorKeyMap = {
-  'app-header': 1,
-  'app-bottom-bar': 1,
   'app-bg': 1,
+  'app-bottom-bar': 1,
+  'app-header': 1,
 } satisfies Record<KnownMiniAppColorKey, 1>;
 
 export function isKnownThemeParamsKey(value: unknown): value is KnownThemeParamsKey {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -12,16 +12,18 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <component :is="as" class="tgui-list-android-item-left-icon">
+  <component :is="as" :class="cn.root">
     <slot/>
   </component>
 </template>
 
-<style>
-.tgui-list-android-item-left-icon {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
 }
 </style>

@@ -28,8 +28,8 @@ export function useAppData(options: {
         ),
       );
     },
-    refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     ssrCatchError: true,
   });
 

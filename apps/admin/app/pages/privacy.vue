@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ name: 'privacy' });
+definePageMeta({ name: PageNames.Privacy });
 </script>
 
 <template>

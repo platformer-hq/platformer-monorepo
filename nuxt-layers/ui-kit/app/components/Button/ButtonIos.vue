@@ -24,10 +24,10 @@ export interface ButtonIosProps extends ButtonBaseProps {
 }
 
 const props = withDefaults(defineProps<ButtonIosProps>(), {
-  variant: 'regular',
+  active: undefined,
   clickable: undefined,
   highlightOnActive: undefined,
-  active: undefined,
+  variant: 'regular',
 });
 
 const basedOnActive = (key: 'highlightOnActive' | 'clickable') => {
@@ -36,7 +36,13 @@ const basedOnActive = (key: 'highlightOnActive' | 'clickable') => {
 
 const pressed = ref(false);
 
-const { b } = bem('tgui-button-ios');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<NonNullable<ButtonIosProps['variant']>, string | undefined> = {
+  multiline: cn.rootMultiline,
+  regular: cn.rootRegular,
+  small: cn.rootSmall,
+};
 </script>
 
 <template>
@@ -45,7 +51,7 @@ const { b } = bem('tgui-button-ios');
     :clickable="basedOnActive('clickable')"
     :palette
     :full-width
-    :class="b({glass, palette}, variant)"
+    :class="[cn.root, glass && cn.rootGlass, variantClasses[variant]]"
     @pointerdown="pressed = true"
     @pointerup="pressed = false"
     @pointerleave="pressed = false"
@@ -56,22 +62,24 @@ const { b } = bem('tgui-button-ios');
   </ButtonBase>
 </template>
 
-<style lang="scss">
-.tgui-button-ios {
-  position: relative;
+<style lang="scss" module="cn">
+@layer components.button {
+  .root {
+    position: relative;
+  }
 
-  &--glass {
+  .rootGlass {
     box-shadow: var(--tgui-glass-box-shadow);
     backdrop-filter: var(--tgui-glass-backdrop-filter);
   }
 
-  &--regular {
+  .rootRegular {
     padding: 10px 24px;
     min-height: 50px;
     border-radius: 25px;
   }
 
-  &--multiline {
+  .rootMultiline {
     padding: 8px 24px;
     min-height: 62px;
     border-radius: 16px;
@@ -80,23 +88,10 @@ const { b } = bem('tgui-button-ios');
     justify-content: center;
   }
 
-  &--medium {
-    padding: 4px 16px;
-    min-height: 34px;
-    border-radius: 1000px;
-  }
-
-  &--small {
+  .rootSmall {
     padding: 4px 12px;
     min-height: 28px;
     border-radius: 1000px;
-  }
-
-  @each $palette in ('filled', 'tinted', 'plain', 'gray', 'disabled') {
-    &--#{$palette} {
-      background-color: var(--tgui-button-ios-#{$palette}-bg-color);
-      color: var(--tgui-button-ios-#{$palette}-text-color);
-    }
   }
 }
 </style>

@@ -1,3 +1,5 @@
+import type { PageNavOptions } from '~pages/types';
+
 import { useAppTestGroupPageStore, type AppTestGroupStoreStateUser } from '../_stores/useAppTestGroupPageStore';
 
 export function useNavigateToAppTestGroupPage() {
@@ -11,19 +13,13 @@ export function useNavigateToAppTestGroupPage() {
     url?: string;
     platformIds?: number[];
     users?: AppTestGroupStoreStateUser[];
-  }) => {
+  }, navOptions?: PageNavOptions) => {
     store.reset();
     store.setEnabled(options.enabled || false);
     store.setTitle(options.title || '');
     store.setUrl(options.url || '');
     store.setPlatformIds(options.platformIds || []);
     store.setUsers(options.users || []);
-    navigateTo({
-      name: PageNames.AppTestGroup,
-      query: {
-        appId: options.appId,
-        testGroupId: options.testGroupId,
-      },
-    });
+    return navigateTo(createAppTestGroupPageNavParams(options), navOptions);
   };
 }

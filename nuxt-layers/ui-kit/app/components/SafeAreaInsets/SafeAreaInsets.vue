@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { UseSafeAreaInsetsAttrsOptions } from '#ui-kit/composables/useSafeAreaInsetsAttrs/types';
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { UseSafeAreaInsetsAttrsOptions } from '~ui-kit/composables/useSafeAreaInsetsAttrs/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export interface SafeAreaInsetsProps extends UseSafeAreaInsetsAttrsOptions {
   /**

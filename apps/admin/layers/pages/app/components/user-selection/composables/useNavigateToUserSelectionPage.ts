@@ -1,9 +1,11 @@
+import type { PageNavOptions } from '~pages/types';
+
 import { useUserSelectionPageStore, type UserSelectionPageStoreState } from './useUserSelectionPageStore';
 
 export function useNavigateToUserSelectionPage() {
   const store = useUserSelectionPageStore();
 
-  return (options: Partial<UserSelectionPageStoreState> = {}) => {
+  return (options: Partial<UserSelectionPageStoreState> = {}, navOptions?: PageNavOptions) => {
     store.reset();
     store.setAutoConfirmOnLimit(options.autoConfirmOnLimit);
     store.setAlwaysShowConfirm(options.alwaysShowConfirm);
@@ -14,6 +16,6 @@ export function useNavigateToUserSelectionPage() {
     store.setNavId(options.navId);
     store.setOnConfirmAction(options.onConfirmAction);
     store.setSelectedUsers(options.selectedUsers);
-    navigateTo({ name: PageNames.UserSelection });
+    return navigateTo(createUserSelectionPageNavParams(), navOptions);
   };
 }

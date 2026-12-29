@@ -8,7 +8,12 @@ export interface SectionHeaderAndroidProps {
 }
 
 const { variant = 'default' } = defineProps<SectionHeaderAndroidProps>();
-const { b } = bem('tgui-section-android-header');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<SectionHeaderAndroidVariant, string | undefined> = {
+  default: cn.rootDefault,
+  headline: cn.rootHeadline,
+};
 
 defineSlots<{
   default(): unknown;
@@ -17,7 +22,7 @@ defineSlots<{
 </script>
 
 <template>
-  <div :class="b({variant, 'with-right': !!$slots.right}, variant)">
+  <div :class="[!!$slots.right && cn.rootWithRight, variantClasses[variant]]">
     <TypographyAndroid
       :variant="variant === 'headline' ? 'title2' : 'subheadline1'"
       weight="medium"
@@ -28,21 +33,21 @@ defineSlots<{
   </div>
 </template>
 
-<style lang="scss">
-.tgui-section-android-header {
-  &--with-right {
+<style lang="scss" module="cn">
+@layer components {
+  .rootWithRight {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
   }
 
-  &--default {
+  .rootDefault {
     padding: 16px 20px 6px;
     color: var(--tgui-section-android-header-default-color);
   }
 
-  &--headline {
+  .rootHeadline {
     padding: 20px 20px 8px;
     color: var(--tgui-section-android-header-headline-color);
   }

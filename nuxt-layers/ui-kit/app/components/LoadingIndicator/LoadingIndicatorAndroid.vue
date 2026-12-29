@@ -6,12 +6,11 @@ defineProps<{
   size: number;
   color?: string;
 }>();
-const { b, e } = bem('tgui-loading-indicator-android');
 </script>
 
 <template>
-  <span :class="b()">
-    <svg :class="e('icon')" :width="size" :height="size">
+  <span :class="cn.root">
+    <svg :class="cn.icon" :width="size" :height="size">
       <circle
         cx="50%"
         cy="50%"
@@ -23,50 +22,47 @@ const { b, e } = bem('tgui-loading-indicator-android');
   </span>
 </template>
 
-<style lang="scss">
-@use "sass:map" as map;
-@use "sass:list" as list;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.tgui-loading-indicator-android {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &__icon {
+  .icon {
     fill: transparent;
     overflow: visible;
     display: block;
-    animation: 1.4s ease-in-out infinite tgui-loading-indicator-android-stroke,
-    1.4s linear infinite tgui-loading-indicator-android-spin;
+    animation: 1.4s ease-in-out infinite stroke, 1.4s linear infinite spin;
     stroke-width: 9%;
   }
 }
 
-@keyframes tgui-loading-indicator-android-spin {
+@keyframes spin {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
 }
 
-@keyframes tgui-loading-indicator-android-stroke {
-  $settings: (
-    "0%": (#{1, 500%}, 0),
-    "50%": (#{250%, 500%}, -37.5%),
-    "100%": (#{250%, 500%}, -312.5%),
-  );
+@keyframes stroke {
+  0% {
+    stroke-dasharray: 1, 500%;
+    stroke-dashoffset: 0;
+  }
 
-  @each $percentage in ("0%", "50%", "100%") {
-    $stroke-settings: map.get($settings, $percentage);
+  50% {
+    stroke-dasharray: 250%, 500%;
+    stroke-dashoffset: -37.5%;
+  }
 
-    #{$percentage} {
-      stroke: {
-        dasharray: list.nth($stroke-settings, 1);
-        dashoffset: list.nth($stroke-settings, 2);
-      }
-    }
+  100% {
+    stroke-dasharray: 250%, 500%;
+    stroke-dashoffset: -312.5%;
   }
 }
 </style>

@@ -2,7 +2,7 @@ import { cloudStorage } from '@tma.js/sdk-vue';
 import * as fp from 'fp-ts';
 import * as v from 'valibot';
 
-import type { KnownLocale } from '#i18n-layer/types';
+import type { KnownLocale } from '~i18n/types';
 
 const KEY_NAME = 'locale';
 

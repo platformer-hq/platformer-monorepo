@@ -8,20 +8,28 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Functions',
       create: 'Create function',
-      'function.enabled': 'Enabled',
-      'function.disabled': 'Disabled',
       footer: 'Functions run on Platformer\'s servers and can be called by your mini application. Results are returned to your app.',
-      'limitPopup.message': 'You\'ve reached your functions limit for this application.',
+      function: {
+        disabled: 'Disabled',
+        enabled: 'Enabled',
+      },
+      limitPopup: {
+        message: 'You\'ve reached your functions limit for this application.',
+      },
+      title: 'Functions',
     },
     ru: {
-      title: 'Функции',
       create: 'Создать функцию',
-      'function.enabled': 'Включена',
-      'function.disabled': 'Отключена',
       footer: 'Функции запускаются на серверах Платформер и могут быть вызваны Вашим мини-приложением. Результат будет возвращен приложению.',
-      'limitPopup.message': 'Вы достигли лимита функций для данного приложения.',
+      function: {
+        disabled: 'Отключена',
+        enabled: 'Включена',
+      },
+      limitPopup: {
+        message: 'Вы достигли лимита функций для данного приложения.',
+      },
+      title: 'Функции',
     },
   },
 });

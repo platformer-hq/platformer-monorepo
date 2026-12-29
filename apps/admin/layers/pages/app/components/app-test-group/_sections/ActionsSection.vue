@@ -7,30 +7,38 @@ const emit = defineEmits<{ delete: [] }>();
 const { t } = useI18n({
   messages: {
     en: {
-      'deletePopup.title': 'Confirm deletion',
-      'deletePopup.message': 'Are you sure you want to delete the test group?',
-      'deletePopup.cancel': 'Cancel',
-      'deletePopup.confirm': 'Delete test group',
-      'deleteButton.text': 'Delete test group',
+      deleteButton: {
+        text: 'Delete test group',
+      },
+      deletePopup: {
+        cancel: 'Cancel',
+        confirm: 'Delete test group',
+        message: 'Are you sure you want to delete the test group?',
+        title: 'Confirm deletion',
+      },
     },
     ru: {
-      'deletePopup.title': 'Подтвердите удаление',
-      'deletePopup.message': 'Вы уверены, что хотите удалить эту тестовую группу?',
-      'deletePopup.cancel': 'Отмена',
-      'deletePopup.confirm': 'Удалить тестовую группу',
-      'deleteButton.text': 'Удалить тестовую группу',
+      deleteButton: {
+        text: 'Удалить тестовую группу',
+      },
+      deletePopup: {
+        cancel: 'Отмена',
+        confirm: 'Удалить тестовую группу',
+        message: 'Вы уверены, что хотите удалить эту тестовую группу?',
+        title: 'Подтвердите удаление',
+      },
     },
   },
 });
 
 const handleDelete = async () => {
   if (await popup.show({
-    title: t('deletePopup.title'),
-    message: t('deletePopup.message'),
     buttons: [
-      { id: 'no', type: 'default', text: t('deletePopup.cancel') },
-      { id: 'yes', type: 'destructive', text: t('deletePopup.confirm') },
+      { id: 'no', text: t('deletePopup.cancel'), type: 'default' },
+      { id: 'yes', text: t('deletePopup.confirm'), type: 'destructive' },
     ],
+    message: t('deletePopup.message'),
+    title: t('deletePopup.title'),
   }) === 'yes') {
     emit('delete');
   }

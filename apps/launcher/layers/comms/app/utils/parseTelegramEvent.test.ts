@@ -9,16 +9,16 @@ it('should return error if value doesn\'t match schema', () => {
 });
 
 it('should return object if value matches schema', () => {
-  expect(parseTelegramEvent({ eventType: 'web_app_request_theme', eventData: { b: 2 } })).toMatchObject({
+  expect(parseTelegramEvent({ eventData: { b: 2 }, eventType: 'web_app_request_theme' })).toMatchObject({
     right: {
-      eventType: 'web_app_request_theme',
       eventData: { b: 2 },
+      eventType: 'web_app_request_theme',
     },
   });
   expect(parseTelegramEvent('{"eventType":"web_app_request_viewport","eventData":{"a":1}}')).toMatchObject({
     right: {
-      eventType: 'web_app_request_viewport',
       eventData: { a: 1 },
+      eventType: 'web_app_request_viewport',
     },
   });
 });

@@ -23,10 +23,10 @@ const inputRef = useTemplateRef<HTMLInputElement | HTMLTextAreaElement>('input')
 const typographyAttrs = useTypographyIosAttrs({ variant: 'body' });
 
 useTextareaAutosize({
-  input: computed(() => model.value || ''),
   element: computed(() => {
     return inputRef.value instanceof HTMLTextAreaElement ? inputRef.value : undefined;
   }),
+  input: computed(() => model.value || ''),
 });
 
 // Both Telegram for iOS and Adnroid don't handle click outside and don't lose focus on
@@ -58,7 +58,7 @@ defineExpose({ input: inputRef });
   <component
     :is="multiline ? 'textarea' : 'input'"
     ref="input"
-    :class="['tgui-list-ios-item-body-left-input-element', typographyAttrs.classes]"
+    :class="[cn.root, typographyAttrs.classes]"
     :style="typographyAttrs.style"
     :value="model"
     @input="model = $event.target.value"
@@ -66,32 +66,35 @@ defineExpose({ input: inputRef });
   />
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-list-ios-item-body-left-input-element {
-  border: none;
-  background: transparent;
-  appearance: none;
-  display: block;
-  height: 100%;
-  outline: none;
-  position: relative;
-  resize: none;
-  padding: 15px 0;
-  width: 100%;
-  color: var(--input-text-color);
-  @include mixins.hideScrollbar;
-  @include mixins.noHighlight;
+@layer components {
+  .root {
+    border: none;
+    background: transparent;
+    appearance: none;
+    display: block;
+    height: 100%;
+    outline: none;
+    position: relative;
+    resize: none;
+    padding: 15px 0;
+    width: 100%;
+    color: var(--input-text-color);
 
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
+    @include mixins.hideScrollbar;
+    @include mixins.noHighlight;
 
-  &::placeholder {
-    color: var(--input-placeholder-color);
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+
+    &::placeholder {
+      color: var(--input-placeholder-color);
+    }
   }
 }
 </style>

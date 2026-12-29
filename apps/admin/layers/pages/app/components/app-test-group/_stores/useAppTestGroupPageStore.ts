@@ -17,9 +17,9 @@ export interface AppTestGroupStoreState {
 export const useAppTestGroupPageStore = defineStore('app-test-group-page', () => {
   const defaultState = {
     enabled: false,
+    platformIds: [],
     title: '',
     url: '',
-    platformIds: [],
     users: [],
   };
   const state = useSessionStorage<AppTestGroupStoreState>('app-test-group-page-state', defaultState, {
@@ -31,9 +31,9 @@ export const useAppTestGroupPageStore = defineStore('app-test-group-page', () =>
             v.parseJson(),
             v.looseObject({
               enabled: v.boolean(),
+              platformIds: v.array(v.number()),
               title: v.string(),
               url: v.string(),
-              platformIds: v.array(v.number()),
               users: v.array(v.object({
                 id: v.number(),
                 name: v.string(),
@@ -49,27 +49,27 @@ export const useAppTestGroupPageStore = defineStore('app-test-group-page', () =>
 
   return {
     enabled: computed(() => state.value.enabled),
-    setEnabled(value: boolean) {
-      state.value.enabled = value;
-    },
-    title: computed(() => state.value.title),
-    setTitle(value: string) {
-      state.value.title = value;
-    },
-    url: computed(() => state.value.url),
-    setUrl(value: string) {
-      state.value.url = value;
-    },
     platformIds: computed(() => state.value.platformIds),
-    setPlatformIds(value: number[]) {
-      state.value.platformIds = [...value];
-    },
-    users: computed(() => state.value.users),
-    setUsers(value: AppTestGroupStoreStateUser[]) {
-      state.value.users = [...value];
-    },
     reset() {
       state.value = defaultState;
     },
+    setEnabled(value: boolean) {
+      state.value.enabled = value;
+    },
+    setPlatformIds(value: number[]) {
+      state.value.platformIds = [...value];
+    },
+    setTitle(value: string) {
+      state.value.title = value;
+    },
+    setUrl(value: string) {
+      state.value.url = value;
+    },
+    setUsers(value: AppTestGroupStoreStateUser[]) {
+      state.value.users = [...value];
+    },
+    title: computed(() => state.value.title),
+    url: computed(() => state.value.url),
+    users: computed(() => state.value.users),
   };
 });
