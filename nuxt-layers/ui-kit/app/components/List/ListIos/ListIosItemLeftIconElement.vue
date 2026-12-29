@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -19,33 +19,40 @@ withDefaults(defineProps<{
   size: 'small',
 });
 
-const { b } = bem('tgui-list-ios-item-left-icon-element');
+const cn = useCssModule('cn');
+
+const sizeClasses: Record<'small' | 'large', string | undefined> = {
+  large: cn.rootLarge,
+  small: cn.rootSmall,
+};
 </script>
 
 <template>
-  <component :is="as" :class="b({ rounded }, size)">
+  <component :is="as" :class="[cn.root, rounded && cn.rootRounded, sizeClasses[size]]">
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-ios-item-left-icon-element {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
 
-  &--small {
+  .rootSmall {
     width: 28px;
     height: 28px;
   }
 
-  &--large {
+  .rootLarge {
     width: 40px;
     height: 40px;
   }
 
-  &--rounded {
+  .rootRounded {
     border-radius: 8px;
   }
 }

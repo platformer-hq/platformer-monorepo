@@ -10,7 +10,7 @@ export function useRipples(options: {
 }) {
   let lastAddedRippleKey: number | undefined;
   const { pressed } = useMousePressed({
-    target: options.clickRef,
+    drag: false,
     async onPressed(event) {
       const container = toValue(options.containerRef);
       const clickContainer = toValue(options.clickRef);
@@ -41,7 +41,7 @@ export function useRipples(options: {
       // Animate the ripple appearance.
       await rippleEl
         .animate(
-          { width: ['0', '220%'], opacity: [0, 0.1, 0.1] },
+          { opacity: [0, 0.1, 0.1], width: ['0', '220%'] },
           { duration: 300, easing: 'ease', fill: 'both' },
         )
         .finished;
@@ -66,7 +66,7 @@ export function useRipples(options: {
       // In all other cases the ripple can be safely removed.
       await removeRipple();
     },
-    drag: false,
+    target: options.clickRef,
     // We disable touch as long as it causes double onPressed function calls.
     // In turn, this creates 2 ripples instead of 1.
     touch: false,

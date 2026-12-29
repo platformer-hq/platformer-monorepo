@@ -10,34 +10,58 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      'id.title': 'Identifier',
-      'id.footer': 'The application unique identifier',
-      'title.title': 'Title',
-      'title.footer': 'The public name of your application',
-      'title.placeholder': 'Application title',
-      'privacy.title': 'Visibility level',
-      'privacy.footer': 'The visibility level determines which users can view the application',
-      'privacy.public.title': 'Public',
-      'privacy.public.subtitle': 'Everybody can open the app',
-      'privacy.private.title': 'Private',
-      'privacy.private.subtitle': 'Only managers and test groups\' users',
-      'button.titleWarning': 'Title is required',
-      'button.apply': 'Apply changes',
+      button: {
+        apply: 'Apply changes',
+        titleWarning: 'Title is required',
+      },
+      id: {
+        footer: 'The application unique identifier',
+        title: 'Identifier',
+      },
+      privacy: {
+        footer: 'The visibility level determines which users can view the application',
+        private: {
+          subtitle: 'Only managers and test groups\' users',
+          title: 'Private',
+        },
+        public: {
+          subtitle: 'Everybody can open the app',
+          title: 'Public',
+        },
+        title: 'Visibility level',
+      },
+      title: {
+        footer: 'The public name of your application',
+        placeholder: 'Application title',
+        title: 'Title',
+      },
     },
     ru: {
-      'id.title': 'Идентификатор',
-      'id.footer': 'Уникальный идентификатор приложения',
-      'title.title': 'Заголовок',
-      'title.footer': 'Публичное название приложения',
-      'title.placeholder': 'Название приложения',
-      'privacy.title': 'Уровень видимости',
-      'privacy.footer': 'Уровень видимости определяет какие пользователи могут открыть приложение',
-      'privacy.public.title': 'Публичное',
-      'privacy.public.subtitle': 'Приложение доступно всем',
-      'privacy.private.title': 'Приватное',
-      'privacy.private.subtitle': 'Только менеджерам и пользователям тестовых групп',
-      'button.titleWarning': 'Заголовок обязателен',
-      'button.apply': 'Применить изменения',
+      button: {
+        apply: 'Применить изменения',
+        titleWarning: 'Заголовок обязателен',
+      },
+      id: {
+        footer: 'Уникальный идентификатор приложения',
+        title: 'Идентификатор',
+      },
+      privacy: {
+        footer: 'Уровень видимости определяет какие пользователи могут открыть приложение',
+        private: {
+          subtitle: 'Только менеджерам и пользователям тестовых групп',
+          title: 'Приватное',
+        },
+        public: {
+          subtitle: 'Приложение доступно всем',
+          title: 'Публичное',
+        },
+        title: 'Уровень видимости',
+      },
+      title: {
+        footer: 'Публичное название приложения',
+        placeholder: 'Название приложения',
+        title: 'Заголовок',
+      },
     },
   },
 });
@@ -47,7 +71,7 @@ const isPageEntered = useIsCurrentPageEntered();
 //#region Requests.
 const { options: pageDataOptions, setData: setPageData } = useAppGeneralPageQueryMeta();
 const { data: pageData } = useQuery(() => pageDataOptions(props.appId));
-const { mutate: updateApp, isLoading: isUpdatingApp } = useFpMutation({
+const { isLoading: isUpdatingApp, mutate: updateApp } = useFpMutation({
   key: [UpdateAppDocument],
   mutation(options: {
     appId: number;
@@ -63,6 +87,10 @@ const { mutate: updateApp, isLoading: isUpdatingApp } = useFpMutation({
       fp.taskEither.map(response => response.updateApp),
     );
   },
+  onError() {
+    // TODO: popup
+    hapticNotificationOccurred('error');
+  },
   onSuccess({ privacy, title }) {
     hapticNotificationOccurred('success');
     setPageData(props.appId, data => (
@@ -71,10 +99,6 @@ const { mutate: updateApp, isLoading: isUpdatingApp } = useFpMutation({
         : data
     ));
   },
-  onError() {
-    // TODO: popup
-    hapticNotificationOccurred('error');
-  },
 });
 //#endregion
 
@@ -82,12 +106,12 @@ const privacy = ref<LocalAppPrivacy>(pageData.value?.privacy || LocalAppPrivacy.
 const title = ref(pageData.value?.title.trim() || '');
 
 const privacyLevels = computed(() => [{
-  title: t('privacy.public.title'),
   subtitle: t('privacy.public.subtitle'),
+  title: t('privacy.public.title'),
   value: LocalAppPrivacy.Public,
 }, {
-  title: t('privacy.private.title'),
   subtitle: t('privacy.private.subtitle'),
+  title: t('privacy.private.title'),
   value: LocalAppPrivacy.Private,
 }]);
 const isDirty = computed(() => {
@@ -104,7 +128,7 @@ watch(pageData, data => {
   }
 });
 
-preloadRouteComponents({ name: PageNames.App });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

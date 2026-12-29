@@ -17,7 +17,7 @@ export function useAppUrl(options: {
 }) {
   const { apiGqlRequest } = useApiStore();
   const queryOptions = computed(() => {
-    return toValue(options.params) || { appId: 0, platform: '', initData: '' };
+    return toValue(options.params) || { appId: 0, initData: '', platform: '' };
   });
 
   const query = useQuery({
@@ -35,8 +35,8 @@ export function useAppUrl(options: {
         ),
       );
     },
-    refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   });
 
   watch(query.data, data => {

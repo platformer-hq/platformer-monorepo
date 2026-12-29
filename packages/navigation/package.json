@@ -11,9 +11,18 @@
   "peerDependencies": {
     "vue": "^3.0.0",
     "vue-router": "^5.0.0",
-    "valibot": "^1.0.0"
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
-    "@workspace/tsconfigs": "workspace:*"
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/tsconfigs": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.5"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "vue-tsc --noEmit"
   }
 }

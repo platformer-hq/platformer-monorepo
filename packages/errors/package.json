@@ -9,6 +9,14 @@
     "error-kid": "^2.0.0"
   },
   "devDependencies": {
-    "@workspace/tsconfigs": "workspace:*"
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/tsconfigs": "workspace:*",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
   }
 }

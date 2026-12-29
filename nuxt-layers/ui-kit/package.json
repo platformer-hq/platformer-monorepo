@@ -4,20 +4,30 @@
   "private": true,
   "main": "./nuxt.config.ts",
   "scripts": {
-    "prepare": "nuxt prepare",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "pnpm lint:js && pnpm lint:css",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"**/*.{css,scss,vue}\" --allow-empty-input",
+    "lint:fix": "eslint . --fix && stylelint \"**/*.{css,scss,vue}\" --allow-empty-input --fix"
   },
   "dependencies": {
     "@workspace/icons": "workspace:*",
     "@workspace-layers/scss": "workspace:*"
   },
   "peerDependencies": {
-    "pinia": "^4.0.0",
+    "pinia": "^4.1.1",
     "@tma.js/sdk-vue": "^1.0.0",
     "@vueuse/core": "^14.0.0",
     "vue": "^3.0.0"
   },
   "devDependencies": {
-    "nuxt": "^4.0.0"
+    "@pinia/nuxt": "^1.0.4",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/stylelint-config": "workspace:*",
+    "eslint": "^10.17.0",
+    "nuxt": "^4.7.1",
+    "pinia": "^4.1.1",
+    "sass-embedded": "^1.106.1",
+    "stylelint": "^18.3.0"
   }
 }

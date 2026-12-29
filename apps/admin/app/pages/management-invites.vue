@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ name: 'management-invites' });
+definePageMeta({ name: PageNames.ManagementInvites });
 </script>
 
 <template>

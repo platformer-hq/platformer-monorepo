@@ -9,6 +9,7 @@ const props = defineProps<{
 }>();
 
 const { query } = useParsedQuery({
+  role: v.enum(LocalAppManagementInviteRole),
   user: {
     schema: v.pipe(
       v.string(),
@@ -20,38 +21,65 @@ const { query } = useParsedQuery({
     ),
     serialize: JSON.stringify,
   },
-  role: v.enum(LocalAppManagementInviteRole),
 });
 
 const { t } = useI18n({
   messages: {
     en: {
-      'selectedUser.title': 'Selected user',
-      'role.title': 'Role',
-      'role.admin.title': 'Admin',
-      'role.admin.subtitle': 'Complete access over the application',
-      'role.member.title': 'Member',
-      'role.member.subtitle': 'Read-only access',
+      button: {
+        update: 'Save',
+      },
       remove: 'Remove manager',
-      'removeConfirmPopup.title': 'Confirm manager removal',
-      'removeConfirmPopup.message': 'Are you sure you want to remove the manager? This action is irreversible.',
-      'removeConfirmPopup.button.cancel': 'Cancel',
-      'removeConfirmPopup.button.confirm': 'Remove',
-      'button.update': 'Save',
+      removeConfirmPopup: {
+        button: {
+          cancel: 'Cancel',
+          confirm: 'Remove',
+        },
+        message: 'Are you sure you want to remove the manager? This action is irreversible.',
+        title: 'Confirm manager removal',
+      },
+      role: {
+        admin: {
+          subtitle: 'Complete access over the application',
+          title: 'Admin',
+        },
+        member: {
+          subtitle: 'Read-only access',
+          title: 'Member',
+        },
+        title: 'Role',
+      },
+      selectedUser: {
+        title: 'Selected user',
+      },
     },
     ru: {
-      'selectedUser.title': 'Выбранный пользователь',
-      'role.title': 'Роль',
-      'role.admin.title': 'Администратор',
-      'role.admin.subtitle': 'Полный контроль над приложением',
-      'role.member.title': 'Участник',
-      'role.member.subtitle': 'Доступ только на чтение',
+      button: {
+        update: 'Сохранить',
+      },
       remove: 'Удалить менеджера',
-      'removeConfirmPopup.title': 'Подтвердите удаление менеджера',
-      'removeConfirmPopup.message': 'Вы уверены, что хотите удалить менеджера? Это действие необратимо.',
-      'removeConfirmPopup.button.cancel': 'Отмена',
-      'removeConfirmPopup.button.confirm': 'Удалить',
-      'button.update': 'Сохранить',
+      removeConfirmPopup: {
+        button: {
+          cancel: 'Отмена',
+          confirm: 'Удалить',
+        },
+        message: 'Вы уверены, что хотите удалить менеджера? Это действие необратимо.',
+        title: 'Подтвердите удаление менеджера',
+      },
+      role: {
+        admin: {
+          subtitle: 'Полный контроль над приложением',
+          title: 'Администратор',
+        },
+        member: {
+          subtitle: 'Доступ только на чтение',
+          title: 'Участник',
+        },
+        title: 'Роль',
+      },
+      selectedUser: {
+        title: 'Выбранный пользователь',
+      },
     },
   },
 });
@@ -61,10 +89,14 @@ const router = useRouter();
 const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
 
 //#region Requests.
-const { mutate: removeManager, isLoading: isDeletingManager } = useFpMutation({
+const { isLoading: isDeletingManager, mutate: removeManager } = useFpMutation({
   key: [RemoveManagerDocument],
   mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RemoveManagerDocument, { appId: options.appId, userId: options.userId });
+  },
+  onError() {
+    hapticNotificationOccurred('error');
+    // TODO: Popup
   },
   onSuccess(_, { appId, userId }) {
     hapticNotificationOccurred('success');
@@ -75,12 +107,8 @@ const { mutate: removeManager, isLoading: isDeletingManager } = useFpMutation({
     ));
     router.back();
   },
-  onError() {
-    hapticNotificationOccurred('error');
-    // TODO: Popup
-  },
 });
-const { mutate: updateManager, isLoading: isUpdatingManager } = useFpMutation({
+const { isLoading: isUpdatingManager, mutate: updateManager } = useFpMutation({
   key: [UpdateManagerDocument],
   mutation(options: {
     appId: number;
@@ -89,11 +117,15 @@ const { mutate: updateManager, isLoading: isUpdatingManager } = useFpMutation({
   }, { apiGqlRequest }) {
     return apiGqlRequest(UpdateManagerDocument, {
       appId: options.appId,
-      userId: options.userId,
       role: localAppManagementInviteRoleToApi(options.role),
+      userId: options.userId,
     });
   },
-  onSuccess(_, { appId, userId, role: varsRole }) {
+  onError() {
+    hapticNotificationOccurred('error');
+    // TODO: Popup
+  },
+  onSuccess(_, { appId, role: varsRole, userId }) {
     hapticNotificationOccurred('success');
     appManagersPageQueryMeta.setData(appId, prev => (
       prev
@@ -115,40 +147,34 @@ const { mutate: updateManager, isLoading: isUpdatingManager } = useFpMutation({
     ));
     router.back();
   },
-  onError() {
-    hapticNotificationOccurred('error');
-    // TODO: Popup
-  },
 });
 //#endregion
 
-const { e } = bem('app-manager-page');
-
 const isSendingRequest = computed(() => isDeletingManager.value || isUpdatingManager.value);
 const roles = computed(() => [{
-  title: t('role.admin.title'),
   subtitle: t('role.admin.subtitle'),
+  title: t('role.admin.title'),
   value: LocalAppManagementInviteRole.Admin,
 }, {
-  title: t('role.member.title'),
   subtitle: t('role.member.subtitle'),
+  title: t('role.member.title'),
   value: LocalAppManagementInviteRole.Member,
 }]);
 const role = ref(query.value.role);
 
 const handleRemoveManager = async () => {
   const response = await popup.show({
-    title: t('removeConfirmPopup.title'),
-    message: t('removeConfirmPopup.message'),
     buttons: [
-      { id: 'no', type: 'default', text: t('removeConfirmPopup.button.cancel') },
-      { id: 'yes', type: 'destructive', text: t('removeConfirmPopup.button.confirm') },
+      { id: 'no', text: t('removeConfirmPopup.button.cancel'), type: 'default' },
+      { id: 'yes', text: t('removeConfirmPopup.button.confirm'), type: 'destructive' },
     ],
+    message: t('removeConfirmPopup.message'),
+    title: t('removeConfirmPopup.title'),
   });
   if (response === 'yes') {
     removeManager({
-      userId: query.value.user.id,
       appId: props.appId,
+      userId: query.value.user.id,
     });
   }
 };
@@ -196,7 +222,7 @@ watch(role, hapticSelectionChanged);
               :key="item.value"
               large
               :variant="isSendingRequest ? 'placeholder' : undefined"
-              :class="e('role', platform.mapped)"
+              :class="platform.isMappedIos && cn.roleIos"
               :clickable="platform.isMappedAndroid && !isSendingRequest"
               @click="!isSendingRequest && (role = item.value)"
             >
@@ -260,14 +286,12 @@ watch(role, hapticSelectionChanged);
   </PageRoot>
 </template>
 
-<style lang="scss">
-@use "@/scss/mixins";
+<style lang="scss" module="cn">
+@use "~scss/mixins";
 
-.app-manager-page {
-  &__role {
-    &--ios {
-      @include mixins.clickable();
-    }
+@layer components {
+  .roleIos {
+    @include mixins.clickable;
   }
 }
 </style>

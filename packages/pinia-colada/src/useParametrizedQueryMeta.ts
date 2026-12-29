@@ -29,6 +29,16 @@ export function useParametrizedQueryMeta<
   const queryCache = useQueryCache();
 
   return {
+    getData(params) {
+      return queryCache.getQueryData(
+        (typeof options === 'function' ? options(params) : options).key,
+      );
+    },
+    invalidate(params) {
+      queryCache.invalidateQueries({
+        key: (typeof options === 'function' ? options(params) : options).key,
+      });
+    },
     setData(params, updater) {
       const key = (typeof options === 'function' ? options(params) : options).key;
       if (typeof updater !== 'function') {
@@ -41,16 +51,6 @@ export function useParametrizedQueryMeta<
           return (updater as UseParametrizedQueryMetaSetDataUpdaterHook<TData, TDataInitial>)(prev);
         });
       }
-    },
-    invalidate(params) {
-      queryCache.invalidateQueries({
-        key: (typeof options === 'function' ? options(params) : options).key,
-      });
-    },
-    getData(params) {
-      return queryCache.getQueryData(
-        (typeof options === 'function' ? options(params) : options).key,
-      );
     },
   };
 }

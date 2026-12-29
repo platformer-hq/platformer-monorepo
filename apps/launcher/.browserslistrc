@@ -1,3 +1,10 @@
-last 3 years
-> 1%
-not dead
+# Fixed floor matching Tailwind CSS v4, whose output doesn't work in older browsers
+# (it relies on @property and color-mix()). Raise it deliberately, not via caniuse-lite
+# updates.
+chrome >= 111
+edge >= 111
+firefox >= 128
+safari >= 16.4
+ios_saf >= 16.4
+and_chr >= 111
+samsung >= 22

@@ -3,17 +3,19 @@ import { IconXmark24 } from '@workspace/icons';
 </script>
 
 <template>
-  <ButtonAndroid class="tgui-list-android-item-body-right-clear">
+  <ButtonAndroid :class="cn.root">
     <IconXmark24 :size="20"/>
   </ButtonAndroid>
 </template>
 
-<style>
-.tgui-list-android-item-body-right-clear {
-  display: flex;
-  padding: 8px;
-  margin-right: -8px;
-  min-height: 0;
-  color: var(--tgui-list-android-item-body-right-clear-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    display: flex;
+    padding: 8px;
+    margin-right: -8px;
+    min-height: 0;
+    color: var(--tgui-list-android-item-body-right-clear-color);
+  }
 }
 </style>

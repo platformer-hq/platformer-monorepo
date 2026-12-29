@@ -17,8 +17,8 @@ const { data, isPending } = useQuery({
     return fp.function.pipe(
       request(HomePageDataDocument, {}),
       fp.taskEither.map(({ currentUser }) => ({
-        transferRequestsCount: currentUser.appTransferRequests.length,
         invitesCount: currentUser.managementInvites.length,
+        transferRequestsCount: currentUser.appTransferRequests.length,
       })),
     );
   }),
@@ -26,73 +26,73 @@ const { data, isPending } = useQuery({
 const { t } = useI18n({
   messages: {
     en: {
+      account: 'Account',
       apps: 'Applications',
       invites: 'Management Invites',
-      transferRequests: 'App Transfer Requests',
-      account: 'Account',
       privacy: 'Privacy and Security',
+      transferRequests: 'App Transfer Requests',
     },
     ru: {
+      account: 'Аккаунт',
       apps: 'Приложения',
       invites: 'Приглашения на управление',
-      transferRequests: 'Трансферы приложений',
-      account: 'Аккаунт',
       privacy: 'Приватность и безопасность',
+      transferRequests: 'Трансферы приложений',
     },
   },
 });
 const platform = useTmaPlatform();
 
 const createIconComponent = <C extends Component>(component: C) => ({
-  kind: 'component' as const,
   component,
+  kind: 'component' as const,
 });
 const createCustomIconComponent = <C extends Component>(
   component: C,
   size: number,
   bgColor: ColorReferenceAnyColor,
 ) => ({
-  kind: 'custom' as const,
-  component,
-  size,
   bgColor,
+  component,
+  kind: 'custom' as const,
+  size,
 });
 const sections = computed(() => {
   return [
     [{
-      title: t('apps'),
-      name: PageNames.Apps,
       icon: createIconComponent(IconApps30),
+      navigate: navigateToAppsPage,
+      title: t('apps'),
     }, {
-      title: t('invites'),
-      name: PageNames.ManagementInvites,
-      icon: createCustomIconComponent(IconPersonHanshakeFill28, 20, '#FF9500'),
       count: data.value?.invitesCount,
       hasCounter: true,
+      icon: createCustomIconComponent(IconPersonHanshakeFill28, 20, '#FF9500'),
+      navigate: navigateToManagementInvitesPage,
+      title: t('invites'),
     }, {
-      title: t('transferRequests'),
-      name: PageNames.TransferRequests,
-      icon: createIconComponent(IconTrades30),
       count: data.value?.transferRequestsCount,
       hasCounter: true,
+      icon: createIconComponent(IconTrades30),
+      navigate: navigateToTransferRequestsPage,
+      title: t('transferRequests'),
     }],
     [{
-      title: t('account'),
-      name: PageNames.Account,
       icon: createCustomIconComponent(IconUserCircleFill28, 24, '#FF3B30'),
+      navigate: navigateToAccountPage,
+      title: t('account'),
     }, {
-      title: t('privacy'),
-      name: PageNames.Privacy,
       icon: createCustomIconComponent(IconLockFill28, 24, '#8E8E93'),
+      navigate: navigateToPrivacyPage,
+      title: t('privacy'),
     }],
   ] as const;
 });
 
-preloadRouteComponents({ name: PageNames.Apps });
-preloadRouteComponents({ name: PageNames.ManagementInvites });
-preloadRouteComponents({ name: PageNames.TransferRequests });
-preloadRouteComponents({ name: PageNames.Account });
-preloadRouteComponents({ name: PageNames.Privacy });
+preloadAppsPage();
+preloadManagementInvitesPage();
+preloadTransferRequestsPage();
+preloadAccountPage();
+preloadPrivacyPage();
 </script>
 
 <template>
@@ -108,9 +108,9 @@ preloadRouteComponents({ name: PageNames.Privacy });
           <AutoList>
             <AutoListItem
               v-for="item in section"
-              :key="item.name"
+              :key="item.title"
               clickable
-              @click="navigateTo({name: item.name})"
+              @click="item.navigate()"
             >
               <template #left>
                 <AutoListItemLeft>

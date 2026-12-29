@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useImageCacheStore } from '#ui-kit/stores/useImageCacheStore';
+import { useImageCacheStore } from '~ui-kit/stores/useImageCacheStore';
 
 const props = defineProps<{
   height?: number | string;
@@ -30,7 +30,7 @@ const state = store.track(formattedSource);
 </script>
 
 <template>
-  <div class="tgui-progressive-image" :style="{width: toPx(width), height: toPx(height)}">
+  <div :class="cn.root" :style="{width: toPx(width), height: toPx(height)}">
     <slot
       v-bind="formattedSource"
       :state="state"
@@ -43,8 +43,10 @@ const state = store.track(formattedSource);
   </div>
 </template>
 
-<style>
-.tgui-progressive-image {
-  position: relative;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    position: relative;
+  }
 }
 </style>

@@ -11,21 +11,32 @@ const { t } = useI18n({
   messages: {
     en: {
       done: 'Done',
-      'input.placeholder': 'Start typing to search users',
-      'selectedUsers.title': 'Selected users',
-      'foundUsers.title': 'Users found',
-      'foundUsers.empty': 'No users found',
+      foundUsers: {
+        empty: 'No users found',
+        title: 'Users found',
+      },
+      input: {
+        placeholder: 'Start typing to search users',
+      },
+      selectedUsers: {
+        title: 'Selected users',
+      },
     },
     ru: {
       done: 'Готово',
-      'input.placeholder': 'Начните ввод для поиска',
-      'selectedUsers.title': 'Выбранные пользователи',
-      'foundUsers.title': 'Найденные пользователи',
-      'foundUsers.empty': 'Пользователи не найдены',
+      foundUsers: {
+        empty: 'Пользователи не найдены',
+        title: 'Найденные пользователи',
+      },
+      input: {
+        placeholder: 'Начните ввод для поиска',
+      },
+      selectedUsers: {
+        title: 'Выбранные пользователи',
+      },
     },
   },
 });
-const { e } = bem('user-selection-page');
 
 const store = useUserSelectionPageStore();
 const router = useRouter();
@@ -42,12 +53,11 @@ const excludedUserIds = computed(() => [
 
 const request = useMakeApiGqlRequest();
 const { data: foundUsers, isPending: isSearchingUsers } = useQuery({
-  staleTime: 0,
   enabled: () => inputDebounced.value.length > 0,
   key: () => [{
-    document: UserSelectionPageDataDocument,
     canAcceptAppTransfers: store.canAcceptAppTransfers,
     canBeInvitedToManage: store.canBeInvitedToManage,
+    document: UserSelectionPageDataDocument,
     excludedUserIds: excludedUserIds.value,
     input: inputDebounced.value,
   }],
@@ -56,13 +66,14 @@ const { data: foundUsers, isPending: isSearchingUsers } = useQuery({
       request(UserSelectionPageDataDocument, {
         canReceiveAppTransferReq: store.canAcceptAppTransfers,
         canReceiveManagementInvite: store.canBeInvitedToManage,
+        excludeUserIDs: excludedUserIds.value,
         input: inputDebounced.value,
         page: 0,
-        excludeUserIDs: excludedUserIds.value,
       }),
       fp.taskEither.map(r => r.searchUsers),
     );
   }),
+  staleTime: 0,
 });
 const lastFoundUsers = ref(foundUsers.value || []);
 const displayedFoundUsers = computed(() => {
@@ -104,6 +115,10 @@ const removeUser = (idx: number) => {
   hapticSelectionChanged();
   selectedUsers.value.splice(idx, 1);
 };
+const confirmNavigations = {
+  [PageNames.AppManagerInvite]: navigateToAppManagerInvitePage,
+  [PageNames.AppTransferCreate]: navigateToAppTransferCreatePage,
+};
 const confirm = () => {
   const action = store.onConfirmAction;
   if (!action) {
@@ -111,11 +126,7 @@ const confirm = () => {
     return;
   }
   if (action.kind === 'navigate-to') {
-    navigateTo({
-      name: action.page,
-      replace: action.replace,
-      params: { appId: action.appId },
-    });
+    confirmNavigations[action.page]({ appId: action.appId }, { replace: action.replace });
     return;
   }
 };
@@ -156,7 +167,7 @@ const confirm = () => {
         <AutoSection
           v-if="selectedUsers.length"
           list-bg-color="section-bg"
-          :class="e('users')"
+          class="mt-4"
         >
           <template #header>
             <AutoSectionHeader>
@@ -170,7 +181,7 @@ const confirm = () => {
                 <AutoListItem v-for="(user, idx) in selectedUsers" :key="user.id">
                   <template #bodyLeftLabel>
                     <AutoListItemBodyLeftLabel>
-                      {{ user.name }} <span :class="e('user-id')">#{{ user.id }}</span>
+                      {{ user.name }} <span class="text-(--subtitle-text-color)">#{{ user.id }}</span>
                     </AutoListItemBodyLeftLabel>
                   </template>
                   <template #bodyRight>
@@ -187,7 +198,7 @@ const confirm = () => {
         <AutoSection
           v-if="displayedFoundUsers?.length || (input && !isSearching)"
           list-bg-color="section-bg"
-          :class="e('users')"
+          class="mt-4"
         >
           <template #header>
             <AutoSectionHeader>
@@ -218,7 +229,7 @@ const confirm = () => {
                   </template>
                   <template #bodyRight>
                     <AutoListItemBodyRight>
-                      <AutoListItemBodyRightLabel :class="e('user-id')">
+                      <AutoListItemBodyRightLabel class="text-(--subtitle-text-color)">
                         #{{ user.id }}
                       </AutoListItemBodyRightLabel>
                     </AutoListItemBodyRight>
@@ -248,19 +259,3 @@ const confirm = () => {
     </template>
   </PageRoot>
 </template>
-
-<style lang="scss">
-.user-selection-page {
-  &__loading-indicator {
-    margin: 16px auto 0;
-  }
-
-  &__users {
-    margin-top: 16px;
-  }
-
-  &__user-id {
-    color: var(--subtitle-text-color);
-  }
-}
-</style>

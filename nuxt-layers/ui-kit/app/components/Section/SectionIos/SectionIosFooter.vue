@@ -2,14 +2,16 @@
 </script>
 
 <template>
-  <TypographyIos class="tgui-section-ios-footer" variant="footnote">
+  <TypographyIos :class="cn.root" variant="footnote">
     <slot/>
   </TypographyIos>
 </template>
 
-<style>
-.tgui-section-ios-footer {
-  padding: 8px 16px;
-  color: var(--tgui-section-ios-footer-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    padding: 8px 16px;
+    color: var(--tgui-section-ios-footer-color);
+  }
 }
 </style>

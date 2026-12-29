@@ -8,26 +8,54 @@ const platform = useTmaPlatform();
 const { t } = useI18n({
   messages: {
     en: {
-      'ownedApps.title': 'Your applications',
-      'ownedApps.create': 'Create application',
-      'ownedApps.footer': 'Applications owned by you',
-      'app.privacy.public': 'Public',
-      'app.role.admin': 'Admin',
-      'app.role.member': 'Member',
-      'managedApps.title': 'Managed applications',
-      'managedApps.footer': 'Applications you have access to as a manager',
-      'popup.limitReached.message': 'You can\'t create more applications as the limit was reached',
+      app: {
+        privacy: {
+          public: 'Public',
+        },
+        role: {
+          admin: 'Admin',
+          member: 'Member',
+        },
+      },
+      managedApps: {
+        footer: 'Applications you have access to as a manager',
+        title: 'Managed applications',
+      },
+      ownedApps: {
+        create: 'Create application',
+        footer: 'Applications owned by you',
+        title: 'Your applications',
+      },
+      popup: {
+        limitReached: {
+          message: 'You can\'t create more applications as the limit was reached',
+        },
+      },
     },
     ru: {
-      'ownedApps.title': 'Ваши приложения',
-      'ownedApps.create': 'Создать приложение',
-      'ownedApps.footer': 'Приложения, которые принадлежат Вам',
-      'app.privacy.public': 'Публичное',
-      'app.role.admin': 'Админ',
-      'app.role.member': 'Менеджер',
-      'managedApps.title': 'Управляемые приложения',
-      'managedApps.footer': 'Приложения, к которым Вы имеете доступ, будучи их менеджером',
-      'popup.limitReached.message': 'Вы не можете создать приложение, так как достигли лимита',
+      app: {
+        privacy: {
+          public: 'Публичное',
+        },
+        role: {
+          admin: 'Админ',
+          member: 'Менеджер',
+        },
+      },
+      managedApps: {
+        footer: 'Приложения, к которым Вы имеете доступ, будучи их менеджером',
+        title: 'Управляемые приложения',
+      },
+      ownedApps: {
+        create: 'Создать приложение',
+        footer: 'Приложения, которые принадлежат Вам',
+        title: 'Ваши приложения',
+      },
+      popup: {
+        limitReached: {
+          message: 'Вы не можете создать приложение, так как достигли лимита',
+        },
+      },
     },
   },
 });
@@ -47,8 +75,8 @@ const apps = computed(() => {
       acc[app.role === 'owner' ? 'owned' : 'managed'].push(app);
       return acc;
     }, {
-      owned: [] as App[],
       managed: [] as App[],
+      owned: [] as App[],
     });
 });
 const canCreate = computed(() => {
@@ -74,19 +102,19 @@ const handleCreateClick = async () => {
   if (!canCreate.value) {
     await popup.show({ message: t('popup.limitReached.message') });
   } else {
-    navigateTo({ name: PageNames.CreateApp });
+    navigateToCreateAppPage();
   }
 };
 
 watch(canCreate, value => {
   if (value) {
-    preloadRouteComponents({ name: PageNames.CreateApp });
+    preloadCreateAppPage();
   }
 });
 watch(apps, apps => {
   const mergedApps = [...apps?.owned || [], ...apps?.managed || []];
   mergedApps.forEach(app => {
-    preloadRouteComponents({ name: PageNames.App, params: { appId: app.id } });
+    preloadAppPage({ appId: app.id });
   });
 });
 </script>
@@ -133,10 +161,7 @@ watch(apps, apps => {
                       : idx
                     : idx"
                   :clickable="typeof appOrWidth === 'object'"
-                  @click="typeof appOrWidth === 'object' && navigateTo({
-                    name: PageNames.App,
-                    params: { appId: appOrWidth.id }
-                  })"
+                  @click="typeof appOrWidth === 'object' && navigateToAppPage({ appId: appOrWidth.id })"
                 >
                   <template #bodyLeftLabel>
                     <AutoListItemBodyLeftLabel :max-lines="1">
@@ -183,7 +208,7 @@ watch(apps, apps => {
                     v-for="app in apps.managed"
                     :key="app.id"
                     clickable
-                    @click="navigateTo({name: PageNames.App, params: { appId: app.id }})"
+                    @click="navigateToAppPage({ appId: app.id })"
                   >
                     <template #bodyLeftLabel>
                       <AutoListItemBodyLeftLabel :max-lines="1">

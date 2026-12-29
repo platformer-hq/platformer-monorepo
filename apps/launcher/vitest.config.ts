@@ -6,9 +6,9 @@ export default defineConfig({
     projects: [
       {
         test: {
-          name: 'unit',
-          include: ['layers/**/*.{test,spec}.ts'],
           environment: 'happy-dom',
+          include: ['layers/**/*.{test,spec}.ts'],
+          name: 'unit',
         },
       },
       // {

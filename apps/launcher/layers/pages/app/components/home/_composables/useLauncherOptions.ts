@@ -23,7 +23,7 @@ export function useLauncherOptions() {
       route.query,
     );
     if (!parseResult.success) {
-      return { kind: 'error' as const, error: new v.ValiError(parseResult.issues) };
+      return { error: new v.ValiError(parseResult.issues), kind: 'error' as const };
     }
     const { output } = parseResult;
     return {

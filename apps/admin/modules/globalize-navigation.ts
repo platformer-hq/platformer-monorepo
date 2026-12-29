@@ -6,10 +6,10 @@ export default defineNuxtModule({
       'isPageReload',
       'useParsedQuery',
       'useNavigationDirection',
-    ].map(name => ({ name, from: '@workspace/navigation' })));
+    ].map(name => ({ from: '@workspace/navigation', name })));
 
     ['NavigationStateProvider'].forEach(name => {
-      addComponent({ name, export: name, filePath: '@workspace/navigation' });
+      addComponent({ export: name, filePath: '@workspace/navigation', name });
     });
   },
 });

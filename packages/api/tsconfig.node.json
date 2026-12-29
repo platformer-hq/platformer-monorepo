@@ -1,0 +1,9 @@
+{
+  "extends": "@workspace/tsconfigs/esnext.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "codegen.ts"
+  ]
+}

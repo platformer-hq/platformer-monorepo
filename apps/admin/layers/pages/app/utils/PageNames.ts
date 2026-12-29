@@ -1,5 +1,8 @@
+/**
+ * Route names of all application pages.
+ */
 export enum PageNames {
-  Main = 'main',
+  Home = 'home',
   UserSelection = 'user-selection',
   Apps = 'apps',
   App = 'app',
@@ -7,7 +10,6 @@ export enum PageNames {
   AppManagers = 'app-managers',
   AppManager = 'app-manager',
   AppManagerInvite = 'app-manager-invite',
-  AppNotFound = 'app-not-found',
   AppTestGroup = 'app-test-group',
   AppTestGroups = 'app-test-groups',
   AppTg = 'app-tg',

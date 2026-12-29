@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 // TODO: Rename sizes.
 
@@ -17,22 +17,27 @@ withDefaults(defineProps<{
   as: 'div',
   size: 'default',
 });
-const { b } = bem('tgui-list-ios-item-left');
+const cn = useCssModule('cn');
+
+const sizeClasses: Record<'default' | 'small', string | undefined> = {
+  default: cn.rootDefault,
+  small: cn.rootSmall,
+};
 </script>
 
 <template>
-  <component :is="as" :class="b(size)" :style="{width: toPx(width)}">
+  <component :is="as" :class="sizeClasses[size]" :style="{width: toPx(width)}">
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-ios-item-left {
-  &--small {
+<style lang="scss" module="cn">
+@layer components {
+  .rootSmall {
     width: 32px;
   }
 
-  &--default {
+  .rootDefault {
     width: 50px;
   }
 }

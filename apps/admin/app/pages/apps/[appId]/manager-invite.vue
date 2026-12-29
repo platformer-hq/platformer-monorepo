@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'app-manager-invite',
+  name: PageNames.AppManagerInvite,
   validate: validateParamsAppId,
 });
 

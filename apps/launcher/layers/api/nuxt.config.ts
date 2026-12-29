@@ -5,11 +5,11 @@ function resolve(...filePath: string[]) {
 }
 
 export default defineNuxtConfig({
-  alias: {
-    '~api': resolve('app'),
-  },
   $meta: {
     name: 'api',
+  },
+  alias: {
+    '~api': resolve('app'),
   },
   imports: {
     dirs: [

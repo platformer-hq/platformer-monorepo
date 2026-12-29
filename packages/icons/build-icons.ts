@@ -15,11 +15,11 @@ const dirsConfig: Record<string, {
   icons: {
     monochrome: true,
   },
-  local: {
-    monochrome: true,
-  },
   ios: {
+    monochrome: true,
     prefix: 'Ios',
+  },
+  local: {
     monochrome: true,
   },
 };
@@ -139,8 +139,8 @@ readdirSync(sourceDir).forEach(category => {
           name: componentName,
           size: sizeNum,
           svg: optimizeSvg({
-            svg: readFileSync(resolve(sourceDir, category, size, fileName)).toString(),
             monochrome: config?.monochrome,
+            svg: readFileSync(resolve(sourceDir, category, size, fileName)).toString(),
           }),
         }),
       );

@@ -15,7 +15,10 @@ export function useAppSplashScreenUploadPageQueryMeta() {
               iconUrl: r.app?.splashScreenIconUrl || undefined,
               // iconUrl: null,
               rules: objectPick(r.appSplashScreenIconUploadRules.svg, [
-                'allowedAttrs', 'allowedTags', 'maxSize', 'xmlns',
+                'allowedAttrs',
+                'allowedTags',
+                'maxSize',
+                'xmlns',
               ]),
             })),
           ),

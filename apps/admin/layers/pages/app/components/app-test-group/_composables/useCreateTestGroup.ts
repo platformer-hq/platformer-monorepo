@@ -4,8 +4,8 @@ import { CreateTestGroupDocument } from '../operations';
 
 export function useCreateTestGroup() {
   const {
-    setData: setAppTestGroupPageQueryData,
     getData: getAppTestGroupPageQueryData,
+    setData: setAppTestGroupPageQueryData,
   } = useAppTestGroupPageQueryMeta();
   const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
   const router = useRouter();
@@ -22,15 +22,18 @@ export function useCreateTestGroup() {
     }, { apiGqlRequest }) {
       return fp.function.pipe(
         apiGqlRequest(CreateTestGroupDocument, {
+          appId: options.appId,
           enabled: options.enabled,
           platformIds: options.platformIds,
-          appId: options.appId,
           title: options.title,
           url: options.url,
           userIds: options.userIds,
         }),
         fp.taskEither.map(r => r.createAppTestGroup),
       );
+    },
+    onError() {
+      hapticNotificationOccurred('error');
     },
     onSuccess({ enabled, id, platforms, title, url, users }, { appId }) {
       hapticNotificationOccurred('success');
@@ -67,9 +70,6 @@ export function useCreateTestGroup() {
         });
       }
       router.back();
-    },
-    onError() {
-      hapticNotificationOccurred('error');
     },
   });
 }

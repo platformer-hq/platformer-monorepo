@@ -8,6 +8,6 @@ export default defineNuxtModule({
       'formatNumber',
       'throwify',
       'throwifyAnyEither',
-    ].map(name => ({ name, from: '@workspace/utils' })));
+    ].map(name => ({ from: '@workspace/utils', name })));
   },
 });

@@ -2,17 +2,19 @@
 </script>
 
 <template>
-  <TypographyIos variant="body" class="tgui-list-ios-item-left-label">
+  <TypographyIos variant="body" :class="cn.root">
     <slot />
   </TypographyIos>
 </template>
 
-<style>
-.tgui-list-ios-item-left-label {
-  padding-right: 16px;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  color: var(--tgui-list-ios-item-left-label-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    padding-right: 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--tgui-list-ios-item-left-label-color);
+  }
 }
 </style>

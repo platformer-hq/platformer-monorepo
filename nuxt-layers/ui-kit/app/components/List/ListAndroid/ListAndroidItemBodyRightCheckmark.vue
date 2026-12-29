@@ -3,7 +3,7 @@
 
 <template>
   <svg
-    class="tgui-list-android-item-body-right-checkmark"
+    :class="cn.root"
     width="28"
     height="28"
     viewBox="0 0 16 28"
@@ -20,9 +20,11 @@
   </svg>
 </template>
 
-<style>
-.tgui-list-android-item-body-right-checkmark {
-  margin: 0 -6px;
-  color: var(--tgui-list-android-item-body-right-checkmark-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    margin: 0 -6px;
+    color: var(--tgui-list-android-item-body-right-checkmark-color);
+  }
 }
 </style>

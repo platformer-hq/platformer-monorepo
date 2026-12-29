@@ -17,8 +17,8 @@ export const useApiStore = defineStore('api', () => {
             v.string(),
             v.parseJson(),
             v.looseObject({
-              token: v.string(),
               expiresAt: v.pipe(v.string(), v.transform(v => new Date(v)), v.date()),
+              token: v.string(),
             }),
           ),
           value,
@@ -27,8 +27,8 @@ export const useApiStore = defineStore('api', () => {
       write(value) {
         return value
           ? JSON.stringify({
-            token: value.token,
             expiresAt: value.expiresAt.toISOString(),
+            token: value.token,
           })
           : '';
       },
@@ -36,10 +36,6 @@ export const useApiStore = defineStore('api', () => {
   });
 
   return {
-    token,
-    setToken(value: { token: string; expiresAt: Date }) {
-      token.value = value;
-    },
     client: computed(() => {
       return new GraphQLClient(baseUrl, {
         headers: token.value
@@ -55,5 +51,9 @@ export const useApiStore = defineStore('api', () => {
         },
       });
     }),
+    setToken(value: { token: string; expiresAt: Date }) {
+      token.value = value;
+    },
+    token,
   };
 });

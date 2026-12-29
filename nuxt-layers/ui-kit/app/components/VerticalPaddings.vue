@@ -2,8 +2,8 @@
 import type { PagePaddingsProps } from './PagePaddings.vue';
 
 withDefaults(defineProps<Pick<PagePaddingsProps, 'as' | 'top' | 'bottom'>>(), {
-  top: undefined,
   bottom: undefined,
+  top: undefined,
 });
 </script>
 

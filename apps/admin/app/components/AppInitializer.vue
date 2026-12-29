@@ -50,12 +50,13 @@ await callOnce(async () => {
 
 // Initializing the SDK.
 await callOnce(async () => {
-  const { startParam, launchParams, platform } = tmaStore;
+  const { launchParams, platform, startParam } = tmaStore;
 
   // Configure @tma.js SDK.
   setDebug(startParam.includes('debug') || import.meta.env.DEV);
   setTargetOrigin(import.meta.env.DEV ? '*' : 'https://tgl.mini-apps.store');
   init({
+    isInlineMode: !!launchParams.tgWebAppBotInline,
     themeParams: platform.raw === 'ios'
       // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
       // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
@@ -63,7 +64,6 @@ await callOnce(async () => {
       ? (await request2('web_app_request_theme', 'theme_changed')).theme_params
       : launchParams.tgWebAppThemeParams,
     version: launchParams.tgWebAppVersion,
-    isInlineMode: !!launchParams.tgWebAppBotInline,
   });
 
   // In dev mode we don't use Platformer's launcher, so we need to intercept broken
@@ -108,9 +108,9 @@ await callOnce(async () => {
 
   // We require this text color parts to make "secondary-accent-color" to work properly.
   [
-    { signal: themeParams.accentTextColor, name: 'accent-text-color-parts' },
-    { signal: themeParams.destructiveTextColor, name: 'destructive-text-color-parts' },
-  ].forEach(({ signal, name }) => {
+    { name: 'accent-text-color-parts', signal: themeParams.accentTextColor },
+    { name: 'destructive-text-color-parts', signal: themeParams.destructiveTextColor },
+  ].forEach(({ name, signal }) => {
     subAndApplyToValue(signal, color => {
       if (color) {
         const pureColor = toRGBFull(color).slice(1);

@@ -15,34 +15,58 @@ const { query, update: updateQuery } = useParsedQuery({
 const { t } = useI18n({
   messages: {
     en: {
-      'transfer.title': 'Application transfer',
-      'transfer.footer': 'To transfer the application, you must select a user. After confirming the transfer request, the recipient will become the owner of the application, and you will be assigned the role of administrator',
-      'transferButton.text': 'Transfer application',
-      'transferButton.unavailable.title': 'Transfer unavailable',
-      'transferButton.unavailable.subtitle.requestExists': 'Transfer request already exists',
-      'transferButton.unavailable.subtitle.readonly': 'Not have not enough rights',
-      'activeRequest.title': 'Active transfer request',
-      'activeRequest.receiver': 'Sent to {name}',
-      'activeRequest.footer': 'A transfer request has been sent to this user for your application. To complete the transfer, they need to open the admin panel and confirm the request',
-      'deleteRequestConfirm.title': 'Confirm revoke',
-      'deleteRequestConfirm.message': 'Are you sure you want to revoke app transfer request?',
-      'deleteRequestConfirm.cancel': 'Cancel',
-      'deleteRequestConfirm.confirm': 'Revoke request',
+      activeRequest: {
+        footer: 'A transfer request has been sent to this user for your application. To complete the transfer, they need to open the admin panel and confirm the request',
+        receiver: 'Sent to {name}',
+        title: 'Active transfer request',
+      },
+      deleteRequestConfirm: {
+        cancel: 'Cancel',
+        confirm: 'Revoke request',
+        message: 'Are you sure you want to revoke app transfer request?',
+        title: 'Confirm revoke',
+      },
+      transfer: {
+        footer: 'To transfer the application, you must select a user. After confirming the transfer request, the recipient will become the owner of the application, and you will be assigned the role of administrator',
+        title: 'Application transfer',
+      },
+      transferButton: {
+        text: 'Transfer application',
+        unavailable: {
+          subtitle: {
+            readonly: 'Not have not enough rights',
+            requestExists: 'Transfer request already exists',
+          },
+          title: 'Transfer unavailable',
+        },
+      },
     },
     ru: {
-      'transfer.title': 'Передача приложения',
-      'transfer.footer': 'Для передачи приложения необходимо выбрать пользователя. После подтверждения запроса на передачу, получатель станет владельцем приложения, а Вы будете назначены на роль администратора',
-      'transferButton.text': 'Передать приложение',
-      'transferButton.unavailable.title': 'Передача невозможна',
-      'transferButton.unavailable.subtitle.requestExists': 'Запрос на передачу уже существует',
-      'transferButton.unavailable.subtitle.readonly': 'У Вас недостаточно прав',
-      'activeRequest.title': 'Активный запрос на перенос',
-      'activeRequest.receiver': 'Отправлен {name}',
-      'activeRequest.footer': 'Этому пользователю был отправлен запрос на передачу Вашего приложения. Для завершения переноса, он должен войти в панель управления и подтвердить запрос',
-      'deleteRequestConfirm.title': 'Подтвердите отзыв',
-      'deleteRequestConfirm.message': 'Вы уверены, что хотите отозвать запрос на передачу владения приложением?',
-      'deleteRequestConfirm.cancel': 'Отмена',
-      'deleteRequestConfirm.confirm': 'Отозвать запрос',
+      activeRequest: {
+        footer: 'Этому пользователю был отправлен запрос на передачу Вашего приложения. Для завершения переноса, он должен войти в панель управления и подтвердить запрос',
+        receiver: 'Отправлен {name}',
+        title: 'Активный запрос на перенос',
+      },
+      deleteRequestConfirm: {
+        cancel: 'Отмена',
+        confirm: 'Отозвать запрос',
+        message: 'Вы уверены, что хотите отозвать запрос на передачу владения приложением?',
+        title: 'Подтвердите отзыв',
+      },
+      transfer: {
+        footer: 'Для передачи приложения необходимо выбрать пользователя. После подтверждения запроса на передачу, получатель станет владельцем приложения, а Вы будете назначены на роль администратора',
+        title: 'Передача приложения',
+      },
+      transferButton: {
+        text: 'Передать приложение',
+        unavailable: {
+          subtitle: {
+            readonly: 'У Вас недостаточно прав',
+            requestExists: 'Запрос на передачу уже существует',
+          },
+          title: 'Передача невозможна',
+        },
+      },
     },
   },
 });
@@ -50,17 +74,17 @@ const { t } = useI18n({
 const { options, setData } = useAppTransferPageQueryMeta();
 const { data, isPending } = useQuery(() => options(props.appId));
 const navigateToUserSelection = useNavigateToUserSelectionPage();
-const { mutate: revokeTransferRequest, isLoading: isRevokingTransferRequest } = useFpMutation({
+const { isLoading: isRevokingTransferRequest, mutate: revokeTransferRequest } = useFpMutation({
   key: [RevokeAppTransferRequestDocument],
   mutation(options: { requestId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RevokeAppTransferRequestDocument, { requestId: options.requestId });
   },
+  onError() {
+    hapticNotificationOccurred('error');
+  },
   onSuccess() {
     hapticNotificationOccurred('success');
     setData(props.appId, prev => ({ ...prev, transferRequest: undefined }));
-  },
-  onError() {
-    hapticNotificationOccurred('error');
   },
 });
 
@@ -71,21 +95,21 @@ const readonly = computed(() => (
 const userSelectionNavId = query.value.userSelectionNavId || Math.random();
 const activeRequestTransition = createReversibleTransition({
   animatedProperties: {
+    marginTop: ['0px', '16px'],
     opacity: [0, 1],
     transform: ['scale(0.98)', 'scale(1)'],
-    marginTop: ['0px', '16px'],
   },
   animationOptions: { duration: 200, easing: 'ease-out' },
 });
 const handleRevokeRequest = async (requestId: number) => {
   if (
     await popup.show({
-      title: t('deleteRequestConfirm.title'),
-      message: t('deleteRequestConfirm.message'),
       buttons: [
-        { id: 'no', type: 'default', text: t('deleteRequestConfirm.cancel') },
-        { id: 'yes', type: 'destructive', text: t('deleteRequestConfirm.confirm') },
+        { id: 'no', text: t('deleteRequestConfirm.cancel'), type: 'default' },
+        { id: 'yes', text: t('deleteRequestConfirm.confirm'), type: 'destructive' },
       ],
+      message: t('deleteRequestConfirm.message'),
+      title: t('deleteRequestConfirm.title'),
     }) === 'yes'
   ) {
     revokeTransferRequest({ requestId });
@@ -94,7 +118,7 @@ const handleRevokeRequest = async (requestId: number) => {
 
 watch(data, data => {
   if (data && !data.transferRequest) {
-    preloadRouteComponents({ name: PageNames.AppTransferCreate });
+    preloadAppTransferCreatePage({ appId: props.appId });
   }
 });
 
@@ -102,7 +126,7 @@ onMounted(() => {
   updateQuery({ userSelectionNavId }, { replace: true });
 });
 
-preloadRouteComponents({ name: PageNames.App });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

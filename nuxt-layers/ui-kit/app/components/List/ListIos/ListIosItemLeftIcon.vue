@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -14,23 +14,24 @@ withDefaults(defineProps<{
   as: 'div',
 });
 
-const { b } = bem('tgui-list-ios-item-left-icon');
 </script>
 
 <template>
-  <component :is="as" :class="b({'pad-left': padLeft})">
+  <component :is="as" :class="[cn.root, padLeft && cn.rootPadLeft]">
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-list-ios-item-left-icon {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
 
-  &--pad-left {
+  .rootPadLeft {
     padding-left: 6px;
   }
 }

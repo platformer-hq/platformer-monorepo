@@ -19,7 +19,7 @@ export function interceptBrokenEvents(options: {
   // In turn, Telegram Web K doesn't respond to both "web_app_request_safe_area" and
   // "web_app_request_content_safe_area" methods. That's why we have to intercept some of these
   // calls in order to get an expected behavior.
-  const noInsets = { left: 0, top: 0, right: 0, bottom: 0 };
+  const noInsets = { bottom: 0, left: 0, right: 0, top: 0 };
   mockTelegramEnv({
     onEvent(event, next) {
       if (options.macOS) {
@@ -29,9 +29,9 @@ export function interceptBrokenEvents(options: {
         if (event.name === 'web_app_request_viewport') {
           return emitEvent('viewport_changed', {
             height: viewport.height(),
-            width: viewport.width(),
             is_expanded: viewport.isExpanded(),
             is_state_stable: viewport.isStable(),
+            width: viewport.width(),
           });
         }
       }

@@ -1,0 +1,17 @@
+@layer components.safe-area-insets {
+  .top {
+    padding-top: var(--padding-top, 0);
+  }
+
+  .bottom {
+    padding-bottom: var(--padding-bottom, 0);
+  }
+
+  .left {
+    padding-left: var(--padding-left, 0);
+  }
+
+  .right {
+    padding-right: var(--padding-right, 0);
+  }
+}

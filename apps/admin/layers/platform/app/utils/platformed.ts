@@ -8,10 +8,10 @@ interface Options<C> extends Partial<Record<KnownPlatform, C>> {
   fallback: C;
 }
 
-export function platformed<C extends Component>({ fallback, ios, android }: Options<C>): C {
+export function platformed<C extends Component>({ android, fallback, ios }: Options<C>): C {
   return defineComponent({
     name: 'Platformed',
-    setup(props, { attrs, slots, expose }) {
+    setup(props, { attrs, expose, slots }) {
       const platform = useTmaPlatform();
       const innerRef = ref<ComponentExposed<C>>();
 
@@ -24,15 +24,15 @@ export function platformed<C extends Component>({ fallback, ios, android }: Opti
               ? (...args: any[]) => v.apply(instance, args)
               : v;
           },
+          has(_, prop) {
+            return innerRef.value ? prop in innerRef.value : false;
+          },
           set(_, prop, value) {
             if (!innerRef.value) {
               return false;
             }
             innerRef.value[prop] = value;
             return true;
-          },
-          has(_, prop) {
-            return innerRef.value ? prop in innerRef.value : false;
           },
         }),
       );

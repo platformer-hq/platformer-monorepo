@@ -29,9 +29,9 @@ export const useTmaStore = defineStore('tma', () => {
       const user = launchParams.tgWebAppData?.user;
       return user
         ? {
+          allowsWriteToPm: user.allows_write_to_pm,
           firstName: user.first_name,
           id: user.id,
-          allowsWriteToPm: user.allows_write_to_pm,
           isPremium: user.is_premium,
           languageCode: user.language_code,
           lastName: user.last_name,
@@ -48,9 +48,9 @@ export const useTmaStore = defineStore('tma', () => {
               v.string(),
               v.parseJson(),
               v.looseObject({
+                allowsWriteToPm: v.optional(v.boolean()),
                 firstName: v.string(),
                 id: v.number(),
-                allowsWriteToPm: v.optional(v.boolean()),
                 isPremium: v.optional(v.boolean()),
                 languageCode: v.optional(v.string()),
                 lastName: v.optional(v.string()),
@@ -70,10 +70,10 @@ export const useTmaStore = defineStore('tma', () => {
     // const tgWebAppPlatform = 'ios';
     const mappedPlatform = ['ios', 'macos'].includes(tgWebAppPlatform) ? 'ios' : 'android';
     return {
-      raw: tgWebAppPlatform,
-      mapped: mappedPlatform,
       isMappedAndroid: mappedPlatform === 'android',
       isMappedIos: mappedPlatform === 'ios',
+      mapped: mappedPlatform,
+      raw: tgWebAppPlatform,
     };
   });
 

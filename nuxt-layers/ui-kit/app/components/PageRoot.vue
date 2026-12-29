@@ -9,7 +9,7 @@ import {
   type KnownThemeParamsKey,
 } from '@tma.js/sdk-vue';
 
-import type { UseSafeAreaInsetsAttrsSide } from '#ui-kit/composables/useSafeAreaInsetsAttrs/types';
+import type { UseSafeAreaInsetsAttrsSide } from '~ui-kit/composables/useSafeAreaInsetsAttrs/types';
 
 type RgbOrThemeParamsKey = RGB | KnownThemeParamsKey;
 
@@ -47,8 +47,8 @@ export interface PageRootProps {
 }
 
 const props = withDefaults(defineProps<PageRootProps>(), {
-  insets: true,
   back: true,
+  insets: true,
 });
 defineSlots<{
   default(): unknown;
@@ -56,7 +56,6 @@ defineSlots<{
 }>();
 const emit = defineEmits<{ back: [] }>();
 
-const { b, e } = bem('tgui-page-root');
 const rootRef = useTemplateRef('root');
 
 //#region Back button adjustments.
@@ -103,9 +102,9 @@ const colorsObject = computed(() => {
   }
   const defaultColor: KnownThemeParamsKey = 'bg_color';
   return {
-    header: header || defaultColor,
     background: background || defaultColor,
     bottomBar: bottomBar || defaultColor,
+    header: header || defaultColor,
   };
 });
 
@@ -117,7 +116,7 @@ const bottomBarColor = useSignal(miniApp.bottomBarColor);
 // the DOM was updated. Otherwise, we will first see colors updated, but the view is not rendered
 // yet.
 watchPostEffect(() => {
-  const { header, background, bottomBar } = colorsObject.value;
+  const { background, bottomBar, header } = colorsObject.value;
   if (!areColorsSame(headerColor.value, header)) {
     miniApp.setHeaderColor.ifAvailable(header);
   }
@@ -150,10 +149,10 @@ defineExpose({ element: rootRef });
 <template>
   <div
     ref="root"
-    :class="b({'no-scrollbar': !scrollbar})"
+    :class="[cn.root, !scrollbar && cn.rootNoScrollbar]"
     :style="{background: isRGB(colorsObject.background) ? colorsObject.background : undefined}"
   >
-    <div :class="e('content', {elastic: elasticScroll})">
+    <div :class="[cn.content, elasticScroll && cn.contentElastic]">
       <SafeAreaInsets v-bind="insetsObject">
         <slot />
       </SafeAreaInsets>
@@ -162,25 +161,27 @@ defineExpose({ element: rootRef });
   </div>
 </template>
 
-<style lang="scss">
-.tgui-page-root {
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden auto;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden auto;
+  }
 
-  &--no-scrollbar::-webkit-scrollbar {
+  .rootNoScrollbar::-webkit-scrollbar {
     display: none;
   }
 
-  &__content {
+  .content {
     display: grid;
     grid-template-rows: 1fr auto;
     grid-template-columns: 100vw;
     height: 100%;
+  }
 
-    &--elastic {
-      height: calc(100% + 1px);
-    }
+  .contentElastic {
+    height: calc(100% + 1px);
   }
 }
 </style>

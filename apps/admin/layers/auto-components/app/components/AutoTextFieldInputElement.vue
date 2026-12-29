@@ -4,10 +4,10 @@ import { reactiveOmit } from '@vueuse/core';
 import { TextFieldAndroidInputElement, TextFieldIosInputElement } from '#components';
 import type {
   TextFieldAndroidInputElementProps,
-} from '#ui-kit/components/TextField/TextFieldAndroid/TextFieldAndroidInputElement.vue';
+} from '~ui-kit/components/TextField/TextFieldAndroid/TextFieldAndroidInputElement.vue';
 import type {
   TextFieldIosInputElementProps,
-} from '#ui-kit/components/TextField/TextFieldIos/TextFieldIosInputElement.vue';
+} from '~ui-kit/components/TextField/TextFieldIos/TextFieldIosInputElement.vue';
 
 type FontVariant = (
   | 'title1'

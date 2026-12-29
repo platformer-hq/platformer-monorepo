@@ -7,18 +7,11 @@ defineSlots<{
 </script>
 
 <template>
-  <section class="tgui-section-android">
-    <RoundedPanelAndroid class="tgui-section-android__list">
+  <section>
+    <RoundedPanelAndroid class="overflow-hidden bg-(--tgui-section-android-list-bg)">
       <slot name="header"/>
       <slot/>
     </RoundedPanelAndroid>
     <slot name="footer"/>
   </section>
 </template>
-
-<style>
-.tgui-section-android__list {
-  overflow: hidden;
-  background: var(--tgui-section-android-list-bg);
-}
-</style>

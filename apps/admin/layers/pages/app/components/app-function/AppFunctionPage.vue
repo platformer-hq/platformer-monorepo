@@ -11,7 +11,9 @@ import EnabledSection from './_sections/EnabledSection.vue';
 import ErrorSection from './_sections/ErrorSection.vue';
 import NameSection from './_sections/NameSection.vue';
 import {
-  CreateAppFunctionDocument, DeleteAppFunctionDocument, UpdateAppFunctionDocument,
+  CreateAppFunctionDocument,
+  DeleteAppFunctionDocument,
+  UpdateAppFunctionDocument,
 } from './operations';
 
 const props = defineProps<{
@@ -22,48 +24,72 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      'bottomButton.create': 'Create',
-      'bottomButton.update': 'Update',
-      'nameErrors.invalidFormat': 'Function name has incorrect format.',
-      'nameErrors.tooLong.knownLen': [
-        'Function name is too long. Maximum allowed length is {count} symbol.',
-        'Function name is too long. Maximum allowed length is {count} symbols.',
-      ].join(' | '),
-      'nameErrors.tooLong.unknownLen': 'Function name is too long.',
-      'codeErrors.tooLong.knownLen': [
-        'Function code is too long. Maximum allowed length is {count} symbol.',
-        'Function code is too long. Maximum allowed length is {count} symbols.',
-      ].join(' | '),
-      'codeErrors.tooLong.unknownLen': 'Function code is too long.',
-      'codeErrors.syntax': 'Function code has syntax errors.',
-      'codeErrors.tooManyParams': 'Function accepts too many arguments. The handle function should not accept more than 1 argument.',
-      'codeErrors.noDefaultExport': 'Default export is missing.',
-      'codeErrors.defaultExportNotFn': 'Default export should be a function.',
-      'commonErrors.nameDuplicate': 'Function with this name already exists.',
+      bottomButton: {
+        create: 'Create',
+        update: 'Update',
+      },
+      codeErrors: {
+        defaultExportNotFn: 'Default export should be a function.',
+        noDefaultExport: 'Default export is missing.',
+        syntax: 'Function code has syntax errors.',
+        tooLong: {
+          knownLen: [
+            'Function code is too long. Maximum allowed length is {count} symbol.',
+            'Function code is too long. Maximum allowed length is {count} symbols.',
+          ].join(' | '),
+          unknownLen: 'Function code is too long.',
+        },
+        tooManyParams: 'Function accepts too many arguments. The handle function should not accept more than 1 argument.',
+      },
+      commonErrors: {
+        nameDuplicate: 'Function with this name already exists.',
+      },
+      nameErrors: {
+        invalidFormat: 'Function name has incorrect format.',
+        tooLong: {
+          knownLen: [
+            'Function name is too long. Maximum allowed length is {count} symbol.',
+            'Function name is too long. Maximum allowed length is {count} symbols.',
+          ].join(' | '),
+          unknownLen: 'Function name is too long.',
+        },
+      },
     },
     ru: {
-      'bottomButton.create': 'Создать',
-      'bottomButton.update': 'Обновить',
-      'nameErrors.invalidFormat': 'Наименование функции имеет некорректный формат.',
-      'nameErrors.tooLong.knownLen': [
-        'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символов.',
-        'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символ.',
-        'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символа.',
-        'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символов.',
-      ].join(' | '),
-      'nameErrors.tooLong.unknownLen': 'Наименование функции слишком длинное.',
-      'codeErrors.tooLong.knownLen': [
-        'Код функции слишком длинный. Максимальная допустимая длина - {count} символов.',
-        'Код функции слишком длинный. Максимальная допустимая длина - {count} символ.',
-        'Код функции слишком длинный. Максимальная допустимая длина - {count} символа.',
-        'Код функции слишком длинный. Максимальная допустимая длина - {count} символов.',
-      ].join(' | '),
-      'codeErrors.tooLong.unknownLen': 'Код функции слишком длинный.',
-      'codeErrors.syntax': 'Код функции содержит синтаксические ошибки',
-      'codeErrors.tooManyParams': 'Код функции принимает слишком много аргументов. Функция handle не должна получать более 1 аргумента.',
-      'codeErrors.noDefaultExport': 'Отсутствует экспорт по умолчанию.',
-      'codeErrors.defaultExportNotFn': 'Экспорт по умолчанию должен быть функцией.',
-      'commonErrors.nameDuplicate': 'Функция с этим наименованием уже существует.',
+      bottomButton: {
+        create: 'Создать',
+        update: 'Обновить',
+      },
+      codeErrors: {
+        defaultExportNotFn: 'Экспорт по умолчанию должен быть функцией.',
+        noDefaultExport: 'Отсутствует экспорт по умолчанию.',
+        syntax: 'Код функции содержит синтаксические ошибки',
+        tooLong: {
+          knownLen: [
+            'Код функции слишком длинный. Максимальная допустимая длина - {count} символов.',
+            'Код функции слишком длинный. Максимальная допустимая длина - {count} символ.',
+            'Код функции слишком длинный. Максимальная допустимая длина - {count} символа.',
+            'Код функции слишком длинный. Максимальная допустимая длина - {count} символов.',
+          ].join(' | '),
+          unknownLen: 'Код функции слишком длинный.',
+        },
+        tooManyParams: 'Код функции принимает слишком много аргументов. Функция handle не должна получать более 1 аргумента.',
+      },
+      commonErrors: {
+        nameDuplicate: 'Функция с этим наименованием уже существует.',
+      },
+      nameErrors: {
+        invalidFormat: 'Наименование функции имеет некорректный формат.',
+        tooLong: {
+          knownLen: [
+            'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символов.',
+            'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символ.',
+            'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символа.',
+            'Наименование функции слишком длинное. Максимальная допустимая длина - {count} символов.',
+          ].join(' | '),
+          unknownLen: 'Наименование функции слишком длинное.',
+        },
+      },
     },
   },
 });
@@ -72,18 +98,21 @@ const router = useRouter();
 
 //#region Requests.
 const {
+  getData: getAppFunctionPageQueryData,
   options: pageQueryOptions,
   setData: setAppFunctionPageQueryData,
-  getData: getAppFunctionPageQueryData,
 } = useAppFunctionPageQueryMeta();
 const { setData: setAppFunctionsPageQueryData } = useAppFunctionsPageQueryMeta();
 const { data, isLoading: isLoadingPageData, isPending: isPendingPageData } = useQuery(() => {
   return pageQueryOptions({ appId: props.appId, fnId: props.fnId });
 });
-const { mutate: deleteFunction, isLoading: isDeletingFunction } = useFpMutation({
+const { isLoading: isDeletingFunction, mutate: deleteFunction } = useFpMutation({
   key: [DeleteAppFunctionDocument],
   mutation(options: { funcId: number }, { apiGqlRequest }) {
     return apiGqlRequest(DeleteAppFunctionDocument, { funcId: options.funcId });
+  },
+  onError() {
+    hapticNotificationOccurred('error');
   },
   onSuccess(_, { funcId }) {
     hapticNotificationOccurred('success');
@@ -94,11 +123,8 @@ const { mutate: deleteFunction, isLoading: isDeletingFunction } = useFpMutation(
     ));
     router.back();
   },
-  onError() {
-    hapticNotificationOccurred('error');
-  },
 });
-const { mutate: updateFunction, isLoading: isUpdatingFunction } = useFpMutation({
+const { isLoading: isUpdatingFunction, mutate: updateFunction } = useFpMutation({
   key: [UpdateAppFunctionDocument],
   mutation(options: {
     funcId: number;
@@ -108,15 +134,18 @@ const { mutate: updateFunction, isLoading: isUpdatingFunction } = useFpMutation(
   }, { apiGqlRequest }) {
     return fp.function.pipe(
       apiGqlRequest(UpdateAppFunctionDocument, {
+        code: options.code,
         enabled: options.enabled,
         funcId: options.funcId,
-        code: options.code,
         name: options.name,
       }),
       fp.taskEither.map(r => r.updateAppFunction),
     );
   },
-  onSuccess({ enabled, id, code, name }) {
+  onError() {
+    hapticNotificationOccurred('error');
+  },
+  onSuccess({ code, enabled, id, name }) {
     hapticNotificationOccurred('success');
 
     // Update  functions page data.
@@ -126,7 +155,7 @@ const { mutate: updateFunction, isLoading: isUpdatingFunction } = useFpMutation(
           ...prev,
           functions: prev.functions.map(t => (
             t.id === id
-              ? { ...t, enabled, code, name }
+              ? { ...t, code, enabled, name }
               : t
           )),
         }
@@ -136,15 +165,12 @@ const { mutate: updateFunction, isLoading: isUpdatingFunction } = useFpMutation(
     // Update existing  function page data.
     setAppFunctionPageQueryData({ appId: props.appId, fnId: id }, prev => (
       prev
-        ? { ...prev, function: { id, enabled, code, name } }
+        ? { ...prev, function: { code, enabled, id, name } }
         : prev
     ));
   },
-  onError() {
-    hapticNotificationOccurred('error');
-  },
 });
-const { mutate: createFunction, isLoading: isCreatingFunction } = useFpMutation({
+const { isLoading: isCreatingFunction, mutate: createFunction } = useFpMutation({
   key: [CreateAppFunctionDocument],
   mutation(options: {
     appId: number;
@@ -162,7 +188,34 @@ const { mutate: createFunction, isLoading: isCreatingFunction } = useFpMutation(
       fp.taskEither.map(r => r.createAppFunction),
     );
   },
-  onSuccess({ enabled, id, code, name }, { appId }) {
+  async onError(error) {
+    if (ApiGraphQLResponseError.is(error)) {
+      const { maxCodeLength, maxNameLength } = data.value?.limits || {};
+      // The first matching error wins, so the order matters.
+      const errors = [
+        ['ERR_APP_FUNCTION_CODE_SYNTAX_ERROR', t('codeErrors.syntax')],
+        ['ERR_APP_FUNCTION_CODE_TOO_LONG', maxCodeLength
+          ? t('codeErrors.tooLong.knownLen', { count: maxCodeLength })
+          : t('codeErrors.tooLong.unknownLen')],
+        ['ERR_APP_FUNCTION_CODE_PARAMS_TOO_MANY', t('codeErrors.tooManyParams')],
+        ['ERR_APP_FUNCTION_NAME_TOO_LONG', maxNameLength
+          ? t('nameErrors.tooLong.knownLen', { count: maxNameLength })
+          : t('nameErrors.tooLong.unknownLen')],
+        ['ERR_APP_FUNCTION_NAME_INVALID', t('nameErrors.invalidFormat')],
+        ['ERR_APP_FUNCTION_NAME_DUPLICATE', t('commonErrors.nameDuplicate')],
+        ['ERR_APP_FUNCTION_CODE_EXPORT_NOT_FN', t('codeErrors.defaultExportNotFn')],
+        ['ERR_APP_FUNCTION_CODE_EXPORT_MISSING', t('codeErrors.noDefaultExport')],
+      ] as const;
+      for (const [code, message] of errors) {
+        if (error.hasErrorWithCode(code)) {
+          await popup.show({ message });
+          break;
+        }
+      }
+    }
+    hapticNotificationOccurred('error');
+  },
+  onSuccess({ code, enabled, id, name }, { appId }) {
     hapticNotificationOccurred('success');
 
     // Update  functions page data.
@@ -170,7 +223,7 @@ const { mutate: createFunction, isLoading: isCreatingFunction } = useFpMutation(
       prev
         ? {
           ...prev,
-          functions: [...prev.functions, { enabled, id, name, code }],
+          functions: [...prev.functions, { code, enabled, id, name }],
         }
         : prev
     ));
@@ -180,36 +233,10 @@ const { mutate: createFunction, isLoading: isCreatingFunction } = useFpMutation(
     if (createModeData) {
       setAppFunctionPageQueryData({ appId, fnId: id }, {
         ...createModeData,
-        function: { enabled, id, code, name },
+        function: { code, enabled, id, name },
       });
     }
     router.back();
-  },
-  async onError(error) {
-    if (ApiGraphQLResponseError.is(error)) {
-      const { maxCodeLength, maxNameLength } = data.value?.limits || {};
-      const errors = {
-        ERR_APP_FUNCTION_CODE_SYNTAX_ERROR: t('codeErrors.syntax'),
-        ERR_APP_FUNCTION_CODE_TOO_LONG: maxCodeLength
-          ? t('codeErrors.tooLong.knownLen', { count: maxCodeLength })
-          : t('codeErrors.tooLong.unknownLen'),
-        ERR_APP_FUNCTION_CODE_PARAMS_TOO_MANY: t('codeErrors.tooManyParams'),
-        ERR_APP_FUNCTION_NAME_TOO_LONG: maxNameLength
-          ? t('nameErrors.tooLong.knownLen', { count: maxNameLength })
-          : t('nameErrors.tooLong.unknownLen'),
-        ERR_APP_FUNCTION_NAME_INVALID: t('nameErrors.invalidFormat'),
-        ERR_APP_FUNCTION_NAME_DUPLICATE: t('commonErrors.nameDuplicate'),
-        ERR_APP_FUNCTION_CODE_EXPORT_NOT_FN: t('codeErrors.defaultExportNotFn'),
-        ERR_APP_FUNCTION_CODE_EXPORT_MISSING: t('codeErrors.noDefaultExport'),
-      };
-      for (const [code, message] of Object.entries(errors)) {
-        if (error.hasErrorWithCode(code)) {
-          await popup.show({ message });
-          break;
-        }
-      }
-    }
-    hapticNotificationOccurred('error');
   },
 });
 const isSendingMutationRequest = computed(() => (
@@ -225,30 +252,20 @@ const isSendingAnyRequest = computed(() => (
 
 const {
   defineField,
+  errors,
   handleSubmit: createSubmitHandler,
   resetForm,
-  errors,
   validate: validateForm,
 } = useForm({
   initialValues: {
-    enabled: false,
-    name: '',
     code: `export default async function(ctx) {
   // Function code goes here.
 }`,
+    enabled: false,
+    name: '',
   },
   validateOnMount: true,
   validationSchema: {
-    name(value: string) {
-      if (!data.value) {
-        return true;
-      }
-      const { maxNameLength } = data.value.limits;
-      if (maxNameLength && value.length > maxNameLength) {
-        return t('nameErrors.tooLong.knownLen', { count: maxNameLength });
-      }
-      return value.match(/^[a-z][a-z0-9_]*$/i) ? true : t('nameErrors.invalidFormat');
-    },
     code(value: string) {
       if (!data.value) {
         return true;
@@ -277,6 +294,16 @@ const {
         return true;
       }
       return t('codeErrors.noDefaultExport');
+    },
+    name(value: string) {
+      if (!data.value) {
+        return true;
+      }
+      const { maxNameLength } = data.value.limits;
+      if (maxNameLength && value.length > maxNameLength) {
+        return t('nameErrors.tooLong.knownLen', { count: maxNameLength });
+      }
+      return value.match(/^[a-z][a-z0-9_]*$/i) ? true : t('nameErrors.invalidFormat');
     },
   },
 });
@@ -310,7 +337,7 @@ const handleDelete = () => {
   }
 };
 const handleSubmit = createSubmitHandler(({ code, enabled, name }) => {
-  const shared = { enabled, code, name };
+  const shared = { code, enabled, name };
   if (props.fnId) {
     updateFunction({ ...shared, funcId: props.fnId });
   } else {
@@ -330,7 +357,7 @@ const stopWatchingData = watch(() => data.value?.function, func => {
     validateForm();
     nextTick(() => stopWatchingData());
   }
-}, { immediate: true, deep: true });
+}, { deep: true, immediate: true });
 </script>
 
 <template>

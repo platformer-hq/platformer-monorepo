@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ColorReferenceAnyColor } from '#colors/utils/utils';
 import { TextFieldAndroid, TextFieldIos } from '#components';
+import type { ColorReferenceAnyColor } from '~colors/utils/utils';
 
 const props = defineProps<{
   bgColor?: ColorReferenceAnyColor;

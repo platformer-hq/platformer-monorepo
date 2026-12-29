@@ -10,21 +10,21 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Selected user',
-      footer: 'After accepting the application transfer request, this user will become the owner, and you will be assigned as an administrator.',
       button: 'Create transfer request',
+      footer: 'After accepting the application transfer request, this user will become the owner, and you will be assigned as an administrator.',
+      title: 'Selected user',
     },
     ru: {
-      title: 'Выбранный пользователь',
-      footer: 'После принятия запроса на перенос, этот пользователь станет его владельцем, а Вы будете назначены администратором.',
       button: 'Создать запрос на перенос',
+      footer: 'После принятия запроса на перенос, этот пользователь станет его владельцем, а Вы будете назначены администратором.',
+      title: 'Выбранный пользователь',
     },
   },
 });
 const router = useRouter();
 const user = useUserSelectionPageStore().selectedUsers![0]!;
 const { setData: setAppTransferPageQueryData } = useAppTransferPageQueryMeta();
-const { mutate: createTransferRequest, isLoading: isCreatingTransferRequest } = useFpMutation({
+const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useFpMutation({
   key: [CreateAppTransferRequestDocument],
   mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
     return fp.function.pipe(
@@ -35,20 +35,20 @@ const { mutate: createTransferRequest, isLoading: isCreatingTransferRequest } = 
       fp.taskEither.map(r => r.createAppTransferRequest),
     );
   },
+  onError() {
+    hapticNotificationOccurred('error');
+  },
   onSuccess({ from, id, to }) {
     hapticNotificationOccurred('success');
     setAppTransferPageQueryData(props.appId, prev => ({
       ...prev,
-      transferRequest: { id, from, to },
+      transferRequest: { from, id, to },
     }));
     router.back();
   },
-  onError() {
-    hapticNotificationOccurred('error');
-  },
 });
 
-preloadRouteComponents({ name: PageNames.AppTransfer });
+preloadAppTransferPage({ appId: props.appId });
 </script>
 
 <template>

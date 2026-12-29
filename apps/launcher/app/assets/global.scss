@@ -6,7 +6,17 @@
   }
 }
 
-// vue-kit variables.
+// Project-specific variables.
+:root {
+  // Translucent backgrounds for the dark and light themes.
+  --overlay-dark-bg-color: rgb(255 255 255 / 10%);
+  --overlay-light-bg-color: rgb(0 0 0 / 10%);
+  --overlay-shine-color: rgb(255 255 255 / 20%);
+  --status-icon-color: white;
+  --warning-color: orange;
+}
+
+// ui-kit variables.
 :root {
   // Common.
   --tgui-button-base-filled-bg-color: var(--tg-theme-button-color);
@@ -22,18 +32,22 @@
   }
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  padding: 0;
-  margin: 0;
-  color: var(--tg-theme-text-color, white);
-  background: var(--tg-app-bg-color);
-  overflow: hidden;
-}
+// The base layer lets component styles and utilities override these rules.
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 0;
+    margin: 0;
+    color: var(--tg-theme-text-color, white);
+    background: var(--tg-app-bg-color);
+    overflow: hidden;
+  }
 
-* {
-  box-sizing: border-box;
-  // There is no user selection in mobile applications. We are enabling this feature per-case.
-  user-select: none;
+  * {
+    box-sizing: border-box;
+
+    // There is no user selection in mobile applications. We are enabling this feature per-case.
+    user-select: none;
+  }
 }

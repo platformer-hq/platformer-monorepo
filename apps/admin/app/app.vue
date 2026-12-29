@@ -6,20 +6,20 @@ const apiStore = useApiStore();
 if (import.meta.client) {
   const { data: response } = useQuery({
     ...useAuthenticateQueryOptions(),
-    staleTime: 0,
     retry(_, error) {
       return !ApiGraphQLResponseError.is(error) || !error.hasErrorWithCode('ERR_INIT_DATA_INVALID');
     },
+    staleTime: 0,
   });
 
   watch(response, data => {
     if (data) {
-      apiStore.setToken({ token: data.token, expiresAt: data.expiresAt });
+      apiStore.setToken({ expiresAt: data.expiresAt, token: data.token });
     }
   }, { immediate: true });
 
   if (!isPageReload()) {
-    await navigateTo({ name: PageNames.Main, replace: true });
+    await navigateToHomePage({ replace: true });
   }
 }
 </script>

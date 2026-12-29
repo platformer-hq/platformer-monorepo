@@ -8,28 +8,36 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Test groups',
       create: 'Create test group',
-      'testGroup.platforms': '{count} platforms | {count} platform | {count} platforms',
-      'testGroup.users': '{count} users | {count} user | {count} users',
-      'testGroup.enabled': 'Enabled',
-      'testGroup.disabled': 'Disabled',
-      'testGroup.noTitle': '(empty title)',
       footer: 'Test groups are collections of users for specific platforms, each assigned a unique URL for the app.',
       learnMore: 'Learn more',
-      'popup.message': 'You\'ve reached your test groups limit for this application.',
+      popup: {
+        message: 'You\'ve reached your test groups limit for this application.',
+      },
+      testGroup: {
+        disabled: 'Disabled',
+        enabled: 'Enabled',
+        noTitle: '(empty title)',
+        platforms: '{count} platforms | {count} platform | {count} platforms',
+        users: '{count} users | {count} user | {count} users',
+      },
+      title: 'Test groups',
     },
     ru: {
-      title: 'Тестовые группы',
       create: 'Создать тестовую группу',
-      'testGroup.platforms': '{count} платформ | {count} платформа | {count} платформы | {count} платформ',
-      'testGroup.users': '{count} пользователей | {count} пользователь | {count} пользователя | {count} пользователей',
-      'testGroup.enabled': 'Включена',
-      'testGroup.disabled': 'Отключена',
-      'testGroup.noTitle': '(названия нет)',
       footer: 'Тестовые группы – коллекции пользователей на конкретных платформах, каждой из которых присвоена своя ссылка на приложение.',
       learnMore: 'Подробнее',
-      'popup.message': 'Вы достигли лимита тестовых групп для данного приложения.',
+      popup: {
+        message: 'Вы достигли лимита тестовых групп для данного приложения.',
+      },
+      testGroup: {
+        disabled: 'Отключена',
+        enabled: 'Включена',
+        noTitle: '(названия нет)',
+        platforms: '{count} платформ | {count} платформа | {count} платформы | {count} платформ',
+        users: '{count} пользователей | {count} пользователь | {count} пользователя | {count} пользователей',
+      },
+      title: 'Тестовые группы',
     },
   },
 });
@@ -54,11 +62,11 @@ const handleCreate = async () => {
 
 watch(() => data.value?.testGroups, testGroups => {
   if (testGroups?.length) {
-    preloadRouteComponents({ name: PageNames.AppTestGroup });
+    preloadAppTestGroupPage({ appId: props.appId });
   }
 });
 
-preloadRouteComponents({ name: PageNames.AppTestGroup });
+preloadAppTestGroupPage({ appId: props.appId });
 </script>
 
 <template>

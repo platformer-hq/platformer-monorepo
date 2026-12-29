@@ -12,6 +12,6 @@ export interface UseTypographyBaseAttrsOptions {
 }
 
 export interface UseTypographyBaseAttrsReturn {
-  classes: string;
+  classes: string[];
   style: StyleValue;
 }

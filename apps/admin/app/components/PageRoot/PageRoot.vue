@@ -2,8 +2,8 @@
 import type { RGB, KnownThemeParamsKey as RawThemeParamsKey } from '@tma.js/sdk-vue';
 import { useScroll } from '@vueuse/core';
 
-import type { KnownThemeParamsKey as SimpleThemeParamsKey } from '#colors/types';
-import PageRoot, { type PageRootProps } from '#ui-kit/components/PageRoot.vue';
+import type { KnownThemeParamsKey as SimpleThemeParamsKey } from '~colors/types';
+import PageRoot, { type PageRootProps } from '~ui-kit/components/PageRoot.vue';
 
 import { useScrollStatesStore } from './useScrollStates';
 
@@ -32,8 +32,8 @@ interface Props extends Omit<PageRootProps, 'elasticScroll' | 'colors'> {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  insets: undefined,
   back: undefined,
+  insets: undefined,
   scrollToTop: 'default',
 });
 defineSlots<{
@@ -65,9 +65,9 @@ const colorsObject = computed(() => {
   }
   const defaultColor = 'bg';
   return {
-    header: header || defaultColor,
     background: background || defaultColor,
     bottomBar: bottomBar || defaultColor,
+    header: header || defaultColor,
   };
 });
 //#endregion

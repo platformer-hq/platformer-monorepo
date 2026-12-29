@@ -2,18 +2,26 @@
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'App management invites',
-      'invite.subtitle': 'From {name} → {role}',
-      'role.admin': 'Admin',
-      'role.member': 'Member',
       empty: 'You have no management invites',
+      invite: {
+        subtitle: 'From {name} → {role}',
+      },
+      role: {
+        admin: 'Admin',
+        member: 'Member',
+      },
+      title: 'App management invites',
     },
     ru: {
-      title: 'Приглашения на управление приложением',
-      'invite.subtitle': 'От {name} → {role}',
-      'role.admin': 'Админ',
-      'role.member': 'Участник',
       empty: 'У Вас нет приглашений на управление',
+      invite: {
+        subtitle: 'От {name} → {role}',
+      },
+      role: {
+        admin: 'Админ',
+        member: 'Участник',
+      },
+      title: 'Приглашения на управление приложением',
     },
   },
 });
@@ -24,21 +32,28 @@ const hasInitialData = !!initialData;
 
 const invites = computed(() => {
   if (!data.value) {
-    return [210, 180, 160].map((width, idx) => ({ kind: 'width' as const, key: idx, width }));
+    return [210, 180, 160].map((width, idx) => ({ key: idx, kind: 'width' as const, width }));
   }
   if (!data.value.length) {
-    return [{ kind: 'empty' as const, key: initialData?.[0]?.id || 0 }];
+    return [{ key: initialData?.[0]?.id || 0, kind: 'empty' as const }];
   }
   return data.value.map((invite, idx) => ({
-    kind: 'invite' as const,
-    key: hasInitialData ? invite.id : idx,
     invite,
+    key: hasInitialData ? invite.id : idx,
+    kind: 'invite' as const,
   }));
+});
+
+const createInviteNavOptions = (invite: NonNullable<typeof data.value>[number]) => ({
+  app: { id: invite.app.id, title: invite.app.title },
+  inviteId: invite.id,
+  role: invite.role,
+  sender: { id: invite.from.id, name: invite.from.name },
 });
 
 watch(invites, invites => {
   if (invites[0]?.kind === 'invite') {
-    preloadRouteComponents({ name: PageNames.ManagementInvite });
+    preloadManagementInvitePage(createInviteNavOptions(invites[0].invite));
   }
 });
 </script>
@@ -60,21 +75,9 @@ watch(invites, invites => {
                 :key="item.key"
                 :large="item.kind !== 'empty'"
                 :clickable="item.kind === 'invite'"
-                @click="item.kind === 'invite' && navigateTo({
-                  name: PageNames.ManagementInvite,
-                  query: {
-                    inviteId: item.invite.id,
-                    app: JSON.stringify({
-                      id: item.invite.app.id,
-                      title: item.invite.app.title,
-                    }),
-                    sender: JSON.stringify({
-                      id: item.invite.from.id,
-                      name: item.invite.from.name,
-                    }),
-                    role: item.invite.role,
-                  },
-                })"
+                @click="item.kind === 'invite' && navigateToManagementInvitePage(
+                  createInviteNavOptions(item.invite),
+                )"
               >
                 <template #bodyLeftLabel>
                   <AutoListItemBodyLeftLabel>

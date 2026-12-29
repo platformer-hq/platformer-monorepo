@@ -16,8 +16,8 @@ export function usePlatformerEventsHandler(options: {
     const parseResult = fp.function.pipe(
       parsePlatformerEvent(data),
       fp.either.matchW(
-        e => ({ kind: 'error' as const, error: e }),
-        d => ({ kind: 'data' as const, data: d }),
+        e => ({ error: e, kind: 'error' as const }),
+        d => ({ data: d, kind: 'data' as const }),
       ),
     );
     if (parseResult.kind === 'error') {
@@ -26,8 +26,8 @@ export function usePlatformerEventsHandler(options: {
       switch (error.kind) {
         case 'params-malformed':
           responseError = {
-            kind: 'params-malformed',
             issues: error.error.issues.map(issue => issue.message),
+            kind: 'params-malformed',
           };
           break;
         case 'request-id-missing':
@@ -39,9 +39,9 @@ export function usePlatformerEventsHandler(options: {
       }
       wnd.postMessage(
         JSON.stringify({
+          error: responseError,
           fromPlatformer: true,
           requestId: error.kind === 'request-id-missing' ? undefined : error.requestId,
-          error: responseError,
         } satisfies ErrorResponse<CommonErrorObj>),
         iframeOrigin,
       );

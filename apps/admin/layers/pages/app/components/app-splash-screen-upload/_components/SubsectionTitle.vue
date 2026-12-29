@@ -1,12 +1,11 @@
 <script setup lang="ts">
 const platform = useTmaPlatform();
 
-const { b } = bem('app-splash-screen-upload-page-subsection-title');
 </script>
 
 <template>
   <AutoTypography
-    :class="b(platform.mapped)"
+    :class="[cn.root, platform.isMappedIos ? cn.rootIos : cn.rootAndroid]"
     color="subtitle-text"
     variant="subheadline1"
     weight="semibold"
@@ -15,15 +14,17 @@ const { b } = bem('app-splash-screen-upload-page-subsection-title');
   </AutoTypography>
 </template>
 
-<style lang="scss">
-.app-splash-screen-upload-page-subsection-title {
-  margin: 16px 0 8px;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    margin: 16px 0 8px;
+  }
 
-  &--ios {
+  .rootIos {
     padding-left: 16px;
   }
 
-  &--android {
+  .rootAndroid {
     padding-left: 20px;
   }
 }

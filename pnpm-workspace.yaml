@@ -1,13 +1,14 @@
 packages:
-  - 'packages/*'
-  - 'apps/*'
-  - 'nuxt-layers/*'
+  - "apps/*"
+  - "nuxt-layers/*"
+  - "packages/*"
+
 allowBuilds:
-  '@parcel/watcher': true
   esbuild: true
+  "@parcel/watcher": true
+  sharp: true
   unrs-resolver: true
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
-  - sharp
-  - unrs-resolver
+
+permissions:
+  vue-router:
+    skills: true

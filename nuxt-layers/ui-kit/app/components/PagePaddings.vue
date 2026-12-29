@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export interface PagePaddingsProps {
   /**
@@ -32,21 +32,39 @@ const {
   top = true,
 } = defineProps<PagePaddingsProps>();
 
-const { b } = bem('tgui-page-paddings');
 </script>
 
 <template>
-  <component :is="as" :class="b({top, left, bottom, right})">
+  <component
+    :is=
+    as
+    :class="[
+      top && cn.rootTop,
+      left && cn.rootLeft,
+      bottom && cn.rootBottom,
+      right && cn.rootRight,
+    ]"
+  >
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
-.tgui-page-paddings {
-  @each $side in ("top", "left", "right", "bottom") {
-    &--#{$side} {
-      padding-#{$side}: var(--tgui-page-paddings-#{$side}, 16px);
-    }
+<style lang="scss" module="cn">
+@layer components {
+  .rootTop {
+    padding-top: var(--tgui-page-paddings-top, 16px);
+  }
+
+  .rootLeft {
+    padding-left: var(--tgui-page-paddings-left, 16px);
+  }
+
+  .rootRight {
+    padding-right: var(--tgui-page-paddings-right, 16px);
+  }
+
+  .rootBottom {
+    padding-bottom: var(--tgui-page-paddings-bottom, 16px);
   }
 }
 </style>

@@ -11,33 +11,51 @@ const props = defineProps<{
 
 const { t } = useI18n({
   messages: {
-    ru: {
-      'role.owner': 'Владелец',
-      'role.admin': 'Админ',
-      'role.member': 'Менеджер',
-      'removeInviteConfirmPopup.title': 'Подтвердите удаление приглашения',
-      'removeInviteConfirmPopup.message': 'Вы уверены, что хотите удалить приглашение?',
-      'removeInviteConfirmPopup.button.cancel': 'Отмена',
-      'removeInviteConfirmPopup.button.confirm': 'Удалить',
-    },
     en: {
-      'role.owner': 'Owner',
-      'role.admin': 'Admin',
-      'role.member': 'Member',
-      'removeInviteConfirmPopup.title': 'Confirm invite removal',
-      'removeInviteConfirmPopup.message': 'Are you sure you want to delete the invite?',
-      'removeInviteConfirmPopup.button.cancel': 'Cancel',
-      'removeInviteConfirmPopup.button.confirm': 'Delete',
+      removeInviteConfirmPopup: {
+        button: {
+          cancel: 'Cancel',
+          confirm: 'Delete',
+        },
+        message: 'Are you sure you want to delete the invite?',
+        title: 'Confirm invite removal',
+      },
+      role: {
+        admin: 'Admin',
+        member: 'Member',
+        owner: 'Owner',
+      },
+    },
+    ru: {
+      removeInviteConfirmPopup: {
+        button: {
+          cancel: 'Отмена',
+          confirm: 'Удалить',
+        },
+        message: 'Вы уверены, что хотите удалить приглашение?',
+        title: 'Подтвердите удаление приглашения',
+      },
+      role: {
+        admin: 'Админ',
+        member: 'Менеджер',
+        owner: 'Владелец',
+      },
     },
   },
 });
 const navigateToUserSelection = useNavigateToUserSelectionPage();
 const queryMeta = useAppManagersPageQueryMeta();
 const { data, isPending } = useQuery(() => queryMeta.options(props.appId));
-const { mutate: revokeManageInvite, isLoading: isRevokingInvite } = useFpMutation({
+const { isLoading: isRevokingInvite, mutate: revokeManageInvite } = useFpMutation({
   key: [RevokeManageInviteDocument],
   mutation(options: { inviteId: number }, { apiGqlRequest }) {
     return apiGqlRequest(RevokeManageInviteDocument, { inviteId: options.inviteId });
+  },
+  onError() {
+    hapticNotificationOccurred('error');
+  },
+  onSettled() {
+    revokingInviteId.value = undefined;
   },
   onSuccess(_, { inviteId }) {
     hapticNotificationOccurred('success');
@@ -47,12 +65,6 @@ const { mutate: revokeManageInvite, isLoading: isRevokingInvite } = useFpMutatio
         : prev
     ));
   },
-  onError() {
-    hapticNotificationOccurred('error');
-  },
-  onSettled() {
-    revokingInviteId.value = undefined;
-  },
 });
 
 const revokingInviteId = ref<number>();
@@ -60,62 +72,59 @@ const isReadonly = computed(() => !data.value || !isEditorRole(data.value.curren
 
 const handleInvite = () => {
   navigateToUserSelection({
-    canBeInvitedToManage: true,
-    limit: 1,
     autoConfirmOnLimit: true,
-    onConfirmAction: {
-      kind: 'navigate-to',
-      page: PageNames.AppManagerInvite,
-      replace: true,
-      appId: props.appId,
-    },
+    canBeInvitedToManage: true,
     excludedUserIds: data.value
       ? [
         ...data.value.managers.map(m => m.user.id),
         ...data.value.invites.map(item => item.to.id),
       ]
       : [],
+    limit: 1,
+    onConfirmAction: {
+      appId: props.appId,
+      kind: 'navigate-to',
+      page: PageNames.AppManagerInvite,
+      replace: true,
+    },
   });
 };
 const handleRemoveInvite = async (id: number) => {
   const response = await popup.show({
-    title: t('removeInviteConfirmPopup.title'),
-    message: t('removeInviteConfirmPopup.message'),
     buttons: [
-      { id: 'no', type: 'default', text: t('removeInviteConfirmPopup.button.cancel') },
-      { id: 'yes', type: 'destructive', text: t('removeInviteConfirmPopup.button.confirm') },
+      { id: 'no', text: t('removeInviteConfirmPopup.button.cancel'), type: 'default' },
+      { id: 'yes', text: t('removeInviteConfirmPopup.button.confirm'), type: 'destructive' },
     ],
+    message: t('removeInviteConfirmPopup.message'),
+    title: t('removeInviteConfirmPopup.title'),
   });
   if (response === 'yes') {
     revokeManageInvite({ inviteId: id });
     revokingInviteId.value = id;
   }
 };
+const createManagerNavOptions = (manager: NonNullable<typeof data.value>['managers'][number]) => ({
+  appId: props.appId,
+  role: manager.role,
+  user: { id: manager.user.id, name: manager.user.name },
+});
 const handleManagerClick = (managerId: number) => {
   const manager = data.value?.managers.find(m => m.user.id === managerId);
   if (manager) {
-    navigateTo({
-      name: PageNames.AppManager,
-      params: { appId: props.appId },
-      query: {
-        user: JSON.stringify({
-          id: manager.user.id,
-          name: manager.user.name,
-        }),
-        role: manager.role,
-      },
-    });
+    navigateToAppManagerPage(createManagerNavOptions(manager));
   }
 };
 
-watch(() => data.value?.currentUser.role, role => {
-  if (role && isEditorRole(role)) {
-    preloadRouteComponents({ name: PageNames.AppManagerInvite });
-    preloadRouteComponents({ name: PageNames.AppManager });
+watch(data, data => {
+  if (data && isEditorRole(data.currentUser.role)) {
+    preloadAppManagerInvitePage({ appId: props.appId });
+    if (data.managers[0]) {
+      preloadAppManagerPage(createManagerNavOptions(data.managers[0]));
+    }
   }
 }, { immediate: true });
 
-preloadRouteComponents({ name: PageNames.App });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

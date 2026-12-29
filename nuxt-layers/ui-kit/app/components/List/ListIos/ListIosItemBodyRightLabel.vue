@@ -2,13 +2,15 @@
 </script>
 
 <template>
-  <TypographyIos class="tgui-list-ios-item-body-right-label" variant="body">
+  <TypographyIos :class="cn.root" variant="body">
     <slot/>
   </TypographyIos>
 </template>
 
-<style>
-.tgui-list-ios-item-body-right-label {
-  color: var(--tgui-list-ios-item-body-right-label-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    color: var(--tgui-list-ios-item-body-right-label-color);
+  }
 }
 </style>

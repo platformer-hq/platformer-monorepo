@@ -7,18 +7,11 @@ defineSlots<{
 </script>
 
 <template>
-  <section class="tgui-section-ios">
+  <section>
     <slot name="header"/>
-    <RoundedPanelIos class="tgui-section-ios__list">
+    <RoundedPanelIos class="overflow-hidden bg-(--tgui-section-ios-list-bg)">
       <slot/>
     </RoundedPanelIos>
     <slot name="footer"/>
   </section>
 </template>
-
-<style>
-.tgui-section-ios__list {
-  overflow: hidden;
-  background: var(--tgui-section-ios-list-bg);
-}
-</style>

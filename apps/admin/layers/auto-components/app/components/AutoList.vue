@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ColorReferenceAnyColor } from '#colors/utils/utils';
 import { ListIos, ListAndroid } from '#components';
+import type { ColorReferenceAnyColor } from '~colors/utils/utils';
 
 const props = defineProps<{
   bgColor?: ColorReferenceAnyColor;

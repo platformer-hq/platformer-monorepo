@@ -3,10 +3,10 @@
  * This component is reponsible for displaying a block, notifying the user that the content
  * is loading.
  */
-import type { AutoTypographyVariant } from '#auto-components/components/AutoTypography/AutoTypography.vue';
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { AutoTypographyVariant } from '~auto-components/components/AutoTypography/AutoTypography.vue';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
-const { borderRadius = 5, as = 'div' } = defineProps<{
+const { as = 'div', borderRadius = 5 } = defineProps<{
   /**
    * @default 'div'
    */
@@ -27,27 +27,24 @@ const { borderRadius = 5, as = 'div' } = defineProps<{
   display?: string;
 }>();
 
-const { b, e } = bem('text-shimmer-box');
 </script>
 
 <template>
   <component
     :is="as"
-    :class="b()"
+    class="relative"
     :style="{margin: toPx(margin), width: toPx(width), display}"
   >
     <AutoTypography :variant>
       &nbsp;
     </AutoTypography>
-    <ShimmerBox :class="e('shimmer')" :border-radius :rounded :color/>
+    <ShimmerBox :class="cn.shimmer" :border-radius :rounded :color/>
   </component>
 </template>
 
-<style lang="scss">
-.text-shimmer-box {
-  position: relative;
-
-  &__shimmer {
+<style lang="scss" module="cn">
+@layer components {
+  .shimmer {
     position: absolute;
     top: 12.5%;
     bottom: 12.5%;

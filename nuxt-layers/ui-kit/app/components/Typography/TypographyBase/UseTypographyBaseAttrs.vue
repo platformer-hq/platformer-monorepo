@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue';
 
-import type { UseTypographyBaseAttrsOptions } from '#ui-kit/composables/useTypographyBaseAttrs/types';
+import type { UseTypographyBaseAttrsOptions } from '~ui-kit/composables/useTypographyBaseAttrs/types';
 
 export interface UseTypographyBaseAttrsProps extends UseTypographyBaseAttrsOptions {
   class?: unknown;

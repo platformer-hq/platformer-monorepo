@@ -8,7 +8,12 @@ export interface SectionHeaderIosProps {
 }
 
 const { variant = 'default' } = defineProps<SectionHeaderIosProps>();
-const { b } = bem('tgui-section-ios-header');
+const cn = useCssModule('cn');
+
+const variantClasses: Record<SectionHeaderIosVariant, string | undefined> = {
+  default: cn.rootDefault,
+  headline: cn.rootHeadline,
+};
 
 defineSlots<{
   default(): unknown;
@@ -17,7 +22,7 @@ defineSlots<{
 </script>
 
 <template>
-  <div :class="b({variant, 'with-right': !!$slots.right}, variant)">
+  <div :class="[!!$slots.right && cn.rootWithRight, variantClasses[variant]]">
     <TypographyIos :variant="variant === 'headline' ? 'title3' : 'body'" weight="semibold">
       <slot/>
     </TypographyIos>
@@ -25,21 +30,21 @@ defineSlots<{
   </div>
 </template>
 
-<style lang="scss">
-.tgui-section-ios-header {
-  &--with-right {
+<style lang="scss" module="cn">
+@layer components {
+  .rootWithRight {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
   }
 
-  &--default {
+  .rootDefault {
     padding: 10px 16px;
     color: var(--tgui-section-ios-header-default-color);
   }
 
-  &--headline {
+  .rootHeadline {
     padding: 8px 16px 12px;
     color: var(--tgui-section-ios-header-headline-color);
   }

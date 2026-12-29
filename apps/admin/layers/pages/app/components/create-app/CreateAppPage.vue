@@ -4,35 +4,32 @@ import { CreateAppDocument } from './operations';
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Application name',
-      footer: 'Come up with a name for the app. It can be changed in the future',
       button: 'Create App',
+      footer: 'Come up with a name for the app. It can be changed in the future',
       placeholder: 'optional',
+      title: 'Application name',
     },
     ru: {
-      title: 'Название приложения',
-      footer: 'Придумайте название приложения. Его можно будет изменить в дальнейшем',
       button: 'Создать приложение',
+      footer: 'Придумайте название приложения. Его можно будет изменить в дальнейшем',
       placeholder: 'обязательно',
+      title: 'Название приложения',
     },
   },
 });
 const isPageEntered = useIsPageEntered(PageNames.CreateApp);
-const { mutate: createApp, isLoading: isCreatingApp } = useFpMutation({
+const { isLoading: isCreatingApp, mutate: createApp } = useFpMutation({
   key: [CreateAppDocument],
   mutation(options: { title: string }, { apiGqlRequest }) {
     return apiGqlRequest(CreateAppDocument, { title: options.title });
   },
-  onSuccess(data) {
-    hapticNotificationOccurred('success');
-    navigateTo({
-      name: PageNames.App,
-      params: { appId: data.createApp.id },
-    });
-  },
   onError() {
     hapticNotificationOccurred('error');
     // TODO: Popup?
+  },
+  onSuccess(data) {
+    hapticNotificationOccurred('success');
+    navigateToAppPage({ appId: data.createApp.id });
   },
 });
 

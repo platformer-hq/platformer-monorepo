@@ -12,9 +12,9 @@ export function useAppGeneralPageQueryMeta() {
           fp.taskEither.map(({ app }) => (
             app
               ? {
-                title: app.title,
                 privacy: apiAppPrivacyToLocal(app.privacy),
                 role: apiAppRoleToLocal(app.currentUserRole),
+                title: app.title,
               }
               : null
           )),

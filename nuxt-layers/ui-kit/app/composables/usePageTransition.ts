@@ -75,8 +75,17 @@ export function usePageTransition(
   );
 
   return {
+    state: readonly(state),
     transition: {
       css: false,
+      onAfterEnter(el) {
+        scrollLock.value = false;
+        state.value = 'entered';
+        optionsValue.value.afterEnter?.({
+          el: el as HTMLElement,
+          page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
+        });
+      },
       onBeforeEnter(el) {
         if (optionsValue.value.navigationDirection === 'initial') {
           return;
@@ -84,9 +93,16 @@ export function usePageTransition(
         scrollLock.value = true;
         state.value = 'before-enter';
         optionsValue.value.beforeAnimate?.({
-          transition: 'enter',
-          page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
           el: el as HTMLElement,
+          page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
+          transition: 'enter',
+        });
+      },
+      onBeforeLeave(el) {
+        optionsValue.value.beforeAnimate?.({
+          el: el as HTMLElement,
+          page: detectPageType(optionsValue.value.navigationDirection, 'leave'),
+          transition: 'leave',
         });
       },
       onEnter(el, done) {
@@ -95,25 +111,10 @@ export function usePageTransition(
         }
         state.value = 'entering';
         optionsValue.value.animate?.({
-          transition: 'enter',
-          page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
-          el: el as HTMLElement,
           done,
-        });
-      },
-      onAfterEnter(el) {
-        scrollLock.value = false;
-        state.value = 'entered';
-        optionsValue.value.afterEnter?.({
+          el: el as HTMLElement,
           page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
-          el: el as HTMLElement,
-        });
-      },
-      onBeforeLeave(el) {
-        optionsValue.value.beforeAnimate?.({
-          transition: 'leave',
-          page: detectPageType(optionsValue.value.navigationDirection, 'leave'),
-          el: el as HTMLElement,
+          transition: 'enter',
         });
       },
       onLeave(el, done) {
@@ -121,13 +122,12 @@ export function usePageTransition(
           return done();
         }
         optionsValue.value.animate?.({
-          transition: 'leave',
-          page: detectPageType(optionsValue.value.navigationDirection, 'leave'),
-          el: el as HTMLElement,
           done,
+          el: el as HTMLElement,
+          page: detectPageType(optionsValue.value.navigationDirection, 'leave'),
+          transition: 'leave',
         });
       },
     },
-    state: readonly(state),
   };
 }

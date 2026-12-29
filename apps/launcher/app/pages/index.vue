@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script lang="ts" setup>
+definePageMeta({ name: PageNames.Home });
 </script>
 
 <template>

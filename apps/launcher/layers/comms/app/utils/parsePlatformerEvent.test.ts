@@ -1,7 +1,7 @@
 import { it, describe, expect } from 'vitest';
 
-import { parsePlatformerEvent } from './parsePlatformerEvent';
 import type { MethodName } from '../types';
+import { parsePlatformerEvent } from './parsePlatformerEvent';
 
 it('should return undefined if value is not an object', () => {
   expect(parsePlatformerEvent(null)).toMatchObject({ right: undefined });
@@ -33,38 +33,38 @@ it('should return request-id-missing error if request id is missing', () => {
 describe('testing params malformed error', () => {
   describe.each([
     {
-      name: 'platformer:callAppFunction',
       cases: [
         {
-          title: 'params omitted',
-          params: { name: 'getUsers' },
           issues: [{
             message: 'Invalid key: Expected "params" but received undefined',
           }],
+          params: { name: 'getUsers' },
+          title: 'params omitted',
         },
         {
-          title: 'name omitted',
-          params: { params: '' },
           issues: [{ message: 'Invalid key: Expected "name" but received undefined' }],
+          params: { params: '' },
+          title: 'name omitted',
         },
         {
-          title: 'name and params omitted',
-          params: {},
           issues: [
             { message: 'Invalid key: Expected "name" but received undefined' },
             { message: 'Invalid key: Expected "params" but received undefined' },
           ],
+          params: {},
+          title: 'name and params omitted',
         },
         {
-          title: 'additional param',
+          issues: [{ message: 'Invalid key: Expected never but received "somethingElse"' }],
           params: {
             name: 'getUsers',
             params: {},
             somethingElse: 'Wow',
           },
-          issues: [{ message: 'Invalid key: Expected never but received "somethingElse"' }],
+          title: 'additional param',
         },
       ],
+      name: 'platformer:callAppFunction',
     },
   ] as {
     name: MethodName;
@@ -73,14 +73,14 @@ describe('testing params malformed error', () => {
       params: unknown;
       issues: { message: string }[];
     }[];
-  }[])('$name', ({ name, cases }) => {
-    it.each(cases)('$title', ({ params, issues }) => {
-      expect(parsePlatformerEvent({ event: name, requestId: '1', params })).toMatchObject({
+  }[])('$name', ({ cases, name }) => {
+    it.each(cases)('$title', ({ issues, params }) => {
+      expect(parsePlatformerEvent({ event: name, params, requestId: '1' })).toMatchObject({
         left: {
-          kind: 'params-malformed',
           error: expect.objectContaining({
             issues: issues.map(issue => expect.objectContaining(issue)),
           }),
+          kind: 'params-malformed',
           requestId: '1',
         },
       });
@@ -95,11 +95,11 @@ describe('testing correct data', () => {
       params: { name: 'getUsers', params: {} },
     },
   ])('$name', ({ name, params }) => {
-    expect(parsePlatformerEvent({ event: name, requestId: '1', params })).toMatchObject({
+    expect(parsePlatformerEvent({ event: name, params, requestId: '1' })).toMatchObject({
       right: {
         event: name,
-        requestId: '1',
         params,
+        requestId: '1',
       },
     });
   });

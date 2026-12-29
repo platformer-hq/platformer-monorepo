@@ -6,7 +6,7 @@ export default {
     PiniaColadaRetry({ retry: 0 }),
     PiniaColadaQueryHooksPlugin({
       onError(error, entry) {
-        console.error('Query failed:', { key: entry.key, error });
+        console.error('Query failed:', { error, key: entry.key });
         // TODO: Add Sentry?
       },
     }),

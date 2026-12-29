@@ -2,16 +2,18 @@
 </script>
 
 <template>
-  <div class="tgui-text-field-ios-right">
+  <div :class="cn.root">
     <slot/>
   </div>
 </template>
 
-<style>
-.tgui-text-field-ios-right {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding-left: 5px;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 5px;
+  }
 }
 </style>

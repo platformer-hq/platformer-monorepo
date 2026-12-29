@@ -78,8 +78,8 @@ export const useUserSelectionPageStore = defineStore('user-selection', () => {
             v.string(),
             v.parseJson(),
             v.looseObject({
-              autoConfirmOnLimit: v.optional(v.boolean()),
               alwaysShowConfirm: v.optional(v.boolean()),
+              autoConfirmOnLimit: v.optional(v.boolean()),
               canAcceptAppTransfers: v.optional(v.boolean()),
               canBeInvitedToManage: v.optional(v.boolean()),
               excludedUserIds: v.optional(v.array(v.number())),
@@ -89,13 +89,13 @@ export const useUserSelectionPageStore = defineStore('user-selection', () => {
                 v.variant('page', [
                   v.looseObject({
                     ...sharedNavigateToActionSchema,
-                    page: v.literal(PageNames.AppManagerInvite),
                     appId: v.number(),
+                    page: v.literal(PageNames.AppManagerInvite),
                   }),
                   v.looseObject({
                     ...sharedNavigateToActionSchema,
-                    page: v.literal(PageNames.AppTransferCreate),
                     appId: v.number(),
+                    page: v.literal(PageNames.AppTransferCreate),
                   }),
                 ]),
               ])),
@@ -113,44 +113,44 @@ export const useUserSelectionPageStore = defineStore('user-selection', () => {
   });
 
   return {
-    autoConfirmOnLimit: computed(() => state.value.autoConfirmOnLimit),
-    setAutoConfirmOnLimit(value: boolean | undefined) {
-      state.value.autoConfirmOnLimit = value;
-    },
     alwaysShowConfirm: computed(() => state.value.alwaysShowConfirm),
+    autoConfirmOnLimit: computed(() => state.value.autoConfirmOnLimit),
+    canAcceptAppTransfers: computed(() => state.value.canAcceptAppTransfers),
+    canBeInvitedToManage: computed(() => state.value.canBeInvitedToManage),
+    excludedUserIds: computed(() => state.value.excludedUserIds),
+    limit: computed(() => state.value.limit),
+    navId: computed(() => state.value.navId),
+    onConfirmAction: computed(() => state.value.onConfirmAction),
+    reset() {
+      state.value = defaultState;
+    },
+    selectedUsers: computed(() => state.value.selectedUsers),
     setAlwaysShowConfirm(value: boolean | undefined) {
       state.value.alwaysShowConfirm = value;
     },
-    canAcceptAppTransfers: computed(() => state.value.canAcceptAppTransfers),
+    setAutoConfirmOnLimit(value: boolean | undefined) {
+      state.value.autoConfirmOnLimit = value;
+    },
     setCanAcceptAppTransfers(value: boolean | undefined) {
       state.value.canAcceptAppTransfers = value;
     },
-    canBeInvitedToManage: computed(() => state.value.canBeInvitedToManage),
     setCanBeInvitedToManage(value: boolean | undefined) {
       state.value.canBeInvitedToManage = value;
     },
-    excludedUserIds: computed(() => state.value.excludedUserIds),
     setExcludedUserIds(value: number[] | undefined) {
       state.value.excludedUserIds = value ? [...value] : undefined;
     },
-    limit: computed(() => state.value.limit),
     setLimit(value: number | undefined) {
       state.value.limit = value;
     },
-    navId: computed(() => state.value.navId),
     setNavId(value: number | undefined) {
       state.value.navId = value;
     },
-    onConfirmAction: computed(() => state.value.onConfirmAction),
     setOnConfirmAction(value: UserSelectionPageStoreOnConfirmAction | undefined) {
       state.value.onConfirmAction = value;
     },
-    selectedUsers: computed(() => state.value.selectedUsers),
     setSelectedUsers(value: UserSelectionPageStoreSelectedUser[] | undefined) {
       state.value.selectedUsers = value ? [...value] : undefined;
-    },
-    reset() {
-      state.value = defaultState;
     },
   };
 });

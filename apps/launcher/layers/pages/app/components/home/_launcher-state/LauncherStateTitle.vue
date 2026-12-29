@@ -2,13 +2,7 @@
 </script>
 
 <template>
-  <VTypography class="launcher-state-title" as="h1" variant="heading">
+  <VTypography class="mt-4 mx-0 mb-1" as="h1" variant="heading">
     <slot/>
   </VTypography>
 </template>
-
-<style>
-.launcher-state-title {
-  margin: 16px 0 4px;
-}
-</style>

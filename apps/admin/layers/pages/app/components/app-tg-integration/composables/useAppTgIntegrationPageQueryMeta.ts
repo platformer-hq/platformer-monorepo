@@ -13,8 +13,8 @@ export function useAppTgIntegrationPageQueryMeta() {
             fp.taskEither.map(({ app }) => (
               app
                 ? {
-                  role: apiAppRoleToLocal(app.currentUserRole),
                   botId: app.telegramBotID || undefined,
+                  role: apiAppRoleToLocal(app.currentUserRole),
                 }
                 : null
             )),

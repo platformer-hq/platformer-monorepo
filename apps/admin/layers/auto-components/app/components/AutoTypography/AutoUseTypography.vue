@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { mergeProps, type StyleValue } from 'vue';
 
-import type { ColorReferenceAnyColor } from '#colors/utils/utils';
 import { UseTypographyAndroidAttrs, UseTypographyIosAttrs } from '#components';
+import type { ColorReferenceAnyColor } from '~colors/utils/utils';
 import type {
   UseTypographyBaseAttrsProps,
-} from '#ui-kit/components/Typography/TypographyBase/UseTypographyBaseAttrs.vue';
+} from '~ui-kit/components/Typography/TypographyBase/UseTypographyBaseAttrs.vue';
 
 export type AutoUseTypographyVariant =
   | 'title1'
@@ -53,10 +53,10 @@ const rootProps = computed(() => {
       : undefined,
     weight: weight
       ? ({
-        regular: 'regular',
-        medium: 'medium',
-        semibold: 'medium',
         bold: 'medium',
+        medium: 'medium',
+        regular: 'regular',
+        semibold: 'medium',
       } as const)[weight]
       : undefined,
   });

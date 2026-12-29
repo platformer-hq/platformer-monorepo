@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StyleValue } from 'vue';
 
-import type { UseSafeAreaInsetsAttrsOptions } from '#ui-kit/composables/useSafeAreaInsetsAttrs/types';
+import type { UseSafeAreaInsetsAttrsOptions } from '~ui-kit/composables/useSafeAreaInsetsAttrs/types';
 
 export interface UseSafeAreaInsetsAttrsProps extends UseSafeAreaInsetsAttrsOptions {
   class?: unknown;

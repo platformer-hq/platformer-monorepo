@@ -11,14 +11,14 @@ const value = defineModel<string>({ required: true });
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'Title',
       footer: 'Test group display name. It will only be visible to the application managers',
       placeholder: 'optional',
+      title: 'Title',
     },
     ru: {
-      title: 'Заголовок',
       footer: 'Отображаемое имя тестовой группы. Оно будет видно только менеджерам приложения',
       placeholder: 'опционально',
+      title: 'Заголовок',
     },
   },
 });

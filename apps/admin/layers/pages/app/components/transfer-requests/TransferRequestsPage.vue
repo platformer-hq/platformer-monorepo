@@ -2,16 +2,20 @@
 const { t } = useI18n({
   messages: {
     en: {
-      title: 'App transfer requests',
-      footer: 'A list of requests for applications sent to you by other users',
-      'request.subtitle': 'From {name}',
       empty: 'You have no app transfer requests',
+      footer: 'A list of requests for applications sent to you by other users',
+      request: {
+        subtitle: 'From {name}',
+      },
+      title: 'App transfer requests',
     },
     ru: {
-      title: 'Запросы на получение приложений',
-      footer: 'Список запросов на получение приложений, отправленных Вам другими пользователями',
-      'request.subtitle': 'От {name}',
       empty: 'У Вас нет запросов на получение приложений',
+      footer: 'Список запросов на получение приложений, отправленных Вам другими пользователями',
+      request: {
+        subtitle: 'От {name}',
+      },
+      title: 'Запросы на получение приложений',
     },
   },
 });
@@ -22,21 +26,27 @@ const hasInitialData = !!initialData;
 
 const items = computed(() => {
   if (!data.value) {
-    return [210, 180, 160].map((width, idx) => ({ kind: 'width' as const, key: idx, width }));
+    return [210, 180, 160].map((width, idx) => ({ key: idx, kind: 'width' as const, width }));
   }
   if (!data.value.length) {
-    return [{ kind: 'empty' as const, key: initialData?.[0]?.id || 0 }];
+    return [{ key: initialData?.[0]?.id || 0, kind: 'empty' as const }];
   }
   return data.value.map((request, idx) => ({
-    kind: 'request' as const,
     key: hasInitialData ? request.id : idx,
+    kind: 'request' as const,
     request,
   }));
 });
 
+const createRequestNavOptions = (request: NonNullable<typeof data.value>[number]) => ({
+  app: { id: request.app.id, title: request.app.title },
+  requestId: request.id,
+  sender: { id: request.from.id, name: request.from.name },
+});
+
 watch(items, requests => {
   if (requests[0]?.kind === 'request') {
-    preloadRouteComponents({ name: PageNames.TransferRequest });
+    preloadTransferRequestPage(createRequestNavOptions(requests[0].request));
   }
 });
 </script>
@@ -58,20 +68,9 @@ watch(items, requests => {
                 :key="item.key"
                 :large="item.kind !== 'empty'"
                 :clickable="item.kind === 'request'"
-                @click="item.kind === 'request' && navigateTo({
-                  name: PageNames.TransferRequest,
-                  query: {
-                    requestId: item.request.id,
-                    app: JSON.stringify({
-                      id: item.request.app.id,
-                      title: item.request.app.title,
-                    }),
-                    sender: JSON.stringify({
-                      id: item.request.from.id,
-                      name: item.request.from.name,
-                    }),
-                  },
-                })"
+                @click="item.kind === 'request' && navigateToTransferRequestPage(
+                  createRequestNavOptions(item.request),
+                )"
               >
                 <template #bodyLeftLabel>
                   <AutoListItemBodyLeftLabel>

@@ -10,11 +10,10 @@ const props = defineProps<{
 const currentValue = defineModel<T>({ required: true });
 const checked = computed(() => currentValue.value === props.value);
 const { pressed } = useMousePressed({ target: useTemplateRef('root') });
-const { b, e } = bem('tgui-radio-ios');
 </script>
 
 <template>
-  <label ref="root" :class="b({ checked, pressed })">
+  <label ref="root" :class="[cn.root, checked && cn.rootChecked, pressed && cn.rootPressed]">
     <input
       v-show="false"
       v-model="currentValue"
@@ -24,7 +23,7 @@ const { b, e } = bem('tgui-radio-ios');
       @change="hapticFeedback.selectionChanged.ifAvailable()"
     >
     <svg
-      :class="e('icon', { checked })"
+      :class="[cn.icon, checked && cn.iconChecked]"
       width="19"
       height="19"
       viewBox="0 0 16 28"
@@ -42,44 +41,48 @@ const { b, e } = bem('tgui-radio-ios');
   </label>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-radio-ios {
-  @include mixins.clickable;
-  display: inline-block;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--tgui-radio-ios-border-color, #C8C7CC);
-  transition: 300ms ease;
-  transition-property: transform, box-shadow;
-  position: relative;
-  box-sizing: border-box;
-  --checked-color: var(--tgui-radio-ios-checked-color, #007AFF);
+@layer components {
+  .root {
+    @include mixins.clickable;
 
-  &--checked {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--tgui-radio-ios-border-color);
+    transition: 300ms ease;
+    transition-property: transform, box-shadow;
+    position: relative;
+    box-sizing: border-box;
+
+    --checked-color: var(--tgui-radio-ios-checked-color);
+  }
+
+  .rootChecked {
     box-shadow: inset 0 0 0 11px var(--checked-color);
     border-color: var(--checked-color);
   }
 
-  &--pressed {
+  .rootPressed {
     transform: scale(0.9);
   }
 
-  &__icon {
+  .icon {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: var(--tgui-radio-ios-icon-color, white);
+    color: var(--tgui-radio-ios-icon-color);
     transition: stroke-dashoffset 300ms ease;
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
+  }
 
-    &--checked {
-      stroke-dashoffset: 78;
-    }
+  .iconChecked {
+    stroke-dashoffset: 78;
   }
 }
 </style>

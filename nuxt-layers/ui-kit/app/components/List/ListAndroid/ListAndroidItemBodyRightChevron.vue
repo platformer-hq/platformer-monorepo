@@ -3,13 +3,15 @@ import { IconChevronRight28 } from '@workspace/icons';
 </script>
 
 <template>
-  <IconChevronRight28 class="tgui-list-android-item-body-right-chevron"/>
+  <IconChevronRight28 :class="cn.root"/>
 </template>
 
-<style>
-.tgui-list-android-item-body-right-chevron {
-  width: 20px;
-  margin-right: -6.5px;
-  color: var(--tgui-list-android-item-body-right-chevron-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    width: 20px;
+    margin-right: -6.5px;
+    color: var(--tgui-list-android-item-body-right-chevron-color);
+  }
 }
 </style>

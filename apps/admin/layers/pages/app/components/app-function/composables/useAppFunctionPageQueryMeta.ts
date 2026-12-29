@@ -17,18 +17,18 @@ export function useAppFunctionPageQueryMeta() {
             return app
               ? {
                 currentUserRole: apiAppRoleToLocal(app.currentUserRole),
+                function: appFunction
+                  ? {
+                    code: appFunction.code,
+                    enabled: appFunction.enabled,
+                    id: appFunction.id,
+                    name: appFunction.name,
+                  }
+                  : null,
                 limits: {
                   maxCodeLength: app.limits.functions.maxCodeLength || undefined,
                   maxNameLength: app.limits.functions.maxNameLength || undefined,
                 },
-                function: appFunction
-                  ? {
-                    id: appFunction.id,
-                    name: appFunction.name,
-                    code: appFunction.code,
-                    enabled: appFunction.enabled,
-                  }
-                  : null,
               }
               : null;
           }),

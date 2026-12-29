@@ -24,14 +24,14 @@ export function useNonParametrizedQueryMeta<
   });
 
   return {
-    setData(updater) {
-      queryMeta.setData([], updater);
+    getData() {
+      return queryMeta.getData([]);
     },
     invalidate() {
       queryMeta.invalidate([]);
     },
-    getData() {
-      return queryMeta.getData([]);
+    setData(updater) {
+      queryMeta.setData([], updater);
     },
   };
 }

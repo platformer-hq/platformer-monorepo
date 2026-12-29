@@ -2,13 +2,15 @@
 </script>
 
 <template>
-  <TypographyAndroid class="tgui-list-android-item-body-right-label" variant="body">
+  <TypographyAndroid :class="cn.root" variant="body">
     <slot/>
   </TypographyAndroid>
 </template>
 
-<style>
-.tgui-list-android-item-body-right-label {
-  color: var(--tgui-list-android-item-body-right-label-color);
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    color: var(--tgui-list-android-item-body-right-label-color);
+  }
 }
 </style>

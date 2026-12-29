@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 export interface ButtonBaseProps {
   /**
@@ -29,7 +29,15 @@ export interface ButtonBaseProps {
 
 const { as = 'button', clickable = true } = defineProps<ButtonBaseProps>();
 
-const { b } = bem('tgui-button-base');
+const cn = useCssModule('cn');
+
+const paletteClasses: Record<Extract<ButtonBaseProps['palette'], string>, string | undefined> = {
+  disabled: cn.rootDisabled,
+  filled: cn.rootFilled,
+  gray: cn.rootGray,
+  plain: cn.rootPlain,
+  tinted: cn.rootTinted,
+};
 const root = useTemplateRef<HTMLElement>('root');
 
 defineExpose({ element: root });
@@ -39,41 +47,67 @@ defineExpose({ element: root });
   <component
     :is="as"
     ref="root"
-    :class="b({'full-width': fullWidth, clickable}, palette)"
+    :class="[
+      cn.root,
+      fullWidth && cn.rootFullWidth,
+      clickable && cn.rootClickable,
+      typeof palette === 'string' && paletteClasses[palette],
+    ]"
     :style="typeof palette === 'object' ? {background: palette.bg, color: palette.text} : undefined"
   >
     <slot/>
   </component>
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-button-base {
-  appearance: none;
-  outline: none;
-  border: none;
-  background: none;
-  transition: 200ms ease-out;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  @include mixins.noHighlight;
+@layer components.button-base {
+  .root {
+    appearance: none;
+    outline: none;
+    border: none;
+    background: none;
+    transition: 200ms ease-out;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  &--full-width {
+    @include mixins.noHighlight;
+  }
+
+  .rootFullWidth {
     width: 100%;
   }
 
-  &--clickable {
+  .rootClickable {
     @include mixins.clickable;
   }
 
-  @each $palette in ('filled', 'tinted', 'plain', 'gray', 'disabled') {
-    &--#{$palette} {
-      background-color: var(--tgui-button-base-#{$palette}-bg-color);
-      color: var(--tgui-button-base-#{$palette}-text-color);
-    }
+  .rootFilled {
+    background-color: var(--tgui-button-base-filled-bg-color);
+    color: var(--tgui-button-base-filled-text-color);
+  }
+
+  .rootTinted {
+    background-color: var(--tgui-button-base-tinted-bg-color);
+    color: var(--tgui-button-base-tinted-text-color);
+  }
+
+  .rootPlain {
+    background-color: var(--tgui-button-base-plain-bg-color);
+    color: var(--tgui-button-base-plain-text-color);
+  }
+
+  .rootGray {
+    background-color: var(--tgui-button-base-gray-bg-color);
+    color: var(--tgui-button-base-gray-text-color);
+  }
+
+  .rootDisabled {
+    background-color: var(--tgui-button-base-disabled-bg-color);
+    color: var(--tgui-button-base-disabled-text-color);
   }
 }
 </style>

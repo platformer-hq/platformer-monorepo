@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  name: 'create-app-function',
+  name: PageNames.CreateAppFunction,
   validate: validateParamsAppId,
 });
 

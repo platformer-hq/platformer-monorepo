@@ -19,19 +19,25 @@ defineEmits<{
 const { t } = useI18n({
   messages: {
     en: {
-      'button.label.retry': 'Try again',
-      'button.label.redirect': 'Redirect',
-      'button.label.redirecting': 'Redirecting',
+      button: {
+        label: {
+          redirect: 'Redirect',
+          redirecting: 'Redirecting',
+          retry: 'Try again',
+        },
+      },
     },
     ru: {
-      'button.label.retry': 'Попробовать снова',
-      'button.label.redirect': 'Перенаправить',
-      'button.label.redirecting': 'Перенаправляем',
+      button: {
+        label: {
+          redirect: 'Перенаправить',
+          redirecting: 'Перенаправляем',
+          retry: 'Попробовать снова',
+        },
+      },
     },
   },
 });
-
-const { e } = bem('launcher-state-bottom-bar');
 
 const isButtonEnabled = computed(() => props.action !== 'redirecting');
 const isDark = useSignal(miniApp.isDark);
@@ -44,11 +50,11 @@ const platform = usePlatform();
       <BottomBarInner>
         <component
           :is="platform === 'android' ? ButtonAndroid : ButtonIos"
-          :class="e(
-            'button',
-            {disabled: !isButtonEnabled},
-            !isButtonEnabled && `disabled-${isDark ? 'dark' : 'light'}`
-          )"
+          :class="[
+            cn.button,
+            !isButtonEnabled && cn.buttonDisabled,
+            !isButtonEnabled && (isDark ? cn.buttonDisabledDark : cn.buttonDisabledLight),
+          ]"
           palette="filled"
           full-width
           :active="isButtonEnabled"
@@ -88,23 +94,23 @@ const platform = usePlatform();
   </BottomBarTransition>
 </template>
 
-<style lang="scss">
-.launcher-state-bottom-bar {
-  &__button {
+<style lang="scss" module="cn">
+@layer components {
+  .button {
     background-color: var(--tg-theme-button-color);
     color: var(--tg-theme-button-text-color);
+  }
 
-    &--disabled {
-      color: var(--tg-theme-text-color);
-    }
+  .buttonDisabled {
+    color: var(--tg-theme-text-color);
+  }
 
-    &--disabled-dark {
-      background-color: rgba(255,255,255,0.1);
-    }
+  .buttonDisabledDark {
+    background-color: var(--overlay-dark-bg-color);
+  }
 
-    &--disabled-light {
-      background-color: rgba(0,0,0,0.1);
-    }
+  .buttonDisabledLight {
+    background-color: var(--overlay-light-bg-color);
   }
 }
 </style>

@@ -1,19 +1,23 @@
-@use "./vue-kit-vars.scss";
-@use "./tg-to-local-vars.scss";
-@use "./project-specific-vars.scss";
+@use "./vue-kit-vars";
+@use "./tg-to-local-vars";
+@use "./project-specific-vars";
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  padding: 0;
-  margin: 0;
-  color: var(--text-color, white);
-  background: var(--app-bg-color);
-  overflow: hidden;
-}
+// The base layer lets component styles and utilities override these rules.
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 0;
+    margin: 0;
+    color: var(--text-color, white);
+    background: var(--app-bg-color);
+    overflow: hidden;
+  }
 
-* {
-  box-sizing: border-box;
-  // There is no user selection in mobile applications. We are enabling this feature per-case.
-  user-select: none;
+  * {
+    box-sizing: border-box;
+
+    // There is no user selection in mobile applications. We are enabling this feature per-case.
+    user-select: none;
+  }
 }

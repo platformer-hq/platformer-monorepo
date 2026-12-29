@@ -4,6 +4,7 @@
 
 @mixin clickable {
   @include noHighlight;
+
   cursor: pointer;
 }
 

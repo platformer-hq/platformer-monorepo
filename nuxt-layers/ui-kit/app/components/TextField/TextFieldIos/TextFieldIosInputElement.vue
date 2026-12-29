@@ -4,7 +4,7 @@ import { onClickOutside } from '@vueuse/core';
 import type {
   TypographyIosVariant,
   TypographyIosWeight,
-} from '#ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
+} from '~ui-kit/components/Typography/TypographyIos/TypographyIos.vue';
 
 export interface TextFieldIosInputElementProps {
   fontVariant?: TypographyIosVariant;
@@ -57,36 +57,35 @@ watch(() => props.blurOnClickOutside, blur => {
   <input
     ref="input"
     v-model="model"
-    :class="['tgui-text-field-ios-input-element', typoAttrs.classes]"
+    :class="[cn.root, typoAttrs.classes]"
     placeholder=" "
     @focus="onFocus"
   >
 </template>
 
-<style lang="scss">
+<style lang="scss" module="cn">
 @use "~scss/mixins";
 
-.tgui-text-field-ios-input-element {
-  appearance: none;
-  background: none;
-  border: none;
-  outline: none;
-  height: 100%;
-  width: 100%;
-  padding: 0;
-  caret-color: var(--tgui-text-field-ios-caret-color, currentcolor);
-  color: inherit;
-  @include mixins.hideScrollbar;
-  @include mixins.noHighlight;
+@layer components {
+  .root {
+    appearance: none;
+    background: none;
+    border: none;
+    outline: none;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    caret-color: var(--tgui-text-field-ios-caret-color, currentcolor);
+    color: inherit;
 
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
+    @include mixins.hideScrollbar;
+    @include mixins.noHighlight;
 
-  &:not(&:placeholder-shown) + .tgui-text-field-ios-input-placeholder {
-    display: none;
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
   }
 }
 </style>

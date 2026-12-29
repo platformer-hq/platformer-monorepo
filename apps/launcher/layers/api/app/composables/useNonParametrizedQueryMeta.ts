@@ -62,15 +62,15 @@ export function useNonParametrizedQueryMeta<
   });
 
   return {
-    options,
-    setData(updater) {
-      queryMeta.setData([], updater);
+    getData() {
+      return queryMeta.getData([]);
     },
     invalidate() {
       queryMeta.invalidate([]);
     },
-    getData() {
-      return queryMeta.getData([]);
+    options,
+    setData(updater) {
+      queryMeta.setData([], updater);
     },
   };
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ name: 'user-selection' });
+definePageMeta({ name: PageNames.UserSelection });
 </script>
 
 <template>

@@ -24,14 +24,18 @@ const { query, update: updateQuery } = useParsedQuery({
 const { t } = useI18n({
   messages: {
     en: {
-      'button.create': 'Create',
-      'button.update': 'Update',
-      'button.invalidUrl': 'URL is invalid',
+      button: {
+        create: 'Create',
+        invalidUrl: 'URL is invalid',
+        update: 'Update',
+      },
     },
     ru: {
-      'button.create': 'Создать',
-      'button.update': 'Обновить',
-      'button.invalidUrl': 'Ссылка невалидна',
+      button: {
+        create: 'Создать',
+        invalidUrl: 'Ссылка невалидна',
+        update: 'Обновить',
+      },
     },
   },
 });
@@ -46,14 +50,14 @@ const { data, isLoading: isLoadingPageData } = useQuery(() => appTestGroupPageQu
   testGroupId: query.value.testGroupId || undefined,
 }));
 const {
-  mutate: deleteTestGroup,
   isLoading: isDeletingTestGroup,
+  mutate: deleteTestGroup,
 } = useDeleteTestGroup(props.appId);
 const {
-  mutate: updateTestGroup,
   isLoading: isUpdatingTestGroup,
+  mutate: updateTestGroup,
 } = useUpdateTestGroup(props.appId);
-const { mutate: createTestGroup, isLoading: isCreatingTestGroup } = useCreateTestGroup();
+const { isLoading: isCreatingTestGroup, mutate: createTestGroup } = useCreateTestGroup();
 const isSendingMutationRequest = computed(() => (
   isUpdatingTestGroup.value
   || isCreatingTestGroup.value
@@ -93,8 +97,8 @@ const showBottomBar = computed(() => {
 const handleButtonClick = () => {
   const shared = {
     enabled: pageStore.enabled,
-    title: pageStore.title,
     platformIds: pageStore.platformIds,
+    title: pageStore.title,
     url: pageStore.url,
     userIds: pageStore.users.map(user => user.id),
   };
@@ -117,11 +121,11 @@ const handleDelete = () => {
 // I guess, changes will be lost if the user just refreshes the page. The store
 // values will be just overwritten. Maybe use some kind of "isDirty" flag?
 watch(() => ({
-  testGroup: data.value?.testGroup,
   isFromUserSelection: !!query.value.userSelectionNavId
     && userSelectionStore.navId === query.value.userSelectionNavId,
+  testGroup: data.value?.testGroup,
   userSelection: userSelectionStore.selectedUsers || [],
-}), ({ testGroup, userSelection, isFromUserSelection }) => {
+}), ({ isFromUserSelection, testGroup, userSelection }) => {
   if (!testGroup) {
     return;
   }
@@ -134,7 +138,7 @@ watch(() => ({
     pageStore.setPlatformIds(testGroup.platformIds);
     pageStore.setUsers(testGroup.users);
   }
-}, { immediate: true, deep: true });
+}, { deep: true, immediate: true });
 
 onMounted(() => {
   updateQuery({ userSelectionNavId }, { replace: true });

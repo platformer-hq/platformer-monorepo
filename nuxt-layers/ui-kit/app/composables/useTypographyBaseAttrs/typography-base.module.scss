@@ -1,0 +1,35 @@
+@use "~scss/mixins";
+
+@layer components.typography-base {
+  .root {
+    margin: 0;
+  }
+
+  .alignLeft {
+    text-align: left;
+  }
+
+  .alignCenter {
+    text-align: center;
+  }
+
+  .alignRight {
+    text-align: right;
+  }
+
+  .caps {
+    text-transform: uppercase;
+  }
+
+  .singleLine {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .clamped {
+    text-overflow: ellipsis;
+
+    @include mixins.lineClamp(var(--max-lines));
+  }
+}

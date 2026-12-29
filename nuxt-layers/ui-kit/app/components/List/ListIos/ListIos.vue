@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KnownHtmlTag } from '#ui-kit/types';
+import type { KnownHtmlTag } from '~ui-kit/types';
 
 withDefaults(defineProps<{
   /**
@@ -12,17 +12,19 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <component :is="as" class="tgui-list-ios">
+  <component :is="as" :class="cn.root">
     <slot />
   </component>
 </template>
 
-<style>
-.tgui-list-ios {
-  appearance: none;
-  display: block;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
+<style lang="scss" module="cn">
+@layer components {
+  .root {
+    appearance: none;
+    display: block;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
 }
 </style>
