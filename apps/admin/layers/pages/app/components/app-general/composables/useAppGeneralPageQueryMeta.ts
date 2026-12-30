@@ -5,7 +5,7 @@ import { AppGeneralPageDataDocument } from '../operations';
 export function useAppGeneralPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
-      key: [AppGeneralPageDataDocument],
+      key: [AppGeneralPageDataDocument, appId],
       async query() {
         const { app } = Result.unwrap(await apiGqlRequest(AppGeneralPageDataDocument, { appId }));
         return app
