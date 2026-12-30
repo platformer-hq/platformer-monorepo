@@ -1,3 +1,4 @@
+import { parse as parseInitData } from '@tma.js/init-data';
 import {
   retrieveAndroidDeviceData,
   retrieveLaunchParams,
@@ -12,7 +13,7 @@ export const useTmaStore = defineStore('tma', () => {
   const user = useSessionStorage(
     'tma-user',
     () => {
-      const user = launchParams.tgWebAppData?.user;
+      const user = initDataRaw ? parseInitData(initDataRaw).user : undefined;
       return user
         ? {
           allowsWriteToPm: user.allows_write_to_pm,

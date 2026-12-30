@@ -1,4 +1,4 @@
-import { parseLaunchParamsQuery } from '@tma.js/sdk-vue';
+import { parseLaunchParams, type LaunchParams } from '@tma.js/sdk-vue';
 
 export interface HashLaunchParams {
   /**
@@ -8,7 +8,7 @@ export interface HashLaunchParams {
   /**
    * Parsed launch parameters.
    */
-  parsed: ReturnType<typeof parseLaunchParamsQuery>;
+  parsed: LaunchParams;
   /**
    * Raw init data (tgWebAppData). Empty string if missing.
    */
@@ -22,7 +22,7 @@ function tryParse(raw: string | null | undefined): HashLaunchParams | undefined 
   try {
     return {
       initDataRaw: new URLSearchParams(raw).get('tgWebAppData') || '',
-      parsed: parseLaunchParamsQuery(raw),
+      parsed: parseLaunchParams(raw),
       raw,
     };
   } catch {

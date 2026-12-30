@@ -45,7 +45,7 @@ watch(checked, checked => {
       v-model="checked"
       :disabled
       type="checkbox"
-      @change="hapticFeedback.selectionChanged.ifAvailable()"
+      @change="hapticFeedback.isSupported() && hapticFeedback.selectionChanged()"
     >
     <span :class="[cn.mark, cn.markLeft, checked && cn.markVisible]"/>
     <span :class="[cn.mark, cn.markRight, !checked && cn.markVisible]"/>

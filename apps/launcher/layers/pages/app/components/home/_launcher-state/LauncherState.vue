@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { miniApp, useSignal } from '@tma.js/sdk-vue';
+import { miniApp, useComputed } from '@tma.js/sdk-vue';
 import { ApiGraphQLResponseError } from '@workspace/api';
 import type * as v from 'valibot';
 
@@ -158,7 +158,7 @@ const contentTransition = createReversibleTransition({
 
 const redirecting = ref(false);
 const splashIcon = ref(props.data?.iconUrl);
-const isDark = useSignal(miniApp.isDark);
+const isDark = useComputed(miniApp.isDark);
 
 const icon = computed<'loading' | 'warning' | 'error' | undefined>(() => {
   const { state } = props;

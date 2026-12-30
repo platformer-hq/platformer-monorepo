@@ -20,7 +20,7 @@ const { pressed } = useMousePressed({ target: useTemplateRef('root') });
       :value
       :disabled
       type="radio"
-      @change="hapticFeedback.selectionChanged.ifAvailable()"
+      @change="hapticFeedback.isSupported() && hapticFeedback.selectionChanged()"
     >
     <svg
       :class="[cn.icon, checked && cn.iconChecked]"

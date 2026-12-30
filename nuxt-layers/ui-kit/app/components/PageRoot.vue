@@ -4,10 +4,10 @@ import {
   isRGB,
   miniApp,
   themeParams,
-  useSignal,
+  useComputed,
   type RGB,
-  type KnownThemeParamsKey,
 } from '@tma.js/sdk-vue';
+import { setMiniAppColor, type KnownThemeParamsKey } from '@workspace/tma';
 
 import type { UseSafeAreaInsetsAttrsSide } from '~ui-kit/composables/useSafeAreaInsetsAttrs/types';
 
@@ -59,7 +59,7 @@ const emit = defineEmits<{ back: [] }>();
 const rootRef = useTemplateRef('root');
 
 //#region Back button adjustments.
-const isBackButtonMounted = useSignal(backButton.isMounted);
+const isBackButtonMounted = useComputed(backButton.isMounted);
 watchPostEffect(() => {
   if (!isBackButtonMounted.value) {
     return;
@@ -108,9 +108,9 @@ const colorsObject = computed(() => {
   };
 });
 
-const headerColor = useSignal(miniApp.headerColor);
-const bgColor = useSignal(miniApp.bgColor);
-const bottomBarColor = useSignal(miniApp.bottomBarColor);
+const headerColor = useComputed(miniApp.headerColor);
+const bgColor = useComputed(miniApp.bgColor);
+const bottomBarColor = useComputed(miniApp.bottomBarColor);
 
 // We use post effect here as long as colors-related changes must be applied only when
 // the DOM was updated. Otherwise, we will first see colors updated, but the view is not rendered
@@ -118,13 +118,13 @@ const bottomBarColor = useSignal(miniApp.bottomBarColor);
 watchPostEffect(() => {
   const { background, bottomBar, header } = colorsObject.value;
   if (!areColorsSame(headerColor.value, header)) {
-    miniApp.setHeaderColor.ifAvailable(header);
+    setMiniAppColor('header', header);
   }
   if (!areColorsSame(bgColor.value, background)) {
-    miniApp.setBgColor.ifAvailable(background);
+    setMiniAppColor('background', background);
   }
   if (!areColorsSame(bottomBarColor.value, bottomBar)) {
-    miniApp.setBottomBarColor.ifAvailable(bottomBar);
+    setMiniAppColor('bottomBar', bottomBar);
   }
 });
 //#endregion

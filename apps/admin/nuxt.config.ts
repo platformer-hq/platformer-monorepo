@@ -137,6 +137,7 @@ export default defineNuxtConfig({
     },
     optimizeDeps: {
       include: [
+        '@tma.js/init-data',
         '@tma.js/sdk-vue',
         'eruda',
         '@vueuse/core',

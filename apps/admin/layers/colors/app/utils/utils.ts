@@ -1,4 +1,4 @@
-import type { KnownThemeParamsKey as SdkKnownThemeParamsKey } from '@tma.js/sdk-vue';
+import type { KnownThemeParamsKey as SdkKnownThemeParamsKey } from '@workspace/tma';
 
 import type {
   AnyKnownColorKey,

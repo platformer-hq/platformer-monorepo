@@ -48,19 +48,12 @@ export interface BundledScript {
 /**
  * Bundles a script with its imports into a minified IIFE.
  *
- * Rollup is used rather than esbuild for its tree-shaking: it drops unused members of
- * namespace re-exports (`import * as fp from 'fp-ts'`, then `fp.either.map`), which esbuild
- * keeps. For a script importing `@tma.js/sdk-vue`, that is 20 KB instead of 74 KB.
+ * Rollup is used rather than esbuild for its better tree-shaking. For a script importing
+ * `@tma.js/sdk-vue`, that is 10 KB instead of 13 KB.
  */
 export async function bundleScript(filePath: string): Promise<BundledScript> {
   const bundle = await rollup({
     input: filePath,
-    onwarn(warning, warn) {
-      // fp-ts's ES modules reference top-level `this`, which rollup rewrites to `undefined`.
-      if (warning.code !== 'THIS_IS_UNDEFINED') {
-        warn(warning);
-      }
-    },
     plugins: [
       rawPlugin(),
       nodeResolve({ browser: true, extensions: ['.js', '.ts'] }),

@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "license": "ISC",
   "peerDependencies": {
-    "@tma.js/sdk-vue": "^1.0.0"
+    "@tma.js/sdk": "^4.0.0",
+    "@tma.js/sdk-vue": "^4.0.0"
   },
   "scripts": {
     "lint": "eslint .",

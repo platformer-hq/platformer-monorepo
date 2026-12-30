@@ -132,7 +132,11 @@ onMounted(() => {
   initDataRaw.value = $init.launchParams.initDataRaw;
 });
 
-const hapticError = () => hapticFeedback.notificationOccurred.ifAvailable('error');
+const hapticError = () => {
+  if (hapticFeedback.isSupported()) {
+    hapticFeedback.notificationOccurred('error');
+  }
+};
 </script>
 
 <template>

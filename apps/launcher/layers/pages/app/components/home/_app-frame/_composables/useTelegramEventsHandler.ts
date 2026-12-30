@@ -1,14 +1,7 @@
-import {
-  miniApp,
-  postEvent,
-  type KnownThemeParamsKey,
-  type MethodName,
-  type RGB,
-} from '@tma.js/sdk-vue';
-import { useEventListener } from '@vueuse/core';
+import { postEvent, type AnyColor, type MethodName } from '@tma.js/sdk-vue';
+import { tryOnScopeDispose, useEventListener } from '@vueuse/core';
+import { setMiniAppColor } from '@workspace/tma';
 import * as v from 'valibot';
-
-type AnyColor = KnownThemeParamsKey | RGB | string;
 
 export function useTelegramEventsHandler(options: {
   iframe: MaybeRefOrGetter<HTMLIFrameElement | null>;
@@ -57,16 +50,8 @@ export function useTelegramEventsHandler(options: {
       uiColors.forEach(({ color, component }) => {
         try {
           console.log('Restoring UI color', { color, component });
-          if (component === 'header') {
-            miniApp.setHeaderColor.ifAvailable(color);
-            return;
-          }
-          if (component === 'background') {
-            miniApp.setBgColor.ifAvailable(color);
-            return;
-          }
-          // This method may fail in Web version of Telegram.
-          miniApp.setBottomBarColor.ifAvailable(color);
+          // Setting the bottom bar color may fail in Web version of Telegram.
+          setMiniAppColor(component, color);
         } catch (e) {
           console.warn('Failed to restore UI color', component, color, e);
         }
@@ -108,21 +93,32 @@ export function useTelegramEventsHandler(options: {
           eventData,
         )
       ) {
-        return miniApp.setHeaderColor.ifAvailable(
+        return setMiniAppColor(
+          'header',
           'color' in eventData ? eventData.color : eventData.color_key,
         );
       }
     }
     if (['web_app_set_background_color', 'web_app_set_bottom_bar_color'].includes(eventType)) {
       if (v.is(v.object({ color: v.string() }), eventData)) {
-        return miniApp[
-          eventType === 'web_app_set_background_color' ? 'setBgColor' : 'setBottomBarColor'
-        ].ifAvailable(eventData.color);
+        return setMiniAppColor(
+          eventType === 'web_app_set_background_color' ? 'background' : 'bottomBar',
+          eventData.color,
+        );
       }
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (postEvent as any)(eventType, eventData);
   };
+
+  // Native Telegram clients don't use window messages to send events. The wrapped mini app is
+  // opened in an iframe and expects them in the same form as in Telegram Web.
+  tryOnScopeDispose(onNativeEvent((eventType, eventData) => {
+    toValue(options.iframe)?.contentWindow?.postMessage(
+      JSON.stringify({ eventData, eventType }),
+      toValue(options.iframeOrigin),
+    );
+  }));
 
   useEventListener(window, 'message', ({ data, source }) => {
     const wnd = toValue(options.iframe)?.contentWindow;

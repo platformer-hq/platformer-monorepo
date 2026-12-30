@@ -239,9 +239,15 @@ importers:
       '@pinia/nuxt':
         specifier: ^1.0.4
         version: 1.0.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.3.1)(giget@3.2.0)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.159.0)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3)))(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))
+      '@tma.js/init-data':
+        specifier: ^4.0.0
+        version: 4.0.0(typescript@6.0.3)
+      '@tma.js/sdk':
+        specifier: ^4.0.0
+        version: 4.0.0(typescript@6.0.3)
       '@tma.js/sdk-vue':
-        specifier: ^1.0.22
-        version: 1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
+        specifier: ^4.0.0
+        version: 4.0.0(@tma.js/sdk@4.0.0(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^14.3.0
         version: 14.3.0(vue@3.5.48(typescript@6.0.3))
@@ -372,9 +378,12 @@ importers:
       '@pinia/nuxt':
         specifier: ^1.0.4
         version: 1.0.4(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.3.1)(giget@3.2.0)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.159.0)(pinia@4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3)))(rolldown@1.6.0)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.6.0)(rollup@4.71.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.0)))
+      '@tma.js/sdk':
+        specifier: ^4.0.0
+        version: 4.0.0(typescript@6.0.3)
       '@tma.js/sdk-vue':
-        specifier: ^1.0.22
-        version: 1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
+        specifier: ^4.0.0
+        version: 4.0.0(@tma.js/sdk@4.0.0(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^14.3.0
         version: 14.3.0(vue@3.5.48(typescript@6.0.3))
@@ -505,9 +514,12 @@ importers:
 
   nuxt-layers/ui-kit:
     dependencies:
+      '@tma.js/sdk':
+        specifier: ^4.0.0
+        version: 4.0.0(typescript@6.0.3)
       '@tma.js/sdk-vue':
-        specifier: ^1.0.0
-        version: 1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
+        specifier: ^4.0.0
+        version: 4.0.0(@tma.js/sdk@4.0.0(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^14.0.0
         version: 14.3.0(vue@3.5.48(typescript@6.0.3))
@@ -517,6 +529,9 @@ importers:
       '@workspace/icons':
         specifier: workspace:*
         version: link:../../packages/icons
+      '@workspace/tma':
+        specifier: workspace:*
+        version: link:../../packages/tma
       vue:
         specifier: ^3.0.0
         version: 3.5.48(typescript@6.0.3)
@@ -745,9 +760,12 @@ importers:
 
   packages/tma:
     dependencies:
+      '@tma.js/sdk':
+        specifier: ^4.0.0
+        version: 4.0.0(typescript@6.0.3)
       '@tma.js/sdk-vue':
-        specifier: ^1.0.0
-        version: 1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
+        specifier: ^4.0.0
+        version: 4.0.0(@tma.js/sdk@4.0.0(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))
     devDependencies:
       '@workspace/eslint-config':
         specifier: workspace:*
@@ -3381,28 +3399,21 @@ packages:
     peerDependencies:
       graphql: ^16.0.0
 
-  '@tma.js/bridge@2.3.3':
-    resolution: {integrity: sha512-R2o/bJY/mc8Kg4F3sF515DawCEUOVpHaOnW/zGq95Tell/ptb/7XPzCa7Ko5iq8KrlmHjpiK/0xnnF423lJ4Vw==}
+  '@tma.js/bridge@4.0.0':
+    resolution: {integrity: sha512-JfuO2SzT5X1zOdaW51SqHGW3gs2GFOaCPne2yEQ2rWK6RfE/omvTyUEwhgWeHXKOy/ynH32D39E2y4t8JRDeCQ==}
 
-  '@tma.js/sdk-vue@1.0.22':
-    resolution: {integrity: sha512-UDCBSYto6GNDsS3qGN2Fgmw8W2Z35FRoorJdPoDi6wCEozPANm5VbPSGG8sjWdUSLFbxNtZTGjSdwGBDgJx3PA==}
+  '@tma.js/init-data@4.0.0':
+    resolution: {integrity: sha512-nsRiS9ZWylucyMIKQ/oWlii/9AiiRHRCR8vzTcKXx9mOon72tB/nDg94dwN+OyJeMWPO5pM9GDrmNPcPIt2zqw==}
+    engines: {node: '>=20'}
+
+  '@tma.js/sdk-vue@4.0.0':
+    resolution: {integrity: sha512-QBpBT77cCLw2q+s6kir3xhtYmXz20bxbdY0C/iW29zuCYIJFLBIeCs8cx47PDm8cNBVi2X6H5GVfLTIrc1dyzA==}
     peerDependencies:
-      vue: ^3.0.0
+      '@tma.js/sdk': ^4.0.0
+      vue: ^3.2.0
 
-  '@tma.js/sdk@3.2.3':
-    resolution: {integrity: sha512-h9Djl0FqDrsc+sxRQ7c6DmpE5Yx+jw1oVDwlDTmgUbOByW9zrVEjvcggWR1ClK4CPQPUXkj0gaUkOWndPOgKeA==}
-
-  '@tma.js/signals@1.0.1':
-    resolution: {integrity: sha512-i2HUuwGqL4BmM5KAklAUhMhlEgUOF+F4nMHHS/zxrmD0upHE/0CiXCEdQxVeeOGN6e2RrKlonA40sDtR6OUDCw==}
-
-  '@tma.js/toolkit@1.0.4':
-    resolution: {integrity: sha512-6CDlkgc+43WD2jy6jog3B50yt9t+/wRwrN25zOa4iSw4IzfqoFjaQcJzTupBYaRxz19C3Rrir7p0/qStS/Z8vw==}
-
-  '@tma.js/transformers@1.2.0':
-    resolution: {integrity: sha512-6bpzbcsSIwfTHa4Xpr1O9yAOL7YBx6ttk9A0lpKibLdkt3Qz60dHtfdf9lkGNndHzPbypggTlTdJQ2Rq+FwiiA==}
-
-  '@tma.js/types@1.0.2':
-    resolution: {integrity: sha512-qs4mi+U1xZmMQBdMhWAo1X4YqUJ/ae0y28s+GNCpQq58bsJo0h8rvyVOB1RwPvXogIY9+yribbZe6z3AIJmsAQ==}
+  '@tma.js/sdk@4.0.0':
+    resolution: {integrity: sha512-IqLbq9N9gEZv+J7oXuVh1dCuNF2VYxefk/szwzA9iekJZX3kyP/iIxzo+tkq4T6PzOgDpUCMgQ3qh1zTaUh/tA==}
 
   '@turbo/darwin-64@2.11.17':
     resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
@@ -4081,9 +4092,6 @@ packages:
     resolution: {integrity: sha512-NF+epuEdnUYVlGuhaxbbq+dvJttwLnGY+YixlXlME5KpQ5W3CnXA5cVTneY3SPbPDRkcjMbifrwmFYcClgOZeg==}
     engines: {node: '>= 0.8'}
 
-  better-promises@1.0.0:
-    resolution: {integrity: sha512-gPgL2nRgeSbMIe3QpsYdKR3K0S9OZuphVuos60Eqsw8d/6GivOkyJ5D/zmnolJ6hzh7upnnflBUWUlQh4qpU2A==}
-
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
@@ -4655,11 +4663,11 @@ packages:
   error-ex@1.3.4:
     resolution: {integrity: sha512-sqQamAnR14VgCr1A618A3sGrygcpK+HEbenA/HiEAkkUwcZIIB/tgWqHFxWgOyDh4nB4JCRimh79dR5Ywc9MDQ==}
 
-  error-kid@1.1.0:
-    resolution: {integrity: sha512-PwVk1XJt8bOAkptsG/ezLwh64m3TrWjCW8X95wnDjPjHRkkn3/I13m76zuFrGVr/zLsCZao+08OsOcJbUNEPZg==}
-
   error-kid@2.0.0:
     resolution: {integrity: sha512-U8lVKG2Fg7rDZ5b5bL7ZewhzWQrUYtCHlgb7SFcAgxObFgt47jR5l9dq/Kx4AW9gAmb8B2BD3VERXciU9Q9BZA==}
+
+  error-kid@3.1.0:
+    resolution: {integrity: sha512-MCUnDB4xQr9lhZBsLDAoGdLJbpfw+DCFX/0MBI4e9frnP7UQMHIoSHjBI8LTC25VPToVescMqMt7Ir57+xBI7A==}
 
   error-stack-parser-es@1.0.5:
     resolution: {integrity: sha512-5qucVt2XcuGMcEGgWI7i+yZpmpByQ8J1lHhcL7PwqCwu9FPP3VUXzT4ltHe5i2z9dePwEHcDVOAfSnHsOlCXRA==}
@@ -5030,9 +5038,6 @@ packages:
   formdata-polyfill@4.0.10:
     resolution: {integrity: sha512-buewHzMvYL29jdeQTVILecSaZKnt/RJWjoZCF5OW60Z67/GmSLBkOFM7qh1PI3zFNtJbaZL5eQu1vLfazOwj4g==}
     engines: {node: '>=12.20.0'}
-
-  fp-ts@2.16.11:
-    resolution: {integrity: sha512-LaI+KaX2NFkfn1ZGHoKCmcfv7yrZsC3b8NtWsTVQeHkq4F27vI5igUuO53sxqDEa2gNQMHFPmpojDw/1zmUK7w==}
 
   fraction.js@5.3.4:
     resolution: {integrity: sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==}
@@ -11587,58 +11592,33 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tma.js/bridge@2.3.3(typescript@6.0.3)':
+  '@tma.js/bridge@4.0.0(typescript@6.0.3)':
     dependencies:
-      '@tma.js/signals': 1.0.1
-      '@tma.js/toolkit': 1.0.4
-      '@tma.js/transformers': 1.2.0(typescript@6.0.3)
-      '@tma.js/types': 1.0.2
-      better-promises: 1.0.0
-      error-kid: 2.0.0
-      fp-ts: 2.16.11
-      mitt: 3.0.1
+      error-kid: 3.1.0
       valibot: 1.6.0(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
 
-  '@tma.js/sdk-vue@1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))':
+  '@tma.js/init-data@4.0.0(typescript@6.0.3)':
     dependencies:
-      '@tma.js/sdk': 3.2.3(typescript@6.0.3)
+      error-kid: 3.1.0
+      valibot: 1.6.0(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
+
+  '@tma.js/sdk-vue@4.0.0(@tma.js/sdk@4.0.0(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))':
+    dependencies:
+      '@tma.js/sdk': 4.0.0(typescript@6.0.3)
       vue: 3.5.48(typescript@6.0.3)
-    transitivePeerDependencies:
-      - typescript
 
-  '@tma.js/sdk@3.2.3(typescript@6.0.3)':
+  '@tma.js/sdk@4.0.0(typescript@6.0.3)':
     dependencies:
-      '@tma.js/bridge': 2.3.3(typescript@6.0.3)
-      '@tma.js/signals': 1.0.1
-      '@tma.js/toolkit': 1.0.4
-      '@tma.js/transformers': 1.2.0(typescript@6.0.3)
-      '@tma.js/types': 1.0.2
-      better-promises: 1.0.0
-      error-kid: 2.0.0
-      fp-ts: 2.16.11
+      '@tma.js/bridge': 4.0.0(typescript@6.0.3)
+      '@tma.js/init-data': 4.0.0(typescript@6.0.3)
+      error-kid: 3.1.0
       valibot: 1.6.0(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
-
-  '@tma.js/signals@1.0.1': {}
-
-  '@tma.js/toolkit@1.0.4':
-    dependencies:
-      better-promises: 1.0.0
-      fp-ts: 2.16.11
-
-  '@tma.js/transformers@1.2.0(typescript@6.0.3)':
-    dependencies:
-      '@tma.js/toolkit': 1.0.4
-      '@tma.js/types': 1.0.2
-      fp-ts: 2.16.11
-      valibot: 1.6.0(typescript@6.0.3)
-    transitivePeerDependencies:
-      - typescript
-
-  '@tma.js/types@1.0.2': {}
 
   '@turbo/darwin-64@2.11.17':
     optional: true
@@ -12609,10 +12589,6 @@ snapshots:
     dependencies:
       safe-buffer: 5.1.2
 
-  better-promises@1.0.0:
-    dependencies:
-      error-kid: 1.1.0
-
   bindings@1.5.0:
     dependencies:
       file-uri-to-path: 1.0.0
@@ -13139,9 +13115,9 @@ snapshots:
     dependencies:
       is-arrayish: 0.2.1
 
-  error-kid@1.1.0: {}
-
   error-kid@2.0.0: {}
+
+  error-kid@3.1.0: {}
 
   error-stack-parser-es@1.0.5: {}
 
@@ -13617,8 +13593,6 @@ snapshots:
   formdata-polyfill@4.0.10:
     dependencies:
       fetch-blob: 3.2.0
-
-  fp-ts@2.16.11: {}
 
   fraction.js@5.3.4: {}
 

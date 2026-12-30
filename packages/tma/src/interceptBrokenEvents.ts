@@ -21,12 +21,12 @@ export function interceptBrokenEvents(options: {
   // calls in order to get an expected behavior.
   const noInsets = { bottom: 0, left: 0, right: 0, top: 0 };
   mockTelegramEnv({
-    onEvent(event, next) {
+    onMethod(method, next) {
       if (options.macOS) {
-        if (event.name === 'web_app_request_theme') {
+        if (method.name === 'web_app_request_theme') {
           return emitEvent('theme_changed', { theme_params: themeParams.state() });
         }
-        if (event.name === 'web_app_request_viewport') {
+        if (method.name === 'web_app_request_viewport') {
           return emitEvent('viewport_changed', {
             height: viewport.height(),
             is_expanded: viewport.isExpanded(),
@@ -36,11 +36,11 @@ export function interceptBrokenEvents(options: {
         }
       }
       if (options.webK) {
-        if (event.name === 'web_app_request_safe_area') {
+        if (method.name === 'web_app_request_safe_area') {
           return emitEvent('safe_area_changed', noInsets);
         }
       }
-      if (event.name === 'web_app_request_content_safe_area') {
+      if (method.name === 'web_app_request_content_safe_area') {
         return emitEvent('content_safe_area_changed', noInsets);
       }
       next();

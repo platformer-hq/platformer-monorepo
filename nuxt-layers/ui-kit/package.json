@@ -12,11 +12,13 @@
   },
   "dependencies": {
     "@workspace/icons": "workspace:*",
-    "@workspace-layers/scss": "workspace:*"
+    "@workspace-layers/scss": "workspace:*",
+    "@workspace/tma": "workspace:*"
   },
   "peerDependencies": {
     "pinia": "^4.1.1",
-    "@tma.js/sdk-vue": "^1.0.0",
+    "@tma.js/sdk": "^4.0.0",
+    "@tma.js/sdk-vue": "^4.0.0",
     "@vueuse/core": "^14.0.0",
     "vue": "^3.0.0"
   },

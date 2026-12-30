@@ -15,7 +15,7 @@ const checked = defineModel<boolean>('checked', { default: false });
       v-model="checked"
       :disabled
       type="checkbox"
-      @change="hapticFeedback.selectionChanged.ifAvailable()"
+      @change="hapticFeedback.isSupported() && hapticFeedback.selectionChanged()"
     >
     <span :class="[cn.track, checked && cn.trackChecked]"/>
     <span :class="[cn.knob, checked && cn.knobChecked]" />

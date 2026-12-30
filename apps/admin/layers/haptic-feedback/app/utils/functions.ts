@@ -5,13 +5,19 @@ import {
 } from '@tma.js/sdk-vue';
 
 export function hapticImpactOccurred(style: ImpactHapticFeedbackStyle) {
-  hapticFeedback.impactOccurred.ifAvailable(style);
+  if (hapticFeedback.isSupported()) {
+    hapticFeedback.impactOccurred(style);
+  }
 }
 
 export function hapticNotificationOccurred(type: NotificationHapticFeedbackType) {
-  hapticFeedback.notificationOccurred.ifAvailable(type);
+  if (hapticFeedback.isSupported()) {
+    hapticFeedback.notificationOccurred(type);
+  }
 }
 
 export function hapticSelectionChanged() {
-  hapticFeedback.selectionChanged.ifAvailable();
+  if (hapticFeedback.isSupported()) {
+    hapticFeedback.selectionChanged();
+  }
 }

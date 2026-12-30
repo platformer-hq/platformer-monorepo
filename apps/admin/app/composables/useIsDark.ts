@@ -1,8 +1,8 @@
-import { miniApp, useSignal } from '@tma.js/sdk-vue';
+import { miniApp, useComputed } from '@tma.js/sdk-vue';
 
 /**
  * @returns True if the current theme is considered dark.
  */
 export function useIsDark() {
-  return useSignal(miniApp.isDark);
+  return useComputed(miniApp.isDark);
 }

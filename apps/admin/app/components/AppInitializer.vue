@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import {
   backButton,
-  applyPolyfills,
   setDebug,
   setTargetOrigin,
   init,
-  request2,
+  request,
   themeParams,
   viewport,
   initData,
   swipeBehavior,
   miniApp,
-  toRGBFull,
+  toRGB,
+  type Computed,
+  type DeepReadonly,
 } from '@tma.js/sdk-vue';
 import { interceptBrokenEvents } from '@workspace/tma';
 import type { TransitionProps } from 'vue';
@@ -19,9 +20,6 @@ import type { TransitionProps } from 'vue';
 defineSlots<{
   default(props: { transition: TransitionProps }): unknown;
 }>();
-
-// Apply polyfills for @tma.js/sdk-vue.
-callOnce(applyPolyfills);
 
 const tmaStore = useTmaStore();
 const { setLocale } = useI18n();
@@ -50,14 +48,15 @@ await callOnce(async () => {
   setDebug(startParam.includes('debug') || import.meta.env.DEV);
   setTargetOrigin(import.meta.env.DEV ? '*' : 'https://tgl.mini-apps.store');
   init({
-    isInlineMode: !!launchParams.tgWebAppBotInline,
-    themeParams: platform.raw === 'ios'
-      // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
-      // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
-      // theme params, the client sends as new ones with valid values.
-      ? (await request2('web_app_request_theme', 'theme_changed')).theme_params
-      : launchParams.tgWebAppThemeParams,
-    version: launchParams.tgWebAppVersion,
+    launchParams: {
+      ...launchParams,
+      tgWebAppThemeParams: platform.raw === 'ios'
+        // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
+        // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
+        // theme params, the client sends as new ones with valid values.
+        ? (await request('web_app_request_theme', 'theme_changed')).theme_params
+        : launchParams.tgWebAppThemeParams,
+    },
   });
 
   // In dev mode we don't use Platformer's launcher, so we need to intercept broken
@@ -72,7 +71,7 @@ await callOnce(async () => {
   // Initialize required components.
   initData.restore();
   backButton.mount();
-  if (swipeBehavior.mount.isSupported()) {
+  if (swipeBehavior.isSupported()) {
     swipeBehavior.mount();
     swipeBehavior.disableVertical();
   }
@@ -86,14 +85,11 @@ await callOnce(async () => {
 
   // Set global properties required by styles - platform identifier and scheme.
   function subAndApplyToValue<T>(
-    signal: {
-      (): T;
-      sub: (listener: (value: T) => void) => VoidFunction;
-    },
-    fn: (value: T) => void,
+    source: Computed<T>,
+    fn: (value: DeepReadonly<T>) => void,
   ) {
-    signal.sub(fn);
-    fn(signal());
+    source.subscribe(fn);
+    fn(source());
   }
 
   subAndApplyToValue(themeParams.isDark, isDark => {
@@ -102,12 +98,12 @@ await callOnce(async () => {
 
   // We require this text color parts to make "secondary-accent-color" to work properly.
   [
-    { name: 'accent-text-color-parts', signal: themeParams.accentTextColor },
-    { name: 'destructive-text-color-parts', signal: themeParams.destructiveTextColor },
-  ].forEach(({ name, signal }) => {
-    subAndApplyToValue(signal, color => {
+    { name: 'accent-text-color-parts', source: themeParams.accentTextColor },
+    { name: 'destructive-text-color-parts', source: themeParams.destructiveTextColor },
+  ].forEach(({ name, source }) => {
+    subAndApplyToValue(source, color => {
       if (color) {
-        const pureColor = toRGBFull(color).slice(1);
+        const pureColor = toRGB(color).slice(1);
         document.documentElement.style.setProperty(
           `--${name}`,
           new Array(3)
@@ -128,7 +124,7 @@ await callOnce(async () => {
   }
   let locale = localeResult.ok ? localeResult.data : undefined;
   if (!locale) {
-    const languageCode = tmaStore.launchParams.tgWebAppData?.user?.language_code;
+    const languageCode = initData.user()?.language_code;
     if (isKnownLocale(languageCode)) {
       locale = languageCode;
     }

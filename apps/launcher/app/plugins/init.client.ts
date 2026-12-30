@@ -1,15 +1,14 @@
 import {
-  applyPolyfills,
   setDebug,
   setTargetOrigin,
   init,
-  request2,
+  request,
   themeParams,
   viewport,
   initData,
   miniApp,
 } from '@tma.js/sdk-vue';
-import { interceptBrokenEvents } from '@workspace/tma';
+import { interceptBrokenEvents, setMiniAppColor } from '@workspace/tma';
 
 import { retrieveLaunchParamsFromHash } from '@/utils/retrieveLaunchParamsFromHash';
 
@@ -20,16 +19,10 @@ export default defineNuxtPlugin({
     // initial navigation (on the "app:created" hook), as it corrupts the hash part.
     const launchParams = retrieveLaunchParamsFromHash();
 
-    // Apply polyfills for @tma.js/sdk-vue.
-    applyPolyfills();
-
     const {
-      tgWebAppBotInline,
-      tgWebAppData,
       tgWebAppPlatform,
       tgWebAppStartParam,
       tgWebAppThemeParams,
-      tgWebAppVersion,
     } = launchParams.parsed;
 
     // Init eruda.
@@ -48,14 +41,15 @@ export default defineNuxtPlugin({
     setDebug(tgWebAppStartParam?.includes('debug') || import.meta.env.DEV);
     setTargetOrigin(import.meta.env.DEV ? '*' : 'https://web.telegram.org');
     init({
-      isInlineMode: !!tgWebAppBotInline,
-      themeParams: tgWebAppPlatform === 'ios'
-        // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
-        // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
-        // theme params, the client sends as new ones with valid values.
-        ? (await request2('web_app_request_theme', 'theme_changed')).theme_params
-        : tgWebAppThemeParams,
-      version: tgWebAppVersion,
+      launchParams: {
+        ...launchParams.parsed,
+        tgWebAppThemeParams: tgWebAppPlatform === 'ios'
+          // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
+          // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
+          // theme params, the client sends as new ones with valid values.
+          ? (await request('web_app_request_theme', 'theme_changed')).theme_params
+          : tgWebAppThemeParams,
+      },
     });
 
     // Intercept broken mini apps events and respond with a correct data.
@@ -74,18 +68,16 @@ export default defineNuxtPlugin({
     initData.restore();
     themeParams.mount();
     themeParams.bindCssVars();
-    if (miniApp.mount.isAvailable()) {
-      miniApp.mount();
-      miniApp.bindCssVars(key => `--tg-app-${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`);
-      miniApp.setHeaderColor.ifAvailable('bg_color');
-      miniApp.setBgColor.ifAvailable('bg_color');
-      miniApp.setBottomBarColor.ifAvailable('bg_color');
-    }
+    miniApp.mount();
+    miniApp.bindCssVars(key => `--tg-app-${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`);
+    setMiniAppColor('header', 'bg_color');
+    setMiniAppColor('background', 'bg_color');
+    setMiniAppColor('bottomBar', 'bg_color');
     await viewport.mount();
     viewport.bindCssVars();
 
     // Configure the current locale.
-    const languageCode = tgWebAppData?.user?.language_code;
+    const languageCode = initData.user()?.language_code;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (app.$i18n as any).setLocale(
       languageCode === 'en' || languageCode === 'ru' ? languageCode : 'en',

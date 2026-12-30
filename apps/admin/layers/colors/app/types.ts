@@ -1,4 +1,4 @@
-import type { KnownThemeParamsKey as SDKKnownThemeParamsKey } from '@tma.js/sdk-vue';
+import type { KnownThemeParamsKey as SDKKnownThemeParamsKey } from '@workspace/tma';
 
 type RemoveColor<T extends string> = T extends `${infer U}_color` ? U : never;
 type ReplaceLodash<T extends string> = T extends `${infer A}_${infer B}`

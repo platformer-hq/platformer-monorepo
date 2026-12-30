@@ -53,7 +53,7 @@ watch(checked, () => {
       :value
       :disabled
       type="radio"
-      @change="hapticFeedback.selectionChanged.ifAvailable()"
+      @change="hapticFeedback.isSupported() && hapticFeedback.selectionChanged()"
     >
     <span ref="inner" :class="[cn.inner, checked && cn.innerChecked]"/>
   </label>

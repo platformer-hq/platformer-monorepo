@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { miniApp, useSignal } from '@tma.js/sdk-vue';
+import { miniApp, useComputed } from '@tma.js/sdk-vue';
 
 import {
   ButtonAndroid,
@@ -40,7 +40,7 @@ const { t } = useI18n({
 });
 
 const isButtonEnabled = computed(() => props.action !== 'redirecting');
-const isDark = useSignal(miniApp.isDark);
+const isDark = useComputed(miniApp.isDark);
 const platform = usePlatform();
 </script>
 
