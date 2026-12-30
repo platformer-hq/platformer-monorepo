@@ -4,9 +4,9 @@ import * as v from 'valibot';
 definePageMeta({
   name: PageNames.AppFunction,
   validate(route) {
-    const idSchema = v.pipe(v.string(), v.transform(Number), v.check(val => !Number.isNaN(val)));
+    const IdSchema = v.pipe(v.string(), v.transform(Number), v.check(val => !Number.isNaN(val)));
     return v.is(
-      v.looseObject({ appId: idSchema, fnId: idSchema }),
+      v.looseObject({ appId: IdSchema, fnId: IdSchema }),
       route.params,
     );
   },
@@ -14,9 +14,9 @@ definePageMeta({
 
 const route = useRoute();
 const params = computed(() => {
-  const idSchema = v.pipe(v.string(), v.transform(Number));
+  const IdSchema = v.pipe(v.string(), v.transform(Number));
   return v.parse(
-    v.looseObject({ appId: idSchema, fnId: idSchema }),
+    v.looseObject({ appId: IdSchema, fnId: IdSchema }),
     route.params,
   );
 });

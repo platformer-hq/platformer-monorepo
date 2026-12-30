@@ -40,8 +40,7 @@ const isPageEntered = useIsCurrentPageEntered();
 
 //#region Requests.
 const router = useRouter();
-const { setData: setTransferRequestsPageQueryData } = useTransferRequestsPageQueryMeta();
-const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isResponding, mutate: respondRequest } = useResultMutation({
   key: [RespondAppTransferRequestDocument],
   async mutation(options: { accept: boolean; requestId: number }, { apiGqlRequest }) {
@@ -59,10 +58,7 @@ const { isLoading: isResponding, mutate: respondRequest } = useResultMutation({
   },
   onSuccess(_, { accept, requestId }) {
     hapticNotificationOccurred('success');
-    setTransferRequestsPageQueryData(data => data.filter(item => item.id !== requestId));
-    if (accept) {
-      invalidateAppsPageQuery();
-    }
+    emitQueryEvent('transferRequestResponded', { accepted: accept, requestId });
     router.back();
   },
 });

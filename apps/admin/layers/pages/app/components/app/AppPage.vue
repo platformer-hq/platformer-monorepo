@@ -108,7 +108,8 @@ const { t } = useI18n({
   },
 });
 const request = useMakeApiGqlRequest();
-const { data: appData, isPending: isLoadingApp } = useQuery({
+const emitQueryEvent = useEmitQueryEvent();
+const { data: appData, isPending: isLoadingApp } = useQuery(withQueryEvents({
   key: [AppPageDataDocument, props.appId],
   async query() {
     const { app } = Result.unwrap(await request(AppPageDataDocument, { appID: props.appId }));
@@ -116,7 +117,13 @@ const { data: appData, isPending: isLoadingApp } = useQuery({
       ? { id: app.id, role: apiAppRoleToLocal(app.currentUserRole), title: app.title }
       : null;
   },
-});
+}, {
+  appUpdated(event, query) {
+    query.setData(data => (
+      data?.id === event.appId ? { ...data, title: event.title } : data
+    ));
+  },
+}));
 const { isLoading: isDeletingApp, mutate: deleteApp } = useResultMutation({
   key: [DeleteAppDocument],
   mutation(options: { appId: number }, { apiGqlRequest }) {
@@ -126,8 +133,9 @@ const { isLoading: isDeletingApp, mutate: deleteApp } = useResultMutation({
     hapticNotificationOccurred('error');
     // TODO: Popup.
   },
-  onSuccess() {
+  onSuccess(_, { appId }) {
     hapticNotificationOccurred('success');
+    emitQueryEvent('appDeleted', { appId });
     router.back();
   },
 });

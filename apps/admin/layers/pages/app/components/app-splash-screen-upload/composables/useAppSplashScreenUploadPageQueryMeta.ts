@@ -5,7 +5,7 @@ import { AppSplashScreenUploadPageDataDocument } from '../operations';
 
 export function useAppSplashScreenUploadPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
-    return defineQueryOptions((appId: number) => ({
+    return defineQueryOptions((appId: number) => withQueryEvents({
       key: [AppSplashScreenUploadPageDataDocument, appId],
       async query() {
         const data = Result.unwrap(
@@ -21,6 +21,12 @@ export function useAppSplashScreenUploadPageQueryMeta() {
             'xmlns',
           ]),
         };
+      },
+    }, {
+      appSplashScreenIconUpdated(event, query) {
+        if (event.appId === appId) {
+          query.setData(data => ({ ...data, iconUrl: event.iconUrl }));
+        }
       },
     }));
   });

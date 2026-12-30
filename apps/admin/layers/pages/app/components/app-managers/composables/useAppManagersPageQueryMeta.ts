@@ -4,7 +4,7 @@ import { AppManagersPageDataDocument } from '../operations';
 
 export function useAppManagersPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
-    return defineQueryOptions((appId: number) => ({
+    return defineQueryOptions((appId: number) => withQueryEvents({
       key: [AppManagersPageDataDocument, appId],
       async query() {
         const { app, currentUser } = Result.unwrap(
@@ -34,6 +34,30 @@ export function useAppManagersPageQueryMeta() {
             })),
           }
           : null;
+      },
+    }, {
+      appManagerInvited(event, query) {
+        if (event.appId === appId) {
+          query.setData(data => data && { ...data, invites: [...data.invites, event.invite] });
+        }
+      },
+      appManagerRemoved(event, query) {
+        if (event.appId === appId) {
+          query.setData(data => data && {
+            ...data,
+            managers: data.managers.filter(manager => manager.user.id !== event.userId),
+          });
+        }
+      },
+      appManagerRoleUpdated(event, query) {
+        if (event.appId === appId) {
+          query.setData(data => data && {
+            ...data,
+            managers: data.managers.map(manager => (
+              manager.user.id === event.userId ? { ...manager, role: event.role } : manager
+            )),
+          });
+        }
       },
     }));
   });

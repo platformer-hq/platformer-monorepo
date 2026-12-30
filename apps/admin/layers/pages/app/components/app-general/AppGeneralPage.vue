@@ -69,7 +69,8 @@ const { t } = useI18n({
 const isPageEntered = useIsCurrentPageEntered();
 
 //#region Requests.
-const { options: pageDataOptions, setData: setPageData } = useAppGeneralPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
+const { options: pageDataOptions } = useAppGeneralPageQueryMeta();
 const { data: pageData } = useQuery(() => pageDataOptions(props.appId));
 const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
   key: [UpdateAppDocument],
@@ -89,13 +90,9 @@ const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
     // TODO: popup
     hapticNotificationOccurred('error');
   },
-  onSuccess({ privacy, title }) {
+  onSuccess({ privacy, title }, { appId }) {
     hapticNotificationOccurred('success');
-    setPageData(props.appId, data => (
-      data
-        ? { ...data, privacy: apiAppPrivacyToLocal(privacy), title }
-        : data
-    ));
+    emitQueryEvent('appUpdated', { appId, privacy: apiAppPrivacyToLocal(privacy), title });
   },
 });
 //#endregion

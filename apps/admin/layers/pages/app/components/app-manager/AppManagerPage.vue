@@ -86,7 +86,7 @@ const { t } = useI18n({
 const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
-const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 
 //#region Requests.
 const { isLoading: isDeletingManager, mutate: removeManager } = useResultMutation({
@@ -100,11 +100,7 @@ const { isLoading: isDeletingManager, mutate: removeManager } = useResultMutatio
   },
   onSuccess(_, { appId, userId }) {
     hapticNotificationOccurred('success');
-    appManagersPageQueryMeta.setData(appId, prev => (
-      prev
-        ? { ...prev, managers: prev.managers.filter(m => m.user.id !== userId) }
-        : prev
-    ));
+    emitQueryEvent('appManagerRemoved', { appId, userId });
     router.back();
   },
 });
@@ -127,24 +123,14 @@ const { isLoading: isUpdatingManager, mutate: updateManager } = useResultMutatio
   },
   onSuccess(_, { appId, role: varsRole, userId }) {
     hapticNotificationOccurred('success');
-    appManagersPageQueryMeta.setData(appId, prev => (
-      prev
-        ? {
-          ...prev,
-          managers: prev.managers.map(m => (
-            m.user.id === userId
-              ? {
-                ...m,
-                role: {
-                  [LocalAppManagementInviteRole.Admin]: LocalAppRole.Admin,
-                  [LocalAppManagementInviteRole.Member]: LocalAppRole.Member,
-                }[varsRole],
-              }
-              : m
-          )),
-        }
-        : prev
-    ));
+    emitQueryEvent('appManagerRoleUpdated', {
+      appId,
+      role: {
+        [LocalAppManagementInviteRole.Admin]: LocalAppRole.Admin,
+        [LocalAppManagementInviteRole.Member]: LocalAppRole.Member,
+      }[varsRole],
+      userId,
+    });
     router.back();
   },
 });

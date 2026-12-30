@@ -18,6 +18,7 @@ const { t } = useI18n({
   },
 });
 const isPageEntered = useIsPageEntered(PageNames.CreateApp);
+const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
   key: [CreateAppDocument],
   mutation(options: { title: string }, { apiGqlRequest }) {
@@ -29,6 +30,7 @@ const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
   },
   onSuccess(data) {
     hapticNotificationOccurred('success');
+    emitQueryEvent('appCreated', { appId: data.createApp.id });
     navigateToAppPage({ appId: data.createApp.id });
   },
 });

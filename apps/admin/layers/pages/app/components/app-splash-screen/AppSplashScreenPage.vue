@@ -2,7 +2,6 @@
 import { popup } from '@tma.js/sdk-vue';
 import { Result } from '@workspace/result';
 
-import { useAppSplashScreenPageQueryMeta } from './composables/useAppSplashScreenPageQueryMeta';
 import defaultIconUrl from './default-icon.svg';
 import { ResetAppSplashScreenIconDocument } from './operations';
 
@@ -41,8 +40,8 @@ const { t } = useI18n({
 const platform = useTmaPlatform();
 
 //#region Requests.
-const { options: queryOptions, setData: setQueryData } = useAppSplashScreenPageQueryMeta();
-const { setData: setUploadPageQueryData } = useAppSplashScreenUploadPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
+const { options: queryOptions } = useAppSplashScreenPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
 const { isLoading: isResettingIcon, mutate: resetIcon } = useResultMutation({
   key: [ResetAppSplashScreenIconDocument],
@@ -54,13 +53,8 @@ const { isLoading: isResettingIcon, mutate: resetIcon } = useResultMutation({
     hapticNotificationOccurred('error');
     // FIXME: error popup
   },
-  onSuccess({ iconUrl }) {
-    setQueryData(props.appId, data => (
-      data ? { ...data, iconUrl: iconUrl || undefined } : data
-    ));
-    setUploadPageQueryData(props.appId, data => (
-      data ? { ...data, iconUrl: iconUrl || undefined } : data
-    ));
+  onSuccess({ iconUrl }, { appId }) {
+    emitQueryEvent('appSplashScreenIconUpdated', { appId, iconUrl: iconUrl || undefined });
     hapticNotificationOccurred('success');
   },
 });

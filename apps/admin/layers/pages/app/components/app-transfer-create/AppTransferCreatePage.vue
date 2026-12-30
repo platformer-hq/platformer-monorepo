@@ -23,7 +23,7 @@ const { t } = useI18n({
 });
 const router = useRouter();
 const user = useUserSelectionPageStore().selectedUsers![0]!;
-const { setData: setAppTransferPageQueryData } = useAppTransferPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useResultMutation({
   key: [CreateAppTransferRequestDocument],
   async mutation(options: { appId: number; userId: number }, { apiGqlRequest }) {
@@ -36,12 +36,9 @@ const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = 
   onError() {
     hapticNotificationOccurred('error');
   },
-  onSuccess({ from, id, to }) {
+  onSuccess({ id, to }, { appId }) {
     hapticNotificationOccurred('success');
-    setAppTransferPageQueryData(props.appId, prev => ({
-      ...prev,
-      transferRequest: { from, id, to },
-    }));
+    emitQueryEvent('appTransferRequestCreated', { appId, transferRequest: { id, to } });
     router.back();
   },
 });

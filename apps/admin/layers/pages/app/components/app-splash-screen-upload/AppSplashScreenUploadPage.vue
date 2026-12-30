@@ -46,7 +46,8 @@ const { t } = useI18n({
 const router = useRouter();
 
 //#region Requests.
-const { options: queryOptions, setData: setQueryData } = useAppSplashScreenUploadPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
+const { options: queryOptions } = useAppSplashScreenUploadPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
 const { isLoading: isUpdatingIcon, mutate: updateIcon } = useResultMutation({
   key: [UpdateAppSplashScreenIconDocument],
@@ -61,13 +62,9 @@ const { isLoading: isUpdatingIcon, mutate: updateIcon } = useResultMutation({
     hapticNotificationOccurred('error');
     // FIXME: error popup
   },
-  onSuccess({ iconUrl }) {
+  onSuccess({ iconUrl }, { appId }) {
     selectedFile.value = undefined;
-    setQueryData(props.appId, data => (
-      data
-        ? { ...data, iconUrl: iconUrl || undefined }
-        : data
-    ));
+    emitQueryEvent('appSplashScreenIconUpdated', { appId, iconUrl: iconUrl || undefined });
     hapticNotificationOccurred('success');
     router.back();
   },

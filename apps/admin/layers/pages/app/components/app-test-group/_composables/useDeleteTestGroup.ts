@@ -1,7 +1,7 @@
 import { DeleteTestGroupDocument } from '../operations';
 
 export function useDeleteTestGroup(appId: number) {
-  const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
+  const emitQueryEvent = useEmitQueryEvent();
   const router = useRouter();
 
   return useResultMutation({
@@ -14,11 +14,7 @@ export function useDeleteTestGroup(appId: number) {
     },
     onSuccess(_, { testGroupId }) {
       hapticNotificationOccurred('success');
-      setAppTestGroupsPageQueryData(appId, prev => (
-        prev
-          ? { ...prev, testGroups: prev.testGroups.filter(t => t.id !== testGroupId) }
-          : prev
-      ));
+      emitQueryEvent('appTestGroupDeleted', { appId, testGroupId });
       router.back();
     },
   });

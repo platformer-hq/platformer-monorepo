@@ -5,7 +5,7 @@ import { AppsPageDataDocument } from '../operations';
 
 export function useAppsPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
-    return defineQueryOptions({
+    return defineQueryOptions(withQueryEvents({
       key: [AppsPageDataDocument],
       async query() {
         const { currentUser } = Result.unwrap(await apiGqlRequest(AppsPageDataDocument, {}));
@@ -23,6 +23,36 @@ export function useAppsPageQueryMeta() {
           maxOwnedAppsCount: currentUser.limits.maxOwnedAppsCount ?? undefined,
         };
       },
-    });
+    }, {
+      appCreated(_, query) {
+        query.invalidate();
+      },
+      appDeleted(event, query) {
+        query.setData(data => ({
+          ...data,
+          apps: data.apps.filter(app => app.id !== event.appId),
+        }));
+      },
+      appUpdated(event, query) {
+        query.setData(data => ({
+          ...data,
+          apps: data.apps.map(app => (
+            app.id === event.appId
+              ? { ...app, isPublic: event.privacy === LocalAppPrivacy.Public, title: event.title }
+              : app
+          )),
+        }));
+      },
+      managementInviteResponded(event, query) {
+        if (event.accepted) {
+          query.invalidate();
+        }
+      },
+      transferRequestResponded(event, query) {
+        if (event.accepted) {
+          query.invalidate();
+        }
+      },
+    }));
   });
 }

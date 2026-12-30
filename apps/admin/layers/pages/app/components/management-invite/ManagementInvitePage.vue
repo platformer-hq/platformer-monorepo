@@ -49,8 +49,7 @@ const isPageEntered = useIsCurrentPageEntered();
 
 //#region Requests.
 const router = useRouter();
-const { setData: setManagementInvitesPageQueryData } = useManagementInvitesPageQueryMeta();
-const { invalidate: invalidateAppsPageQuery } = useAppsPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isResponding, mutate: respondInvite } = useResultMutation({
   key: [RespondManagementInviteDocument],
   async mutation(options: { accept: boolean; inviteId: number }, { apiGqlRequest }) {
@@ -68,10 +67,7 @@ const { isLoading: isResponding, mutate: respondInvite } = useResultMutation({
   },
   onSuccess(_, { accept, inviteId }) {
     hapticNotificationOccurred('success');
-    setManagementInvitesPageQueryData(data => data.filter(item => item.id !== inviteId));
-    if (accept) {
-      invalidateAppsPageQuery();
-    }
+    emitQueryEvent('managementInviteResponded', { accepted: accept, inviteId });
     router.back();
   },
 });

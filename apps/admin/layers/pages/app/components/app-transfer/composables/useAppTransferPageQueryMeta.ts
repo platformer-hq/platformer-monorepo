@@ -4,7 +4,7 @@ import { AppTransferPageDataDocument } from '../operations';
 
 export function useAppTransferPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
-    return defineQueryOptions((appId: number) => ({
+    return defineQueryOptions((appId: number) => withQueryEvents({
       key: [AppTransferPageDataDocument, appId],
       async query() {
         const { app, currentUser } = Result.unwrap(
@@ -19,6 +19,12 @@ export function useAppTransferPageQueryMeta() {
             }
             : undefined),
         };
+      },
+    }, {
+      appTransferRequestCreated(event, query) {
+        if (event.appId === appId) {
+          query.setData(data => ({ ...data, transferRequest: event.transferRequest }));
+        }
       },
     }));
   });

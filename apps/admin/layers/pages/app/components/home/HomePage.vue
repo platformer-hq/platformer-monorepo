@@ -11,7 +11,7 @@ import { Result } from '@workspace/result';
 import { HomePageDataDocument } from './operations';
 
 const request = useMakeApiGqlRequest();
-const { data, isPending } = useQuery({
+const { data, isPending } = useQuery(withQueryEvents({
   key: [HomePageDataDocument],
   async query() {
     const { currentUser } = Result.unwrap(await request(HomePageDataDocument, {}));
@@ -20,7 +20,14 @@ const { data, isPending } = useQuery({
       transferRequestsCount: currentUser.appTransferRequests.length,
     };
   },
-});
+}, {
+  managementInviteResponded(_, query) {
+    query.invalidate();
+  },
+  transferRequestResponded(_, query) {
+    query.invalidate();
+  },
+}));
 const { t } = useI18n({
   messages: {
     en: {

@@ -7,7 +7,7 @@ export function useAppTestGroupPageQueryMeta() {
     return defineQueryOptions((options: {
       appId: number;
       testGroupId?: number;
-    }) => ({
+    }) => withQueryEvents({
       key: [AppTestGroupPageDataDocument, options.appId, options.testGroupId || 0],
       async query() {
         const { app, appTestGroup, platforms } = Result.unwrap(
@@ -32,6 +32,12 @@ export function useAppTestGroupPageQueryMeta() {
             }
             : null,
         };
+      },
+    }, {
+      appTestGroupUpdated({ testGroup }, query) {
+        if (testGroup.id === options.testGroupId) {
+          query.setData(data => ({ ...data, testGroup }));
+        }
       },
     }));
   });

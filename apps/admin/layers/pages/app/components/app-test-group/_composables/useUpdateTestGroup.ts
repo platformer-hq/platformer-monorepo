@@ -3,8 +3,7 @@ import { Result } from '@workspace/result';
 import { UpdateTestGroupDocument } from '../operations';
 
 export function useUpdateTestGroup(appId: number) {
-  const { setData: setAppTestGroupPageQueryData } = useAppTestGroupPageQueryMeta();
-  const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
+  const emitQueryEvent = useEmitQueryEvent();
 
   return useResultMutation({
     key: [UpdateTestGroupDocument],
@@ -31,33 +30,10 @@ export function useUpdateTestGroup(appId: number) {
     },
     onSuccess({ enabled, id, platforms, title, url, users }) {
       hapticNotificationOccurred('success');
-
-      // Update test groups page data.
-      setAppTestGroupsPageQueryData(appId, prev => (
-        prev
-          ? {
-            ...prev,
-            testGroups: prev.testGroups.map(t => (
-              t.id === id
-                ? {
-                  ...t,
-                  enabled,
-                  platformsCount: platforms.length,
-                  title,
-                  url,
-                  usersCount: users.length,
-                }
-                : t
-            )),
-          }
-          : prev
-      ));
-
-      // Update existing test group page data.
-      setAppTestGroupPageQueryData({ appId, testGroupId: id }, prev => ({
-        ...prev,
+      emitQueryEvent('appTestGroupUpdated', {
+        appId,
         testGroup: { enabled, id, platformIds: platforms.map(p => p.id), title, url, users },
-      }));
+      });
     },
   });
 }

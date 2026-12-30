@@ -49,7 +49,7 @@ const { t } = useI18n({
 const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
-const appManagersPageQueryMeta = useAppManagersPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 const { isLoading, mutate: invite } = useResultMutation({
   key: [InviteToManageDocument],
   async mutation(options: {
@@ -70,19 +70,10 @@ const { isLoading, mutate: invite } = useResultMutation({
   },
   onSuccess({ from, id, role, to }, { appId }) {
     hapticNotificationOccurred('success');
-    appManagersPageQueryMeta.setData(appId, prev => (
-      prev
-        ? {
-          ...prev,
-          invites: [...prev.invites, {
-            from: from.name,
-            id,
-            role: apiAppManagementInviteRoleToLocal(role),
-            to,
-          }],
-        }
-        : prev
-    ));
+    emitQueryEvent('appManagerInvited', {
+      appId,
+      invite: { from: from.name, id, role: apiAppManagementInviteRoleToLocal(role), to },
+    });
     router.go(-1);
   },
 });

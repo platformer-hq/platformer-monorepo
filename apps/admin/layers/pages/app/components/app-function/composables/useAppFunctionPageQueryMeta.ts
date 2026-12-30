@@ -4,7 +4,7 @@ import { AppFunctionsPageDataDocument } from '../operations';
 
 export function useAppFunctionPageQueryMeta() {
   return useQueryMeta(({ apiGqlRequest }) => {
-    return defineQueryOptions((options: { appId: number; fnId?: number }) => ({
+    return defineQueryOptions((options: { appId: number; fnId?: number }) => withQueryEvents({
       key: [AppFunctionsPageDataDocument, options.appId, options.fnId || 0],
       async query() {
         const { app, appFunction } = Result.unwrap(
@@ -31,6 +31,12 @@ export function useAppFunctionPageQueryMeta() {
             },
           }
           : null;
+      },
+    }, {
+      appFunctionUpdated(event, query) {
+        if (event.function.id === options.fnId) {
+          query.setData(data => data && { ...data, function: event.function });
+        }
       },
     }));
   });

@@ -7,7 +7,7 @@ export function useCreateTestGroup() {
     getData: getAppTestGroupPageQueryData,
     setData: setAppTestGroupPageQueryData,
   } = useAppTestGroupPageQueryMeta();
-  const { setData: setAppTestGroupsPageQueryData } = useAppTestGroupsPageQueryMeta();
+  const emitQueryEvent = useEmitQueryEvent();
   const router = useRouter();
 
   return useResultMutation({
@@ -36,35 +36,22 @@ export function useCreateTestGroup() {
     onSuccess({ enabled, id, platforms, title, url, users }, { appId }) {
       hapticNotificationOccurred('success');
 
-      // Update test groups page data.
-      setAppTestGroupsPageQueryData(appId, prev => (
-        prev
-          ? {
-            ...prev,
-            testGroups: [...prev.testGroups, {
-              enabled,
-              id,
-              platformsCount: platforms.length,
-              title,
-              usersCount: users.length,
-            }],
-          }
-          : prev
-      ));
+      const testGroup = {
+        enabled,
+        id,
+        platformIds: platforms.map(platform => platform.id),
+        title,
+        url,
+        users,
+      };
+      emitQueryEvent('appTestGroupCreated', { appId, testGroup });
 
-      // Update created test group page data.
+      // Fill the data of this page opened for the created test group.
       const nonTestGroupData = getAppTestGroupPageQueryData({ appId });
       if (nonTestGroupData) {
         setAppTestGroupPageQueryData({ appId, testGroupId: id }, {
           ...nonTestGroupData,
-          testGroup: {
-            enabled,
-            id,
-            platformIds: platforms.map(platform => platform.id),
-            title,
-            url,
-            users,
-          },
+          testGroup,
         });
       }
       router.back();

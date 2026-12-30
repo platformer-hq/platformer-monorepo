@@ -102,7 +102,7 @@ const {
   options: pageQueryOptions,
   setData: setAppFunctionPageQueryData,
 } = useAppFunctionPageQueryMeta();
-const { setData: setAppFunctionsPageQueryData } = useAppFunctionsPageQueryMeta();
+const emitQueryEvent = useEmitQueryEvent();
 const { data, isLoading: isLoadingPageData, isPending: isPendingPageData } = useQuery(() => {
   return pageQueryOptions({ appId: props.appId, fnId: props.fnId });
 });
@@ -116,11 +116,7 @@ const { isLoading: isDeletingFunction, mutate: deleteFunction } = useResultMutat
   },
   onSuccess(_, { funcId }) {
     hapticNotificationOccurred('success');
-    setAppFunctionsPageQueryData(props.appId, prev => (
-      prev
-        ? { ...prev, functions: prev.functions.filter(t => t.id !== funcId) }
-        : prev
-    ));
+    emitQueryEvent('appFunctionDeleted', { appId: props.appId, functionId: funcId });
     router.back();
   },
 });
@@ -145,27 +141,10 @@ const { isLoading: isUpdatingFunction, mutate: updateFunction } = useResultMutat
   },
   onSuccess({ code, enabled, id, name }) {
     hapticNotificationOccurred('success');
-
-    // Update  functions page data.
-    setAppFunctionsPageQueryData(props.appId, prev => (
-      prev
-        ? {
-          ...prev,
-          functions: prev.functions.map(t => (
-            t.id === id
-              ? { ...t, code, enabled, name }
-              : t
-          )),
-        }
-        : prev
-    ));
-
-    // Update existing  function page data.
-    setAppFunctionPageQueryData({ appId: props.appId, fnId: id }, prev => (
-      prev
-        ? { ...prev, function: { code, enabled, id, name } }
-        : prev
-    ));
+    emitQueryEvent('appFunctionUpdated', {
+      appId: props.appId,
+      function: { code, enabled, id, name },
+    });
   },
 });
 const { isLoading: isCreatingFunction, mutate: createFunction } = useResultMutation({
@@ -213,18 +192,9 @@ const { isLoading: isCreatingFunction, mutate: createFunction } = useResultMutat
   },
   onSuccess({ code, enabled, id, name }, { appId }) {
     hapticNotificationOccurred('success');
+    emitQueryEvent('appFunctionCreated', { appId, function: { code, enabled, id, name } });
 
-    // Update  functions page data.
-    setAppFunctionsPageQueryData(appId, prev => (
-      prev
-        ? {
-          ...prev,
-          functions: [...prev.functions, { code, enabled, id, name }],
-        }
-        : prev
-    ));
-
-    // Update created  function page data.
+    // Fill the data of this page opened for the created function.
     const createModeData = getAppFunctionPageQueryData({ appId });
     if (createModeData) {
       setAppFunctionPageQueryData({ appId, fnId: id }, {
