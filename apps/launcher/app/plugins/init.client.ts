@@ -9,12 +9,7 @@ import {
   initData,
   miniApp,
 } from '@tma.js/sdk-vue';
-import {
-  formatMiniAppCssVar,
-  formatThemeParamsCssVar,
-  formatViewportCssVar,
-  interceptBrokenEvents,
-} from '@workspace/tma';
+import { interceptBrokenEvents } from '@workspace/tma';
 
 import { retrieveLaunchParamsFromHash } from '@/utils/retrieveLaunchParamsFromHash';
 
@@ -78,16 +73,16 @@ export default defineNuxtPlugin({
     // Initialize required components.
     initData.restore();
     themeParams.mount();
-    themeParams.bindCssVars(formatThemeParamsCssVar);
+    themeParams.bindCssVars();
     if (miniApp.mount.isAvailable()) {
       miniApp.mount();
-      miniApp.bindCssVars(formatMiniAppCssVar);
+      miniApp.bindCssVars(key => `--tg-app-${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`);
       miniApp.setHeaderColor.ifAvailable('bg_color');
       miniApp.setBgColor.ifAvailable('bg_color');
       miniApp.setBottomBarColor.ifAvailable('bg_color');
     }
     await viewport.mount();
-    viewport.bindCssVars(formatViewportCssVar);
+    viewport.bindCssVars();
 
     // Configure the current locale.
     const languageCode = tgWebAppData?.user?.language_code;

@@ -13,12 +13,7 @@ import {
   miniApp,
   toRGBFull,
 } from '@tma.js/sdk-vue';
-import {
-  formatMiniAppCssVar,
-  formatThemeParamsCssVar,
-  formatViewportCssVar,
-  interceptBrokenEvents,
-} from '@workspace/tma';
+import { interceptBrokenEvents } from '@workspace/tma';
 import type { TransitionProps } from 'vue';
 
 defineSlots<{
@@ -82,11 +77,11 @@ await callOnce(async () => {
     swipeBehavior.disableVertical();
   }
   themeParams.mount();
-  themeParams.bindCssVars(formatThemeParamsCssVar);
+  themeParams.bindCssVars();
   miniApp.mount();
-  miniApp.bindCssVars(formatMiniAppCssVar);
+  miniApp.bindCssVars(key => `--tg-app-${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`);
   await viewport.mount();
-  viewport.bindCssVars(formatViewportCssVar);
+  viewport.bindCssVars();
   viewport.expand();
 
   // Set global properties required by styles - platform identifier and scheme.
