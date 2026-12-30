@@ -1,5 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
-import { createCssModuleScopedName, iifeUrlPlugin } from '@workspace/vite-plugins';
+import { createCssModuleScopedName, scriptUrlPlugin } from '@workspace/vite-plugins';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 import path from 'node:path';
 
@@ -161,7 +161,7 @@ export default defineNuxtConfig({
     },
     plugins: [
       tailwindcss(),
-      iifeUrlPlugin(),
+      scriptUrlPlugin(),
     ],
     server: {
       proxy: {

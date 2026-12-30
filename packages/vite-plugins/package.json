@@ -12,9 +12,7 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "@rollup/plugin-alias": "^6.0.0",
     "@rollup/plugin-node-resolve": "^16.0.0",
-    "@rollup/plugin-typescript": "^12.0.0",
     "rollup": "^4.0.0",
     "rollup-plugin-esbuild": "^6.0.0",
     "vite": "^8.0.0"

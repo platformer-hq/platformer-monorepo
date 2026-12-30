@@ -1,5 +1,5 @@
-export { iifeUrlPlugin } from './iifeUrlPlugin.js';
 export {
   createCssModuleScopedName,
   type CreateCssModuleScopedNameOptions,
 } from './createCssModuleScopedName.js';
+export { scriptUrlPlugin, type ScriptUrlPluginOptions } from './scriptUrlPlugin.js';

@@ -2,7 +2,7 @@
 import { hapticFeedback } from '@tma.js/sdk-vue';
 import { TimeoutError } from '@workspace/api';
 
-import prerenderScriptUrl from '@/scripts/prerender?iife-url';
+import prerenderScriptUrl from '@/scripts/prerender?script-url';
 
 import type { HashLaunchParams } from '@/utils/retrieveLaunchParamsFromHash';
 
@@ -19,8 +19,16 @@ useHead({
     content: 'width=device-width, initial-scale=1, user-scalable=no',
     name: 'viewport',
   }],
-  script: [{ src: prerenderScriptUrl, tagPosition: 'bodyOpen' }],
 });
+
+// The script must run once, before the app loads, so only the server renders it. On the client,
+// Unhead wouldn't recognize the rendered tag, because nuxt-security adds `integrity` or `nonce`
+// to it, and would insert the script again.
+if (import.meta.server) {
+  useHead({
+    script: [{ src: prerenderScriptUrl, tagPosition: 'bodyOpen' }],
+  });
+}
 
 const launcherOptions = useLauncherOptions();
 
