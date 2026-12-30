@@ -56,6 +56,10 @@ const { as = 'div', bgColor } = defineProps<ShimmerBoxProps>();
     z-index: 0;
     background-image: linear-gradient(95deg, transparent, var(--tgui-shimmer-box-shine-color), transparent);
     animation: shine 2s linear infinite;
+
+    @include motion.reduced {
+      display: none;
+    }
   }
 }
 

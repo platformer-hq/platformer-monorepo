@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="T extends string | number | boolean">
 import { hapticFeedback } from '@tma.js/sdk-vue';
-import { useMousePressed } from '@vueuse/core';
 
 const props = defineProps<{
   value: T;
@@ -9,14 +8,14 @@ const props = defineProps<{
 
 const currentValue = defineModel<T>({ required: true });
 const checked = computed(() => currentValue.value === props.value);
-const { pressed } = useMousePressed({ target: useTemplateRef('root') });
+const pressed = usePressed(useTemplateRef('root'));
 </script>
 
 <template>
   <label ref="root" :class="[cn.root, checked && cn.rootChecked, pressed && cn.rootPressed]">
     <input
-      v-show="false"
       v-model="currentValue"
+      :class="cn.input"
       :value
       :disabled
       type="radio"
@@ -42,8 +41,6 @@ const { pressed } = useMousePressed({ target: useTemplateRef('root') });
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     @include mixins.clickable;
@@ -59,6 +56,14 @@ const { pressed } = useMousePressed({ target: useTemplateRef('root') });
     box-sizing: border-box;
 
     --checked-color: var(--tgui-radio-ios-checked-color);
+
+    @include motion.reduced {
+      transition: none;
+    }
+
+    &:has(:focus-visible) {
+      @include a11y.focusRing(2px);
+    }
   }
 
   .rootChecked {
@@ -70,6 +75,11 @@ const { pressed } = useMousePressed({ target: useTemplateRef('root') });
     transform: scale(0.9);
   }
 
+  // Hidden visually only, so the control stays available from the keyboard.
+  .input {
+    @include a11y.visuallyHidden;
+  }
+
   .icon {
     position: absolute;
     top: 50%;
@@ -79,6 +89,10 @@ const { pressed } = useMousePressed({ target: useTemplateRef('root') });
     transition: stroke-dashoffset 300ms ease;
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .iconChecked {

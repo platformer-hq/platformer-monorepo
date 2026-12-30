@@ -14,6 +14,7 @@ const { t } = useI18n({
         apply: 'Apply changes',
         titleWarning: 'Title is required',
       },
+      errorToast: 'Failed to save the changes. Try again later',
       id: {
         footer: 'The application unique identifier',
         title: 'Identifier',
@@ -41,6 +42,7 @@ const { t } = useI18n({
         apply: 'Применить изменения',
         titleWarning: 'Заголовок обязателен',
       },
+      errorToast: 'Не удалось сохранить изменения. Попробуйте позже',
       id: {
         footer: 'Уникальный идентификатор приложения',
         title: 'Идентификатор',
@@ -66,6 +68,7 @@ const { t } = useI18n({
   },
 });
 
+const toastsStore = useToastsStore();
 const isPageEntered = useIsCurrentPageEntered();
 
 //#region Requests.
@@ -87,8 +90,8 @@ const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
     return result.ok ? Result.ok(result.data.updateApp) : result;
   },
   onError() {
-    // TODO: popup
     hapticNotificationOccurred('error');
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ privacy, title }, { appId }) {
     hapticNotificationOccurred('success');

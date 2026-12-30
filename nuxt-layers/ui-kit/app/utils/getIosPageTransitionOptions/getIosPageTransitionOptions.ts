@@ -11,7 +11,7 @@ const getClasses = (page: UsePageTransitionPageType) => {
 
 export function getIosPageTransitionOptions(): Required<Pick<
   UsePageTransitionOptions,
-  'afterEnter' | 'animate' | 'beforeAnimate'
+  'afterEnter' | 'animate' | 'beforeAnimate' | 'enterCancelled'
 >> {
   const animationOptions = { duration: 300, easing: 'ease-out' };
   const leftTransition = createReversibleTransition({
@@ -34,6 +34,10 @@ export function getIosPageTransitionOptions(): Required<Pick<
     },
     beforeAnimate({ el, page }) {
       el.classList.add(...getClasses(page));
+    },
+    enterCancelled({ el }) {
+      // The classes of the right page include the ones of the left page.
+      el.classList.remove(...getClasses('right'));
     },
   };
 }

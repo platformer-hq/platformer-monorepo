@@ -59,7 +59,7 @@ const sizeClasses: Record<NonNullable<BadgeAndroidProps['size']>, string | undef
   }
 
   .rootGlass {
-    box-shadow: var(--tgui-elevated-box-shadow);
+    @include effects.glassBoxShadow;
   }
 
   .rootFilled {

@@ -70,6 +70,11 @@ export default defineNuxtPlugin({
     initData.restore();
     themeParams.mount();
     themeParams.bindCssVars();
+    const applyTheme = (isDark: boolean) => {
+      document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
+    };
+    themeParams.isDark.subscribe(applyTheme);
+    applyTheme(themeParams.isDark());
     miniApp.mount();
     miniApp.bindCssVars(key => `--tg-app-${key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)}`);
     setMiniAppColor('header', 'bg_color');

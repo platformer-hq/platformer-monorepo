@@ -53,8 +53,9 @@
 
 - `apps/*` — приложения: `apps/admin` (панель управления) и `apps/launcher` (лаунчер Mini Apps).
   Что это за приложение и как оно устроено — в его AGENTS.md.
-- `nuxt-layers/*` — слои Nuxt, общие для приложений: `ui-kit` (компоненты в стиле iOS и Android)
-  и `scss` (миксины). Имена пакетов — `@workspace-layers/*`.
+- `nuxt-layers/*` — слои Nuxt, общие для приложений: `ui-kit` (компоненты в стиле iOS и Android),
+  `ui-kit-2` (его замена, на ней уже лаунчер) и `scss` (SCSS-модули и
+  CSS-переменные). Имена пакетов — `@workspace-layers/*`.
 - `packages/*` — общий TypeScript без привязки к приложению. Имена пакетов — `@workspace/*`.
 - **Куда класть?** Код, нужный только одному приложению, — в слой этого приложения
   (`apps/<app>/layers/*`). То, чему нужен рантайм Nuxt и что нужно обоим приложениям, — в
@@ -249,8 +250,6 @@ Preflight из Tailwind включён, но `line-height` на `html` возв�
 без слоя утилиты, переданные компоненту через `class`, молча проигрывают его собственным
 правилам. `@use`, переменные, `@mixin`, `@property` и `@keyframes` остаются вне слоя:
 ```scss
-@use "~scss/mixins";
-
 // The components layer lets utilities passed through `class` override these rules.
 @layer components {
   .root {
@@ -258,6 +257,29 @@ Preflight из Tailwind включён, но `line-height` на `html` возв�
   }
 }
 ```
+
+**SCSS-модули слоя `scss` уже подключены** во всех блоках `<style lang="scss">` и файлах стилей, `@use`
+не нужен. Исключение — файл, который сам загружается через `@use`: он подключает их явно.
+
+| Модуль | Что в нём |
+|---|---|
+| `a11y` | `focusRing` — обводка фокуса с клавиатуры, `visuallyHidden` — скрыть элемент, оставив его в фокусе и для скринридера |
+| `effects` | `glass`, `glassBoxShadow`, `glassBackdropFilter` — эффекты дизайн-системы |
+| `insets` | `$top`, `$right`, `$bottom`, `$left` — безопасные отступы вместе с элементами Telegram |
+| `mixins` | `clickable`, `noHighlight`, `hideScrollbar`, `lineClamp` |
+| `motion` | `reduced`, `normal` — стили с учётом системной настройки «уменьшить движение» |
+| `platform` | `apple`, `common`, `only(…)` — стили для платформы; нужен атрибут `data-platform`, его ставит `ui-kit-2` |
+| `theme` | `dark` — стили для тёмной темы; нужен атрибут `data-theme`, его ставит приложение |
+
+Новый модуль добавляется в `additionalData` в `nuxt-layers/scss/nuxt.config.ts`.
+
+- **Безопасные отступы — только через `insets`:** `padding-bottom: calc(24px + insets.$bottom)`.
+  Переменные `--sum-inset-*`, `--safe-area-inset-*` и `--tg-viewport-*` напрямую в стилях не
+  используются.
+- **Заметное движение отключается через `motion.reduced`** (перемещение, масштаб, бесконечные
+  анимации). Анимации из JS проверяют `usePreferredReducedMotion()`. Медиазапрос
+  `prefers-reduced-motion` руками не пиши.
+- **`prefers-color-scheme` не используется:** тему задаёт Telegram, а не система.
 
 Порядок в модуле: сначала корень `.root` и его модификаторы, затем элементы, у каждого
 модификаторы сразу после него. Цвета в `.vue` — только CSS-переменные, не hex и не именованные.

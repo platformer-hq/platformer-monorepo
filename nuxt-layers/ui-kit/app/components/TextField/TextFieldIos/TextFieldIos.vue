@@ -53,7 +53,7 @@ defineSlots<{
   }
 
   .rootElevated {
-    box-shadow: var(--tgui-elevated-box-shadow);
+    @include effects.glassBoxShadow;
   }
 
   .rootRounded {

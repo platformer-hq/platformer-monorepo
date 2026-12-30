@@ -35,6 +35,11 @@ if (import.meta.client) {
     <NavigationStateProvider>
       <AppInitializer v-slot="{transition}">
         <NuxtPage v-if="apiStore.token" :page-key="route => route.path" :transition="transition"/>
+        <ToastHost v-slot="{text}">
+          <AutoTypography variant="subheadline2" weight="medium">
+            {{ text }}
+          </AutoTypography>
+        </ToastHost>
       </AppInitializer>
     </NavigationStateProvider>
   </ClientOnly>

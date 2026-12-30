@@ -60,8 +60,6 @@ defineExpose({ element: root });
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components.button-base {
   .root {
     appearance: none;
@@ -75,6 +73,14 @@ defineExpose({ element: root });
     justify-content: center;
 
     @include mixins.noHighlight;
+
+    @include motion.reduced {
+      transition: none;
+    }
+
+    &:focus-visible {
+      @include a11y.focusRing;
+    }
   }
 
   .rootFullWidth {

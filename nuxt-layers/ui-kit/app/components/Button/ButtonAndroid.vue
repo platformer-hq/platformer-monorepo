@@ -49,13 +49,12 @@ const basedOnActive = (key: 'ripples' | 'pressable' | 'clickable') => {
   return props[key] ?? props.active ?? true;
 };
 const rootRef = useTemplateRef('root');
-const pressed = ref(false);
-const ripplesRef = computed(() => rootRef.value?.element);
+const pressed = usePressed(rootRef);
 
 useRipples({
-  clickRef: ripplesRef,
-  containerRef: ripplesRef,
+  container: rootRef,
   enabled: () => basedOnActive('ripples'),
+  target: rootRef,
 });
 </script>
 
@@ -71,10 +70,6 @@ useRipples({
       basedOnActive('pressable') && pressed && cn.rootPressed,
       variantClasses[variant],
     ]"
-    @pointerdown="pressed = true"
-    @pointerup="pressed = false"
-    @pointerleave="pressed = false"
-    @pointercancel="pressed = false"
   >
     <slot/>
   </ButtonBase>
@@ -86,6 +81,10 @@ useRipples({
     position: relative;
     overflow: hidden;
     transition: 300ms ease-out;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .rootPressed {

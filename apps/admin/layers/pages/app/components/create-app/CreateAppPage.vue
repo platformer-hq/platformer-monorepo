@@ -5,18 +5,21 @@ const { t } = useI18n({
   messages: {
     en: {
       button: 'Create App',
+      errorToast: 'Failed to create the application. Try again later',
       footer: 'Come up with a name for the app. It can be changed in the future',
       placeholder: 'optional',
       title: 'Application name',
     },
     ru: {
       button: 'Создать приложение',
+      errorToast: 'Не удалось создать приложение. Попробуйте позже',
       footer: 'Придумайте название приложения. Его можно будет изменить в дальнейшем',
       placeholder: 'обязательно',
       title: 'Название приложения',
     },
   },
 });
+const toastsStore = useToastsStore();
 const isPageEntered = useIsPageEntered(PageNames.CreateApp);
 const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
@@ -26,7 +29,7 @@ const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup?
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess(data) {
     hapticNotificationOccurred('success');

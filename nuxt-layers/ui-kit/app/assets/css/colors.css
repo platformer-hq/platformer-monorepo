@@ -28,5 +28,7 @@
     --tgui-text-field-ios-left-magnify-icon-color: #8e8e93;
     --tgui-text-field-ios-right-clear-color: #8e8e93;
     --tgui-text-field-ios-text-color: black;
+    --tgui-toast-bg-color: rgb(45 45 45 / 80%);
+    --tgui-toast-text-color: white;
   }
 }

@@ -4,20 +4,12 @@ import { IconXmark28, IconExclamationMarkTriangleFill28 } from '@workspace/icons
 defineProps<{
   status?: 'error' | 'warning' | 'loading';
 }>();
-
-const platform = usePlatform();
 </script>
 
 <template>
   <Transition
-    v-bind="createReversibleTransition({
-      animatedProperties: {
-        transform: [0.65, 1.1, 1].map(scale => `translate3d(-75%, -75%, 0) scale(${scale})`),
-        opacity: [0, 1],
-      },
-      animationOptions: { duration: 300, easing: 'ease-in-out', fill: 'forwards' },
-    })"
-    :css="false"
+    :enter-active-class="cn.enterActive"
+    :leave-active-class="cn.leaveActive"
     mode="out-in"
     appear
   >
@@ -28,13 +20,29 @@ const platform = usePlatform();
       <IconExclamationMarkTriangleFill28 :size="16"/>
     </div>
     <div v-else-if="status === 'loading'" :class="[cn.root, cn.rootLoading]">
-      <LoadingIndicatorIos v-if="platform === 'ios'" :size="16"/>
-      <LoadingIndicatorAndroid v-else :size="16"/>
+      <LoadingIndicator :size="16"/>
     </div>
   </Transition>
 </template>
 
 <style lang="scss" module="cn">
+// `scale` along with `translate` of the icon: unlike in `transform`, neither overrides the other.
+@keyframes pop {
+  0% {
+    opacity: 0;
+    scale: 0.65;
+  }
+
+  50% {
+    scale: 1.1;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 @layer components {
   .root {
     position: absolute;
@@ -49,13 +57,13 @@ const platform = usePlatform();
     box-sizing: content-box;
     border-radius: 50%;
     color: var(--status-icon-color);
-    transform: translate3d(-75%, -75%, 0);
-    outline: 3px solid var(--tg-app-bg-color);
+    translate: -75% -75%;
+    outline: 3px solid var(--page-bg-color);
     outline-offset: -0.5px;
   }
 
   .rootError {
-    background: var(--tg-theme-destructive-text-color);
+    background: var(--destructive-text-color);
   }
 
   .rootWarning {
@@ -63,8 +71,24 @@ const platform = usePlatform();
   }
 
   .rootLoading {
-    background: var(--tg-theme-secondary-bg-color);
-    color: var(--tg-theme-text-color);
+    background: var(--secondary-bg-color);
+    color: var(--text-color);
+  }
+
+  .enterActive {
+    animation: pop 300ms ease-in-out;
+  }
+
+  .leaveActive {
+    animation: pop 300ms ease-in-out reverse;
+  }
+
+  .enterActive,
+  .leaveActive {
+    // Without an animation Vue swaps the icons at once.
+    @include motion.reduced {
+      animation: none;
+    }
   }
 }
 </style>

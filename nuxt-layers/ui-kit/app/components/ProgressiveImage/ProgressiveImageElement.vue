@@ -53,7 +53,11 @@ const fitClasses: Record<'cover' | 'contain', string | undefined> = {
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: all 300ms ease-out;
+    transition: opacity 300ms ease-out;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .rootShow {

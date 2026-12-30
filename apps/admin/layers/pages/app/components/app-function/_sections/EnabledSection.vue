@@ -30,7 +30,6 @@ const { t } = useI18n({
               v-model:checked="enabled"
               :disabled
               @click.stop
-              @mousedown.stop
             />
           </AutoListItemBodyRight>
         </template>

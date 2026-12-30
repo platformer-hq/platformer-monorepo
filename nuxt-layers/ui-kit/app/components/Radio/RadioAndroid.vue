@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends string | number | boolean">
 import { hapticFeedback } from '@tma.js/sdk-vue';
+import { usePreferredReducedMotion } from '@vueuse/core';
 
 const props = defineProps<{
   value: T;
@@ -10,6 +11,7 @@ const currentValue = defineModel<T>({ required: true });
 const checked = computed(() => currentValue.value === props.value);
 const initiallyChecked = checked.value;
 
+const reducedMotion = usePreferredReducedMotion();
 const rootRef = useTemplateRef('root');
 const innerRef = useTemplateRef('inner');
 let rootAnimation: Animation | undefined;
@@ -21,7 +23,7 @@ watch(checked, () => {
     const checkedColor = 'var(--checked-color)';
     const animationOptions = {
       direction: initiallyChecked ? 'reverse' : 'normal',
-      duration: 200,
+      duration: reducedMotion.value === 'reduce' ? 0 : 200,
       easing: 'linear',
       fill: 'both',
     } as const;
@@ -48,8 +50,8 @@ watch(checked, () => {
 <template>
   <label ref="root" :class="[cn.root, checked && cn.rootChecked]">
     <input
-      v-show="false"
       v-model="currentValue"
+      :class="cn.input"
       :value
       :disabled
       type="radio"
@@ -60,8 +62,6 @@ watch(checked, () => {
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     --unchecked-color: var(--tgui-radio-android-color);
@@ -76,11 +76,20 @@ watch(checked, () => {
     border: 2px solid var(--unchecked-color);
     position: relative;
     box-sizing: border-box;
+
+    &:has(:focus-visible) {
+      @include a11y.focusRing(2px);
+    }
   }
 
   .rootChecked {
     padding: 2px;
     border-color: var(--checked-color);
+  }
+
+  // Hidden visually only, so the control stays available from the keyboard.
+  .input {
+    @include a11y.visuallyHidden;
   }
 
   .inner {

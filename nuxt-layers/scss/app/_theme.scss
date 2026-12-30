@@ -1,0 +1,9 @@
+// Applies the content in the dark theme only. Must be used inside a rule. The theme is Telegram's
+// one, so it's matched by the `data-theme` attribute the application sets on <html>. `:where()`
+// keeps the specificity of the parent selector.
+@mixin dark {
+  // stylelint-disable-next-line selector-max-compound-selectors -- the attribute is on <html>
+  :where(:root[data-theme="dark"]) & {
+    @content;
+  }
+}

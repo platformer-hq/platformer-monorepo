@@ -15,6 +15,7 @@ const { t } = useI18n({
       editButton: {
         title: 'Upload new icon',
       },
+      errorToast: 'Failed to reset the icon. Try again later',
       resetButton: {
         title: 'Reset icon',
       },
@@ -27,6 +28,7 @@ const { t } = useI18n({
       editButton: {
         title: 'Загрузить новую иконку',
       },
+      errorToast: 'Не удалось сбросить иконку. Попробуйте позже',
       resetButton: {
         title: 'Сбросить иконку',
       },
@@ -37,6 +39,7 @@ const { t } = useI18n({
     },
   },
 });
+const toastsStore = useToastsStore();
 const platform = useTmaPlatform();
 
 //#region Requests.
@@ -51,7 +54,7 @@ const { isLoading: isResettingIcon, mutate: resetIcon } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // FIXME: error popup
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ iconUrl }, { appId }) {
     emitQueryEvent('appSplashScreenIconUpdated', { appId, iconUrl: iconUrl || undefined });
@@ -126,7 +129,7 @@ preloadAppSplashScreenUploadPage({ appId: props.appId });
                 </AutoListItemBodyLeftLabel>
               </template>
             </AutoListItem>
-            <AutoListItemTransition>
+            <ListItemTransition>
               <AutoListItem
                 v-if="data?.iconUrl"
                 :variant="isResettingIcon ? 'placeholder' : 'destructive'"
@@ -139,7 +142,7 @@ preloadAppSplashScreenUploadPage({ appId: props.appId });
                   </AutoListItemBodyLeftLabel>
                 </template>
               </AutoListItem>
-            </AutoListItemTransition>
+            </ListItemTransition>
           </AutoList>
         </AutoSection>
       </PagePaddings>

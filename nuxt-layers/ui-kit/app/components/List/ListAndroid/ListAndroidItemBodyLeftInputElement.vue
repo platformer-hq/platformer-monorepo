@@ -50,8 +50,6 @@ defineExpose({ input: inputRef });
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     border: none;

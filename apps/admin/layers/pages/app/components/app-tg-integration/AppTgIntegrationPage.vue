@@ -14,6 +14,7 @@ const { t } = useI18n({
         placeholder: 'Telegram Bot ID identifier',
         title: 'Telegram Bot ID',
       },
+      errorToast: 'Failed to save the changes. Try again later',
     },
     ru: {
       apply: 'Применить изменения',
@@ -22,9 +23,11 @@ const { t } = useI18n({
         placeholder: 'Идентификатор Telegram Bot ID',
         title: 'Telegram Bot ID',
       },
+      errorToast: 'Не удалось сохранить изменения. Попробуйте позже',
     },
   },
 });
+const toastsStore = useToastsStore();
 const isPageEntered = useIsCurrentPageEntered();
 const { options: queryOptions, setData: setQueryData } = useAppTgIntegrationPageQueryMeta();
 const { data } = useQuery(() => queryOptions(props.appId));
@@ -37,8 +40,8 @@ const { isLoading: isUpdatingApp, mutate: updateApp } = useResultMutation({
     });
   },
   onError() {
-    // TODO: popup.
     hapticNotificationOccurred('error');
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ updateApp: { telegramBotID } }, { appId }) {
     hapticNotificationOccurred('success');

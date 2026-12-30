@@ -59,9 +59,9 @@ const bodyLeftSlots = [
 
 const rootRef = useTemplateRef<HTMLElement>('root');
 useRipples({
-  clickRef: rootRef,
-  containerRef: rootRef,
+  container: rootRef,
   enabled: () => props.clickable,
+  target: rootRef,
 });
 </script>
 
@@ -102,8 +102,6 @@ useRipples({
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     box-sizing: border-box;

@@ -60,7 +60,7 @@ const sizeClasses: Record<NonNullable<BadgeIosProps['size']>, string | undefined
   }
 
   .rootGlass {
-    box-shadow: var(--tgui-elevated-box-shadow);
+    @include effects.glassBoxShadow;
   }
 
   .rootFilled {

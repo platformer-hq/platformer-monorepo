@@ -145,6 +145,10 @@ const itemsTransition = createReversibleTransition({
 @layer components {
   .expandIcon {
     transition: transform 300ms linear;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .expandIconExpanded {

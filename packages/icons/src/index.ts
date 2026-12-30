@@ -63,6 +63,7 @@ export { default as IconCurrency30, type IconCurrency30Props } from './settings/
 export { default as IconDataAndStorage30, type IconDataAndStorage30Props } from './settings/30/IconDataAndStorage30.vue';
 export { default as IconDeleteBackwardFill28, type IconDeleteBackwardFill28Props } from './icons/28/IconDeleteBackwardFill28.vue';
 export { default as IconDevices30, type IconDevices30Props } from './settings/30/IconDevices30.vue';
+export { default as IconDisclosureChevron16, type IconDisclosureChevron16Props } from './icons/16/IconDisclosureChevron16.vue';
 export { default as IconDocOnDocFill28, type IconDocOnDocFill28Props } from './icons/28/IconDocOnDocFill28.vue';
 export { default as IconDocOnDocOutline28, type IconDocOnDocOutline28Props } from './icons/28/IconDocOnDocOutline28.vue';
 export { default as IconDollarSignCircleFill28, type IconDollarSignCircleFill28Props } from './icons/28/IconDollarSignCircleFill28.vue';

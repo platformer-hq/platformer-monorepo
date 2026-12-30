@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { hapticFeedback } from '@tma.js/sdk-vue';
+import { usePreferredReducedMotion } from '@vueuse/core';
 
 defineProps<{
   disabled?: boolean;
@@ -29,11 +30,13 @@ const makeKeyframes = (checked: boolean): Keyframe[] => {
   ];
 };
 
+const reducedMotion = usePreferredReducedMotion();
 const knob = useTemplateRef('knob');
 watch(checked, checked => {
   knob.value?.animate(
     makeKeyframes(checked),
-    { duration: 350, easing: 'linear', fill: 'both' },
+    // The animation always runs, since its last keyframe holds the knob in place.
+    { duration: reducedMotion.value === 'reduce' ? 0 : 350, easing: 'linear', fill: 'both' },
   );
 });
 </script>
@@ -41,8 +44,8 @@ watch(checked, checked => {
 <template>
   <label :class="[cn.root, checked && cn.rootChecked, disabled && cn.rootDisabled]">
     <input
-      v-show="false"
       v-model="checked"
+      :class="cn.input"
       :disabled
       type="checkbox"
       @change="hapticFeedback.isSupported() && hapticFeedback.selectionChanged()"
@@ -57,8 +60,6 @@ watch(checked, checked => {
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     display: inline-block;
@@ -70,6 +71,14 @@ watch(checked, checked => {
     transition: 350ms ease;
 
     @include mixins.clickable;
+
+    @include motion.reduced {
+      transition: none;
+    }
+
+    &:has(:focus-visible) {
+      @include a11y.focusRing(2px);
+    }
   }
 
   .rootDisabled {
@@ -81,6 +90,11 @@ watch(checked, checked => {
     background: var(--tgui-switch-ios-checked-bg);
   }
 
+  // Hidden visually only, so the control stays available from the keyboard.
+  .input {
+    @include a11y.visuallyHidden;
+  }
+
   .knob {
     position: absolute;
     left: 2px;
@@ -90,7 +104,8 @@ watch(checked, checked => {
     border-radius: 1000px;
     transform-origin: center center;
     background: var(--tgui-switch-ios-knob-bg);
-    box-shadow: var(--tgui-elevated-box-shadow);
+
+    @include effects.glassBoxShadow;
   }
 
   .knobCheckedInitially {
@@ -104,6 +119,10 @@ watch(checked, checked => {
     opacity: 0;
     transition: 350ms ease-out;
     transition-delay: 100ms;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .markLeft {

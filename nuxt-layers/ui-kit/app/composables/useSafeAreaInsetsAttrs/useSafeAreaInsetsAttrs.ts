@@ -23,7 +23,7 @@ export function useSafeAreaInsetsAttrs(
   return computed(() => {
     const values = toValue(options);
     const createReferredCssVar = values.createReferredCssVar || (context => {
-      return `--tg-viewport-${{
+      return `--${{
         csa: 'content-safe-area-inset',
         sa: 'safe-area-inset',
         sum: 'sum-inset',

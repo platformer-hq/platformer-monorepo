@@ -7,6 +7,7 @@ const { t } = useI18n({
       button: {
         save: 'Save',
       },
+      errorToast: 'Failed to save the changes. Try again later',
       invites: {
         footer: 'Allows other users to invite you to manager their applications',
         title: 'App management',
@@ -20,6 +21,7 @@ const { t } = useI18n({
       button: {
         save: 'Сохранить',
       },
+      errorToast: 'Не удалось сохранить изменения. Попробуйте позже',
       invites: {
         footer: 'Разрешает другим пользователям приглашать Вас к управлению их приложениями',
         title: 'Управление приложениями',
@@ -32,6 +34,7 @@ const { t } = useI18n({
   },
 });
 
+const toastsStore = useToastsStore();
 const platform = useTmaPlatform();
 const { options: queryOptions, setData: setQueryData } = usePrivacyPageQueryMeta();
 const { data: pageData, isPending: isLoadingPageData } = useQuery(queryOptions);
@@ -47,8 +50,8 @@ const { isLoading: isUpdating, mutate: updatePermissions } = useResultMutation({
   },
   onError(error) {
     hapticNotificationOccurred('error');
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
     console.error(error);
-    // TODO: Popup?
   },
   onSuccess(_, variables) {
     hapticNotificationOccurred('success');
@@ -95,7 +98,7 @@ preloadHomePage();
                   <AutoSwitch
                     v-model:checked="canBeInvitedToManage"
                     :disabled="isLoading"
-                    @click="platform.isMappedAndroid ? $event.preventDefault() : undefined"
+                    @click.stop
                   />
                 </AutoListItemBodyRight>
               </template>
@@ -126,7 +129,7 @@ preloadHomePage();
                   <AutoSwitch
                     v-model:checked="canAcceptAppTransfers"
                     :disabled="isLoading"
-                    @click="platform.isMappedAndroid ? $event.preventDefault() : undefined"
+                    @click.stop
                   />
                 </AutoListItemBodyRight>
               </template>

@@ -20,7 +20,11 @@ defineProps<{ show?: boolean }>();
   }
 
   .leaveActive {
-    transition: 300ms all;
+    transition: opacity 300ms;
+
+    @include motion.reduced {
+      transition: none;
+    }
   }
 
   .leaveTo {

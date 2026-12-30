@@ -55,6 +55,18 @@ ui-kit нельзя настроить пропом, классом или гл�
 Запросы страницы лежат рядом с ней в `operations.gql`, `operations.ts` генерируется
 (`pnpm gql:codegen`). Ключи и работа с кэшем — в composable `use<Name>PageQueryMeta` страницы.
 
+### Ошибка мутации
+
+Пользователь должен узнать, что действие не удалось: `onError` показывает тост с текстом из i18n
+компонента, одной вибрации недостаточно.
+```ts
+onError(error) {
+  hapticNotificationOccurred('error');
+  toastsStore.show({ text: t('errorToast'), type: 'error' });
+  console.error(error);
+},
+```
+
 ### Изменение данных, которые показывают другие страницы
 
 **Страница не трогает query других страниц**: не вызывает их `use<Name>PageQueryMeta` ради

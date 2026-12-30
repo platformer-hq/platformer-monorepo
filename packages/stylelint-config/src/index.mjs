@@ -30,9 +30,26 @@ export default {
     // Tailwind directives are not used inside component styles.
     'at-rule-disallowed-list': ['apply', 'reference'],
     'declaration-no-important': true,
+    // Insets go through the variables of the scss layer.
+    'declaration-property-value-disallowed-list': [
+      { '/.*/': ['/--(tg-viewport-)?(content-)?safe-area-inset-/', '/--sum-inset-/'] },
+      { message: 'Use `insets.$top`, `insets.$bottom`, … instead of the inset variables' },
+    ],
     'keyframes-name-pattern': [
       '^[a-z][a-zA-Z0-9]*$',
       { message: 'Expected keyframe name "%s" to be camelCase' },
+    ],
+    // Reduced motion goes through the mixins of the scss layer. The theme is Telegram's one, not
+    // the system one.
+    'media-feature-name-disallowed-list': [
+      ['prefers-color-scheme', 'prefers-reduced-motion'],
+      {
+        message: name => (
+          name === 'prefers-reduced-motion'
+            ? 'Use the `motion.reduced` / `motion.normal` mixins instead of "prefers-reduced-motion"'
+            : 'The theme follows Telegram, not the system: "prefers-color-scheme" is not used'
+        ),
+      },
     ],
     'scss/at-mixin-pattern': null,
     // Tailwind directives used in global stylesheets.

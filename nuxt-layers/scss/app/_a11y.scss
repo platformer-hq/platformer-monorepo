@@ -1,0 +1,20 @@
+// Draws the keyboard focus ring. Must be used inside a focus selector (`&:focus-visible`). By
+// default the ring is inside the element, so a clipping container doesn't cut it; a positive
+// offset draws it outside. It takes the text color, which is readable on the element's
+// background, unlike the accent color: that one is the background of filled buttons.
+@mixin focusRing($offset: -2px) {
+  outline: 2px solid currentcolor;
+  outline-offset: $offset;
+}
+
+// Hides the element visually rather than with `display: none`, so it stays focusable and
+// announced by screen readers. The parent must be positioned.
+@mixin visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

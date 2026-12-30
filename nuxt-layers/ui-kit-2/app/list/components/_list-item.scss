@@ -1,0 +1,24 @@
+@use "~scss/platform";
+
+// Layout of a list item root: ListItemStatic, ListItemButton and ListItemLink. Each includes
+// it in its own styles, so ListItemButton overrides the rules of ButtonBase: they are in a
+// sublayer of the components layer.
+@mixin root {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  transition: color 300ms ease-out;
+
+  @include platform.apple {
+    padding-left: 16px;
+  }
+
+  @include platform.common {
+    padding-left: 20px;
+  }
+}
+
+// A list item root without the left slot. Included in the root's modifier, after `root`.
+@mixin no-left {
+  grid-template-columns: 1fr;
+}

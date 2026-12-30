@@ -58,6 +58,7 @@ const { t } = useI18n({
         urls: 'URLs',
       },
       deleteApp: 'Delete application',
+      errorToast: 'Failed to delete the application. Try again later',
       integrations: {
         tg: 'Telegram',
         title: 'Integrations',
@@ -87,6 +88,7 @@ const { t } = useI18n({
         urls: 'Ссылки',
       },
       deleteApp: 'Удалить приложение',
+      errorToast: 'Не удалось удалить приложение. Попробуйте позже',
       integrations: {
         tg: 'Telegram',
         title: 'Интеграции',
@@ -107,6 +109,7 @@ const { t } = useI18n({
     },
   },
 });
+const toastsStore = useToastsStore();
 const request = useMakeApiGqlRequest();
 const emitQueryEvent = useEmitQueryEvent();
 const { data: appData, isPending: isLoadingApp } = useQuery(withQueryEvents({
@@ -131,7 +134,7 @@ const { isLoading: isDeletingApp, mutate: deleteApp } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup.
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess(_, { appId }) {
     hapticNotificationOccurred('success');

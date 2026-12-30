@@ -11,6 +11,7 @@ const userSelectionStore = useUserSelectionPageStore();
 const { t } = useI18n({
   messages: {
     en: {
+      errorToast: 'Failed to send the invite. Try again later',
       invite: 'Invite',
       role: {
         admin: {
@@ -28,6 +29,7 @@ const { t } = useI18n({
       },
     },
     ru: {
+      errorToast: 'Не удалось отправить приглашение. Попробуйте позже',
       invite: 'Пригласить',
       role: {
         admin: {
@@ -46,6 +48,7 @@ const { t } = useI18n({
     },
   },
 });
+const toastsStore = useToastsStore();
 const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
@@ -66,7 +69,7 @@ const { isLoading, mutate: invite } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ from, id, role, to }, { appId }) {
     hapticNotificationOccurred('success');
@@ -185,8 +188,6 @@ const role = ref(LocalAppManagementInviteRole.Admin);
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .roleIos {
     @include mixins.clickable;

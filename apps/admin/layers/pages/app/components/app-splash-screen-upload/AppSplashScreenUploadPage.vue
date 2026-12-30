@@ -16,6 +16,7 @@ const props = defineProps<{
 const { t } = useI18n({
   messages: {
     en: {
+      errorToast: 'Failed to upload the icon. Try again later',
       footer: 'Select an SVG icon to display in the Platformer launcher.',
       inputButton: {
         anotherFile: 'Select another file',
@@ -29,6 +30,7 @@ const { t } = useI18n({
       uploadButton: 'Save changes',
     },
     ru: {
+      errorToast: 'Не удалось загрузить иконку. Попробуйте позже',
       footer: 'Выберите SVG-иконку для отображения в лаунчере Платформера.',
       inputButton: {
         anotherFile: 'Выбрать другой файл',
@@ -43,6 +45,7 @@ const { t } = useI18n({
     },
   },
 });
+const toastsStore = useToastsStore();
 const router = useRouter();
 
 //#region Requests.
@@ -60,7 +63,7 @@ const { isLoading: isUpdatingIcon, mutate: updateIcon } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // FIXME: error popup
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ iconUrl }, { appId }) {
     selectedFile.value = undefined;
@@ -147,7 +150,7 @@ const previewTransition = createReversibleTransition({
                 </AutoListItemBodyLeftLabel>
               </template>
             </AutoListItem>
-            <AutoListItemTransition>
+            <ListItemTransition>
               <AutoListItem v-if="selectedFile" large>
                 <template #left>
                   <AutoListItemLeft>
@@ -188,7 +191,7 @@ const previewTransition = createReversibleTransition({
                   </AutoListItemBodyRight>
                 </template>
               </AutoListItem>
-            </AutoListItemTransition>
+            </ListItemTransition>
           </AutoList>
 
           <template #footer>

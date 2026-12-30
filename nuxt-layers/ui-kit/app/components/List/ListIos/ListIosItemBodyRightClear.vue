@@ -20,8 +20,6 @@ withDefaults(defineProps<{
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     display: flex;

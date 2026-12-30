@@ -10,8 +10,6 @@ import { IconXMarkCircleFill20 } from '@workspace/icons';
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     box-sizing: content-box;

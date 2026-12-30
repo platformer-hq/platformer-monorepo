@@ -1,0 +1,9 @@
+// Safe area insets with the ones of Telegram's own controls added up (see
+// ./assets/safe-area-insets.css). Variables rather than mixins, since insets go into any
+// property: `padding`, `bottom`, `translate`… An offset is added with `calc()`:
+// `calc(24px + insets.$bottom)`.
+
+$top: var(--sum-inset-top);
+$right: var(--sum-inset-right);
+$bottom: var(--sum-inset-bottom);
+$left: var(--sum-inset-left);

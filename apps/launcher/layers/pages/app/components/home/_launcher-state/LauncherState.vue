@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { miniApp, useComputed } from '@tma.js/sdk-vue';
 import { ApiGraphQLResponseError } from '@workspace/api';
 import type * as v from 'valibot';
 
@@ -147,18 +146,7 @@ const { t } = useI18n({
   },
 });
 
-const contentTransition = createReversibleTransition({
-  animatedProperties: {
-    maxHeight: ['0px', '260px'],
-    opacity: [0, 1],
-    transform: ['scale(0.95)', 'scale(1.05)', 'scale(1)'],
-  },
-  animationOptions: { duration: 300, easing: 'ease-out' },
-});
-
 const redirecting = ref(false);
-const splashIcon = ref(props.data?.iconUrl);
-const isDark = useComputed(miniApp.isDark);
 
 const icon = computed<'loading' | 'warning' | 'error' | undefined>(() => {
   const { state } = props;
@@ -290,42 +278,34 @@ const handleRedirect = () => {
     }, 1000);
   }
 };
-
-watch(() => props.data?.iconUrl, url => {
-  splashIcon.value = url;
-});
 </script>
 
 <template>
-  <SafeAreaInsets :class="cn.root" top right left>
+  <div :class="cn.root">
     <div :class="cn.body">
       <div class="relative">
-        <ShimmerBox
-          v-if="!data"
-          :width="80"
-          :height="80"
-          shimmer-color="var(--overlay-shine-color)"
-          :class="[cn.image, isDark ? cn.imageDark : cn.imageLight]"
-        />
-        <ProgressiveImage
-          v-else
-          v-slot="{src, srcset, onError, onLoad, isLoaded}"
-          :src="splashIcon || platformerLogoSrc"
-          :class="cn.image"
-          :width="80"
-          :height="80"
-        >
-          <ProgressiveImageElement
-            v-bind="{src, srcset, show: isLoaded}"
-            fit="contain"
-            position="center"
-            @ready="onLoad()"
-            @error="onError(); splashIcon = platformerLogoSrc"
-          />
-        </ProgressiveImage>
+        <div :class="cn.image">
+          <ShimmerBox v-if="!data" class="size-full bg-(--overlay-bg-color)"/>
+          <VImage
+            v-else
+            :src="data.iconUrl || platformerLogoSrc"
+            width="100%"
+            height="100%"
+            loading="eager"
+          >
+            <template #fallback>
+              <img class="size-full" :src="platformerLogoSrc" alt="">
+            </template>
+          </VImage>
+        </div>
         <LauncherStateStatusIcon :status="icon"/>
       </div>
-      <Transition v-bind="contentTransition" :css="false" mode="out-in" appear>
+      <Transition
+        :enter-active-class="cn.contentEnterActive"
+        :leave-active-class="cn.contentLeaveActive"
+        mode="out-in"
+        appear
+      >
         <div :key="contentKey" class="text-center text-balance">
           <template v-if="texts.kind !== 'none'">
             <LauncherStateTitle>
@@ -333,9 +313,9 @@ watch(() => props.data?.iconUrl, url => {
             </LauncherStateTitle>
             <LauncherStateMessage>
               {{ texts.message }}<template v-if="texts.kind === 'server-error' && texts.codes?.length">
-                <VTypography as="span" weight="semibold">
+                <VTypo as="span" weight="semibold">
                   ({{ texts.codes.join(', ') }})
-                </VTypography>
+                </VTypo>
               </template>
             </LauncherStateMessage>
           </template>
@@ -355,39 +335,89 @@ watch(() => props.data?.iconUrl, url => {
         @retry="$emit('retry')"
       />
     </ClientOnly>
-  </SafeAreaInsets>
+  </div>
 </template>
 
 <style lang="scss" module="cn">
+@keyframes contentEnter {
+  0% {
+    max-height: 0;
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    max-height: 260px;
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Spelled out instead of reusing the enter keyframes with `reverse`: reversing also flips the
+// easing, so `ease-out` would play as `ease-in`.
+@keyframes contentLeave {
+  0% {
+    max-height: 260px;
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    max-height: 0;
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
 @layer components {
   .root {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-rows: 1fr auto auto;
-    text-align: center;
-    background: var(--tg-app-bg-color);
+    grid-template-rows: 1fr auto;
+    padding-top: insets.$top;
+    background: var(--page-bg-color);
   }
 
+  // The bottom bar applies the side insets itself.
   .body {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-inline: 16px;
+    padding-right: calc(16px + insets.$right);
+    padding-left: calc(16px + insets.$left);
   }
 
   .image {
+    width: 80px;
+    height: 80px;
     border-radius: 16px;
     overflow: hidden;
   }
 
-  .imageDark {
-    background-color: var(--overlay-dark-bg-color);
+  .contentEnterActive {
+    animation: contentEnter 300ms ease-out;
   }
 
-  .imageLight {
-    background-color: var(--overlay-light-bg-color);
+  .contentLeaveActive {
+    animation: contentLeave 300ms ease-out;
+  }
+
+  .contentEnterActive,
+  .contentLeaveActive {
+    // Without an animation Vue swaps the texts at once.
+    @include motion.reduced {
+      animation: none;
+    }
   }
 }
 </style>

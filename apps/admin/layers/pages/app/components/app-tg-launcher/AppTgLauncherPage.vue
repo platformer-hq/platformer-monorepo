@@ -202,7 +202,7 @@ const handleCopy = () => {
                 </template>
                 <template #bodyRight>
                   <AutoListItemBodyRight>
-                    <AutoSwitch v-model:checked="field.ref.value"/>
+                    <AutoSwitch v-model:checked="field.ref.value" @click.stop/>
                   </AutoListItemBodyRight>
                 </template>
               </AutoListItem>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useMousePressed, watchThrottled } from '@vueuse/core';
-
 import type { KnownHtmlTag } from '~ui-kit/types';
 
 import { provideListItemOptions } from './_provider.js';
@@ -45,16 +43,7 @@ provideListItemOptions({
   large: computed(() => props.large),
 });
 
-const pressedDebounced = ref(false);
-const rootRef = useTemplateRef<HTMLElement>('root');
-const { pressed } = useMousePressed({ target: rootRef });
-
-// We update press state with throttle as long as we track both touches
-// and traditional clicks. Clicking the item on a touch device will trigger
-// pressed state updates twice, but it is not intended.
-watchThrottled(pressed, v => {
-  pressedDebounced.value = v;
-}, { throttle: 50 });
+const pressed = usePressed(useTemplateRef<HTMLElement>('root'));
 
 const cn = useCssModule('cn');
 
@@ -82,7 +71,7 @@ const bodyLeftSlots = [
       !$slots.left && cn.rootNoLeft,
     ]"
   >
-    <IosActivationHighlight v-if="clickable" :show="pressedDebounced"/>
+    <IosActivationHighlight v-if="clickable" :show="pressed"/>
     <slot name="left"/>
     <slot name="body">
       <ListIosItemBody>

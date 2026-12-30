@@ -1,0 +1,17 @@
+// Effects of the design system. Their values are the variables of ./assets/effects.css.
+
+// Applies the highlights and the shadow of liquid glass, without the blur.
+@mixin glassBoxShadow {
+  box-shadow: var(--glass-box-shadow);
+}
+
+// Applies the backdrop blur of liquid glass, without the shadow.
+@mixin glassBackdropFilter {
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+// Applies the liquid glass effect: both the box shadow and the backdrop blur.
+@mixin glass {
+  @include glassBoxShadow;
+  @include glassBackdropFilter;
+}

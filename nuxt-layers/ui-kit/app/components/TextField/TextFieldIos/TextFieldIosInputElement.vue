@@ -64,8 +64,6 @@ watch(() => props.blurOnClickOutside, blur => {
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .root {
     appearance: none;

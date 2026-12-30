@@ -173,6 +173,10 @@ const hapticError = () => {
 @layer components {
   .leaveActive {
     animation: leave 300ms ease-out;
+
+    @include motion.reduced {
+      animation: none;
+    }
   }
 }
 

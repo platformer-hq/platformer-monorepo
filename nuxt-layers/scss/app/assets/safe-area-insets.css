@@ -1,0 +1,24 @@
+/*
+ * Safe area insets, exposed as variables so components don't read Telegram's ones directly. The
+ * SDK sets `--tg-viewport-*` on <html> once the viewport is mounted. In SCSS, use the `insets`
+ * variables.
+ *
+ * `--safe-area-inset-*` are the insets of the device, `--content-safe-area-inset-*` the ones of
+ * Telegram's own controls on top of the content, `--sum-inset-*` both kinds added up.
+ */
+@layer theme {
+  :root {
+    --safe-area-inset-top: var(--tg-viewport-safe-area-inset-top, 0px);
+    --safe-area-inset-right: var(--tg-viewport-safe-area-inset-right, 0px);
+    --safe-area-inset-bottom: var(--tg-viewport-safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: var(--tg-viewport-safe-area-inset-left, 0px);
+    --content-safe-area-inset-top: var(--tg-viewport-content-safe-area-inset-top, 0px);
+    --content-safe-area-inset-right: var(--tg-viewport-content-safe-area-inset-right, 0px);
+    --content-safe-area-inset-bottom: var(--tg-viewport-content-safe-area-inset-bottom, 0px);
+    --content-safe-area-inset-left: var(--tg-viewport-content-safe-area-inset-left, 0px);
+    --sum-inset-top: calc(var(--safe-area-inset-top) + var(--content-safe-area-inset-top));
+    --sum-inset-right: calc(var(--safe-area-inset-right) + var(--content-safe-area-inset-right));
+    --sum-inset-bottom: calc(var(--safe-area-inset-bottom) + var(--content-safe-area-inset-bottom));
+    --sum-inset-left: calc(var(--safe-area-inset-left) + var(--content-safe-area-inset-left));
+  }
+}

@@ -46,7 +46,7 @@ export default defineNuxtConfig({
       pathPrefix: false,
     },
   ],
-  css: [resolve('app/assets/css/colors.css'), resolve('app/assets/global.scss')],
+  css: [resolve('app/assets/css/colors.css')],
   extends: ['../scss'],
   imports: {
     dirs: [

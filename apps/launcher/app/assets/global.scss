@@ -1,35 +1,17 @@
-// Local variables.
-:root {
-  // Fallbacks.
-  @each $key, $fallback in ("subtitle-text-color": "hint-color") {
-    --tg-theme-#{$key}: var(--tg-theme-#{$fallback});
-  }
-}
-
 // Project-specific variables.
 :root {
-  // Translucent backgrounds for the dark and light themes.
-  --overlay-dark-bg-color: rgb(255 255 255 / 10%);
-  --overlay-light-bg-color: rgb(0 0 0 / 10%);
-  --overlay-shine-color: rgb(255 255 255 / 20%);
+  // The background Telegram shows behind the page. The launched app may change it, and before the
+  // SDK is mounted it's the one of the theme.
+  --page-bg-color: var(--tg-app-bg-color, var(--bg-color));
+
+  // A translucent background, for the text color to stay readable on it.
+  --overlay-bg-color: rgb(0 0 0 / 10%);
   --status-icon-color: white;
   --warning-color: orange;
 }
 
-// ui-kit variables.
-:root {
-  // Common.
-  --tgui-button-base-filled-bg-color: var(--tg-theme-button-color);
-  --tgui-button-base-filled-text-color: var(--tg-theme-button-text-color);
-  --tgui-button-base-tinted-bg-color: var(--secondary-accent-color);
-  --tgui-button-base-tinted-text-color: var(--tg-theme-accent-text-color);
-  --tgui-button-base-disabled-bg-color: var(--button-main-disabled-color);
-  --tgui-button-base-disabled-text-color: var(--text-main-disabled-color);
-
-  // Insets.
-  @each $side in ('bottom', 'top', 'left', 'right') {
-    --tgui-safe-area-insets-#{$side}-sum-inset: calc(var(--tg-viewport-safe-area-inset-#{$side}, 0px) + var(--tg-viewport-content-safe-area-inset-#{$side}, 0px));
-  }
+:root[data-theme="dark"] {
+  --overlay-bg-color: rgb(255 255 255 / 10%);
 }
 
 // The base layer lets component styles and utilities override these rules.
@@ -39,8 +21,8 @@
     -moz-osx-font-smoothing: grayscale;
     padding: 0;
     margin: 0;
-    color: var(--tg-theme-text-color, white);
-    background: var(--tg-app-bg-color);
+    color: var(--text-color);
+    background: var(--page-bg-color);
     overflow: hidden;
   }
 

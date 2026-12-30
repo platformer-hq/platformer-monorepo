@@ -34,7 +34,7 @@ const basedOnActive = (key: 'highlightOnActive' | 'clickable') => {
   return props[key] ?? props.active ?? true;
 };
 
-const pressed = ref(false);
+const pressed = usePressed(useTemplateRef('root'));
 
 const cn = useCssModule('cn');
 
@@ -47,15 +47,12 @@ const variantClasses: Record<NonNullable<ButtonIosProps['variant']>, string | un
 
 <template>
   <ButtonBase
+    ref="root"
     :as
     :clickable="basedOnActive('clickable')"
     :palette
     :full-width
     :class="[cn.root, glass && cn.rootGlass, variantClasses[variant]]"
-    @pointerdown="pressed = true"
-    @pointerup="pressed = false"
-    @pointerleave="pressed = false"
-    @pointercancel="pressed = false"
   >
     <IosActivationHighlight :show="basedOnActive('highlightOnActive') && pressed"/>
     <slot/>
@@ -69,8 +66,7 @@ const variantClasses: Record<NonNullable<ButtonIosProps['variant']>, string | un
   }
 
   .rootGlass {
-    box-shadow: var(--tgui-glass-box-shadow);
-    backdrop-filter: var(--tgui-glass-backdrop-filter);
+    @include effects.glass;
   }
 
   .rootRegular {

@@ -11,15 +11,17 @@ const getClasses = (page: UsePageTransitionPageType) => {
 
 export function getAndroidPageTransitionOptions(): Required<Pick<
   UsePageTransitionOptions,
-  'afterEnter' | 'animate' | 'beforeAnimate'
+  'afterEnter' | 'animate' | 'beforeAnimate' | 'enterCancelled'
 >> {
-  const duration = 200;
-  const tr = createReversibleTransition({
+  const animationOptions = { duration: 200, easing: 'ease-out' };
+  // The page below stays still, but lives as long as the one above is animated.
+  const leftTransition = createReversibleTransition({ animatedProperties: {}, animationOptions });
+  const rightTransition = createReversibleTransition({
     animatedProperties: {
       opacity: [0, 1],
       transform: ['translateX(10%)', 'translateX(0)'],
     },
-    animationOptions: { duration, easing: 'ease-out' },
+    animationOptions,
   });
 
   return {
@@ -27,13 +29,16 @@ export function getAndroidPageTransitionOptions(): Required<Pick<
       el.classList.remove(...getClasses(page));
     },
     animate({ done, el, page, transition }) {
-      if (page === 'left') {
-        return setTimeout(done, duration - 5);
-      }
-      tr[transition === 'enter' ? 'onEnter' : 'onLeave'](el, done);
+      (page === 'left' ? leftTransition : rightTransition)[
+        transition === 'enter' ? 'onEnter' : 'onLeave'
+      ](el, done);
     },
     beforeAnimate({ el, page }) {
       el.classList.add(...getClasses(page));
+    },
+    enterCancelled({ el }) {
+      // The classes of the right page include the ones of the left page.
+      el.classList.remove(...getClasses('right'));
     },
   };
 }

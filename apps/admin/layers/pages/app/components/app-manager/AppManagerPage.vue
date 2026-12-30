@@ -29,6 +29,10 @@ const { t } = useI18n({
       button: {
         update: 'Save',
       },
+      errorToast: {
+        remove: 'Failed to remove the manager. Try again later',
+        update: 'Failed to save the changes. Try again later',
+      },
       remove: 'Remove manager',
       removeConfirmPopup: {
         button: {
@@ -57,6 +61,10 @@ const { t } = useI18n({
       button: {
         update: 'Сохранить',
       },
+      errorToast: {
+        remove: 'Не удалось удалить менеджера. Попробуйте позже',
+        update: 'Не удалось сохранить изменения. Попробуйте позже',
+      },
       remove: 'Удалить менеджера',
       removeConfirmPopup: {
         button: {
@@ -83,6 +91,7 @@ const { t } = useI18n({
     },
   },
 });
+const toastsStore = useToastsStore();
 const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
@@ -96,7 +105,7 @@ const { isLoading: isDeletingManager, mutate: removeManager } = useResultMutatio
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup
+    toastsStore.show({ text: t('errorToast.remove'), type: 'error' });
   },
   onSuccess(_, { appId, userId }) {
     hapticNotificationOccurred('success');
@@ -119,7 +128,7 @@ const { isLoading: isUpdatingManager, mutate: updateManager } = useResultMutatio
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup
+    toastsStore.show({ text: t('errorToast.update'), type: 'error' });
   },
   onSuccess(_, { appId, role: varsRole, userId }) {
     hapticNotificationOccurred('success');
@@ -273,8 +282,6 @@ watch(role, hapticSelectionChanged);
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .roleIos {
     @include mixins.clickable;

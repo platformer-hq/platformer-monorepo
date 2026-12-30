@@ -1,0 +1,32 @@
+@use "sass:list";
+
+// Values of the `data-platform` attribute, see ui-kit-2/nuxt.config.ts.
+$platforms: "apple", "common";
+
+// Applies the content on the given platform only. Must be used inside a rule. The platform is
+// matched by the `data-platform` attribute on <html>, since prerendered markup is the same for
+// all platforms. `:where()` keeps the specificity of the parent selector, so modifiers declared
+// later still override the result.
+@mixin only($platform) {
+  @if not list.index($platforms, $platform) {
+    @error "Unknown platform `#{$platform}`, expected one of: #{$platforms}.";
+  }
+
+  :where(:root[data-platform="#{$platform}"]) & {
+    @content;
+  }
+}
+
+// Shortcut for `only("apple")`: iOS, iPadOS and macOS.
+@mixin apple {
+  @include only("apple") {
+    @content;
+  }
+}
+
+// Shortcut for `only("common")`: everything except Apple platforms.
+@mixin common {
+  @include only("common") {
+    @content;
+  }
+}

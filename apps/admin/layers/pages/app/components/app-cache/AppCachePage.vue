@@ -14,6 +14,7 @@ const { locale, t } = useI18n({
           never: 'never',
         },
       },
+      errorToast: 'Failed to reset the cache. Try again later',
       popup: {
         cancel: 'Cancel',
         confirm: 'Reset cache',
@@ -32,6 +33,7 @@ const { locale, t } = useI18n({
           never: 'Никогда',
         },
       },
+      errorToast: 'Не удалось сбросить кеш. Попробуйте позже',
       popup: {
         cancel: 'Отмена',
         confirm: 'Сбросить кеш',
@@ -46,6 +48,7 @@ const { locale, t } = useI18n({
   },
 });
 
+const toastsStore = useToastsStore();
 const { options: queryOptions, setData: setQueryData } = useAppCachePageQueryMeta();
 const { data: pageData, isPending: isLoadingApp } = useQuery(() => queryOptions(props.appId));
 const { isLoading: isResettingCache, mutate: resetCache } = useResultMutation({
@@ -55,7 +58,7 @@ const { isLoading: isResettingCache, mutate: resetCache } = useResultMutation({
   },
   onError() {
     hapticNotificationOccurred('error');
-    // TODO: Popup.
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess({ updateApp: { urlsCacheResetAt } }, { appId }) {
     hapticNotificationOccurred('success');

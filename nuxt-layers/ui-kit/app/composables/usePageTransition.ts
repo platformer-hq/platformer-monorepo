@@ -1,4 +1,4 @@
-import { useScrollLock } from '@vueuse/core';
+import { defaultWindow, useScrollLock } from '@vueuse/core';
 import {
   type TransitionProps,
   type DeepReadonly,
@@ -42,12 +42,22 @@ export interface UsePageTransitionOptions {
    * A function to call after the element entered.
    */
   afterEnter?(options: { page: UsePageTransitionPageType; el: HTMLElement }): void;
+  /**
+   * A function to call when the element leaves before it has entered.
+   */
+  enterCancelled?(options: { el: HTMLElement }): void;
 }
 
 export interface UsePageTransitionReturn {
   transition: Pick<
     TransitionProps,
-    'onBeforeEnter' | 'onEnter' | 'onAfterEnter' | 'onBeforeLeave' | 'onLeave' | 'css'
+    | 'onBeforeEnter'
+    | 'onEnter'
+    | 'onAfterEnter'
+    | 'onEnterCancelled'
+    | 'onBeforeLeave'
+    | 'onLeave'
+    | 'css'
   >;
   state: DeepReadonly<ComputedRef<UsePageTransitionState>>;
 }
@@ -64,7 +74,7 @@ function detectPageType(
 export function usePageTransition(
   options: MaybeRefOrGetter<UsePageTransitionOptions>,
 ): UsePageTransitionReturn {
-  const scrollLock = useScrollLock(window);
+  const scrollLock = useScrollLock(defaultWindow);
   const optionsValue = computed(() => toValue(options));
   const state = ref<UsePageTransitionState>(
     // On the initial direction transition hooks will not be called. This means, that not
@@ -116,6 +126,9 @@ export function usePageTransition(
           page: detectPageType(optionsValue.value.navigationDirection, 'enter'),
           transition: 'enter',
         });
+      },
+      onEnterCancelled(el) {
+        optionsValue.value.enterCancelled?.({ el: el as HTMLElement });
       },
       onLeave(el, done) {
         if (!optionsValue.value.animate) {

@@ -15,6 +15,7 @@ const { t } = useI18n({
         platformUrlInvalid: 'Invalid URL in {platform}',
         singleUrlInvalid: 'URL is invalid',
       },
+      errorToast: 'Failed to save the changes. Try again later',
       learnMore: 'Learn more about URLs',
       platform: {
         placeholder: 'optional',
@@ -34,6 +35,7 @@ const { t } = useI18n({
         platformUrlInvalid: 'Невалидная ссылка для {platform}',
         singleUrlInvalid: 'Ссылка невалидна',
       },
+      errorToast: 'Не удалось сохранить изменения. Попробуйте позже',
       learnMore: 'Подробнее о ссылках',
       platform: {
         placeholder: 'опционально',
@@ -50,6 +52,7 @@ const { t } = useI18n({
   },
 });
 
+const toastsStore = useToastsStore();
 const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 
@@ -69,8 +72,8 @@ const { isLoading: isUpdatingUrls, mutate: updateUrls } = useResultMutation({
     return result.ok ? Result.ok(result.data.updateApp.urls) : result;
   },
   onError() {
-    // TODO: Popup
     hapticNotificationOccurred('error');
+    toastsStore.show({ text: t('errorToast'), type: 'error' });
   },
   onSuccess(newUrls, { appId }) {
     hapticNotificationOccurred('success');
@@ -219,7 +222,6 @@ preloadAppPage({ appId: props.appId });
                     v-model:checked="isSingleUrl"
                     :disabled="!controlsEnabled"
                     @click.stop
-                    @mousedown.stop
                   />
                 </AutoListItemBodyRight>
               </template>
@@ -330,8 +332,6 @@ preloadAppPage({ appId: props.appId });
 </template>
 
 <style lang="scss" module="cn">
-@use "~scss/mixins";
-
 @layer components {
   .more {
     text-decoration: none;

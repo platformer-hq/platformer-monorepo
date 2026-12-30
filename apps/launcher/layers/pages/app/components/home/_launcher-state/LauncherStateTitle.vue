@@ -1,8 +1,5 @@
-<script setup lang="ts">
-</script>
-
 <template>
-  <VTypography class="mt-4 mx-0 mb-1" as="h1" variant="heading">
+  <VTypo class="mt-4 mb-1" as="h1" variant="title2" weight="semibold">
     <slot/>
-  </VTypography>
+  </VTypo>
 </template>

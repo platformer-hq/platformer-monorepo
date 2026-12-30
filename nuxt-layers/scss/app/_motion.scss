@@ -1,0 +1,14 @@
+// Applies the content when the user asked the system to minimize animations.
+@mixin reduced {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Applies the content unless the user asked the system to minimize animations. The
+// counterpart of `reduced`.
+@mixin normal {
+  @media not (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

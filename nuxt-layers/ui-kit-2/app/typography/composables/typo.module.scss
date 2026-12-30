@@ -1,0 +1,110 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:string";
+
+// Classes of useTypo(). The platform is known to CSS only (see nuxt.config.ts), so each class
+// holds the values of both.
+
+// Font size, line height and, for the variants having their own one, font weight.
+$variants: (
+  "apple": (
+    "title1": 28px 34px 700,
+    "title2": 22px 28px,
+    "title3": 20px 24px,
+    "body": 17px 22px,
+    "callout": 16px 22px,
+    "subheadline1": 15px 20px,
+    "subheadline2": 14px 18px,
+    "footnote": 13px 18px,
+    "caption1": 12px 16px,
+    "caption2": 11px 13px,
+  ),
+  "common": (
+    "title1": 24px 28px 500,
+    "title2": 20px 24px 500,
+    "title3": 17px 22px 500,
+    "body": 16px 20px,
+    "callout": 15px 18px,
+    "subheadline1": 15px 18px,
+    "subheadline2": 14px 16px,
+    "footnote": 13px 16px,
+    "caption1": 13px 16px,
+    "caption2": 12px 14px,
+  ),
+);
+$weights: (
+  "regular": (apple: 400, common: 400),
+  "medium": (apple: 510, common: 500),
+  "semibold": (apple: 590, common: 500),
+  "bold": (apple: 700, common: 500),
+);
+
+@function capitalize($value) {
+  @return string.to-upper-case(string.slice($value, 1, 1)) + string.slice($value, 2);
+}
+
+@layer components.typography {
+  .root {
+    @include platform.apple {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    }
+
+    @include platform.common {
+      font-family: Roboto, "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+  }
+
+  // `.body` applies on both platforms, `.appleBody` and `.commonBody` on one of them.
+  @each $platform, $platform-variants in $variants {
+    @each $name, $values in $platform-variants {
+      .#{$name},
+      .#{$platform}#{capitalize($name)} {
+        @include platform.only($platform) {
+          font-size: list.nth($values, 1);
+          line-height: list.nth($values, 2);
+
+          @if list.length($values) > 2 {
+            font-weight: list.nth($values, 3);
+          }
+        }
+      }
+    }
+  }
+
+  // After the variants, to override their own weights.
+  @each $name, $values in $weights {
+    .#{$name} {
+      @include platform.apple {
+        font-weight: map.get($values, apple);
+      }
+
+      @include platform.common {
+        font-weight: map.get($values, common);
+      }
+    }
+  }
+
+  .left {
+    text-align: left;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  .singleLine {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .clamped {
+    text-overflow: ellipsis;
+
+    @include mixins.lineClamp(var(--max-lines));
+  }
+}
