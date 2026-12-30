@@ -1,5 +1,13 @@
 <script lang="ts" setup>
 export interface TextFieldIosProps {
+  /**
+   * @default 'var(--tgui-text-field-ios-bg-color)'
+   */
+  bgColor?: string;
+  /**
+   * @default 'var(--tgui-text-field-ios-text-color)'
+   */
+  textColor?: string;
   rounded?: boolean;
   elevated?: boolean;
 }
@@ -21,6 +29,7 @@ defineSlots<{
       !!$slots.left && cn.rootWithLeft,
       elevated && cn.rootElevated,
     ]"
+    :style="{ backgroundColor: bgColor, color: textColor }"
   >
     <slot name="left"/>
     <slot name="input"/>

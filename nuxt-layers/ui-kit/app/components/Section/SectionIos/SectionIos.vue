@@ -1,4 +1,10 @@
 <script setup lang="ts">
+defineProps<{
+  /**
+   * Background color of the panel with the section content.
+   */
+  listBgColor?: string;
+}>();
 defineSlots<{
   header(): unknown;
   default(): unknown;
@@ -9,7 +15,7 @@ defineSlots<{
 <template>
   <section>
     <slot name="header"/>
-    <RoundedPanelIos class="overflow-hidden bg-(--tgui-section-ios-list-bg)">
+    <RoundedPanelIos class="overflow-hidden" :style="{ backgroundColor: listBgColor }">
       <slot/>
     </RoundedPanelIos>
     <slot name="footer"/>

@@ -1,4 +1,14 @@
 <script lang="ts" setup>
+defineProps<{
+  /**
+   * @default 'var(--tgui-text-field-android-bg-color)'
+   */
+  bgColor?: string;
+  /**
+   * @default 'var(--tgui-text-field-android-text-color)'
+   */
+  textColor?: string;
+}>();
 defineSlots<{
   left(): unknown;
   input(): unknown;
@@ -8,7 +18,10 @@ defineSlots<{
 </script>
 
 <template>
-  <label :class="[cn.root, !!$slots.left && cn.rootWithLeft]">
+  <label
+    :class="[cn.root, !!$slots.left && cn.rootWithLeft]"
+    :style="{ backgroundColor: bgColor, color: textColor }"
+  >
     <slot name="left"/>
     <slot name="input"/>
     <slot name="right"/>

@@ -19,10 +19,7 @@ const slotIds = ['header', 'default', 'footer'] as const;
 <template>
   <component
     :is="platform.isMappedIos ? SectionIos : SectionAndroid"
-    :style="{
-      '--tgui-section-android-list-bg': bgColor,
-      '--tgui-section-ios-list-bg': bgColor,
-    }"
+    :list-bg-color="bgColor"
   >
     <template v-for="id in slotIds" :key="id" #[id]>
       <slot :name="id"/>

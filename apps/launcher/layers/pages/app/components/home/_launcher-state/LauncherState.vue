@@ -304,6 +304,7 @@ watch(() => props.data?.iconUrl, url => {
           v-if="!data"
           :width="80"
           :height="80"
+          shimmer-color="var(--overlay-shine-color)"
           :class="[cn.image, isDark ? cn.imageDark : cn.imageLight]"
         />
         <ProgressiveImage
@@ -383,14 +384,10 @@ watch(() => props.data?.iconUrl, url => {
 
   .imageDark {
     background-color: var(--overlay-dark-bg-color);
-
-    --tgui-shimmer-box-shine-color: var(--overlay-shine-color);
   }
 
   .imageLight {
     background-color: var(--overlay-light-bg-color);
-
-    --tgui-shimmer-box-shine-color: var(--overlay-shine-color);
   }
 }
 </style>

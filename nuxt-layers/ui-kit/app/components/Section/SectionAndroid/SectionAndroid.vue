@@ -1,4 +1,10 @@
 <script setup lang="ts">
+defineProps<{
+  /**
+   * Background color of the panel with the section content.
+   */
+  listBgColor?: string;
+}>();
 defineSlots<{
   header(): unknown;
   default(): unknown;
@@ -8,7 +14,7 @@ defineSlots<{
 
 <template>
   <section>
-    <RoundedPanelAndroid class="overflow-hidden bg-(--tgui-section-android-list-bg)">
+    <RoundedPanelAndroid class="overflow-hidden" :style="{ backgroundColor: listBgColor }">
       <slot name="header"/>
       <slot/>
     </RoundedPanelAndroid>

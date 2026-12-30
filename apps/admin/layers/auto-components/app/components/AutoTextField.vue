@@ -23,13 +23,8 @@ const slotIds = ['left', 'input', 'right'] as const;
 <template>
   <component
     :is="platform.isMappedIos ? TextFieldIos : TextFieldAndroid"
-    :style="platform.isMappedIos ? {
-      '--tgui-text-field-ios-bg-color': bgColor,
-      '--tgui-text-field-ios-text-color': textColor,
-    } : {
-      '--tgui-text-field-android-bg-color': bgColor,
-      '--tgui-text-field-android-text-color': textColor,
-    }"
+    :bg-color
+    :text-color
     v-bind="platform.isMappedIos ? { glass, rounded } : undefined"
   >
     <template v-for="id in slotIds" :key="id" #[id]>
