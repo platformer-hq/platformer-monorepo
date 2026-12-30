@@ -37,9 +37,8 @@ function tryParse(raw: string | null | undefined): HashLaunchParams | undefined 
  * `performance.getEntriesByType('navigation')`, which may contain stale values in some Telegram
  * clients.
  *
- * IMPORTANT: it must be called before the router performs its initial navigation. During the
- * initial navigation vue-router decodes the hash and writes it back to the URL without re-encoding
- * it, which breaks nested encoded values like `tgWebAppData`.
+ * The hash stays the same as Telegram passed it, because the router uses the memory history and
+ * never writes to the URL (see `router.options.ts`).
  *
  * @throws {Error} Launch parameters are missing or invalid.
  */

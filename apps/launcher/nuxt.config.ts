@@ -30,9 +30,14 @@ export default defineNuxtConfig({
         rolldownOptions: {
           output: {
             minify: {
-              // Replaces `removeLoggers` of nuxt-security, which relies on esbuild options Vite 8 ignores.
-              compress: { dropConsole: true, dropDebugger: true },
+              compress: { dropDebugger: true },
             },
+          },
+          treeshake: {
+            // Replaces `removeLoggers` of nuxt-security, which relies on esbuild options Vite 8 ignores.
+            // Unlike `dropConsole` of the minifier, it keeps `console.error`: without it, failures
+            // in production leave no trace.
+            manualPureFunctions: ['console.debug', 'console.info', 'console.log', 'console.trace', 'console.warn'],
           },
         },
       },

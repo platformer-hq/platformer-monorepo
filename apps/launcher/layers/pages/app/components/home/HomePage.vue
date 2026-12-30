@@ -32,7 +32,6 @@ if (import.meta.server) {
 
 const launcherOptions = useLauncherOptions();
 
-// Launch parameters are retrieved in the "init" plugin before the router corrupts the hash part.
 const { $init } = useNuxtApp();
 const launchParams = shallowRef<HashLaunchParams['parsed']>();
 const launchParamsRaw = ref<string>();
@@ -63,7 +62,7 @@ const handleApiError = (error: Error) => {
   hapticError();
 };
 
-const { data: appData, isLoading: isLoadingAppData } = useAppData({
+const { data: appData, isPending: isPendingAppData } = useAppData({
   onError: handleApiError,
   params() {
     if (extractedOptions.value) {
@@ -123,14 +122,34 @@ const { refetch: refetchAppUrl } = useAppUrl({
   },
 });
 
+// Undefined until it's known which image to show. The query is pending, but not loading, before the
+// options are read, so `isLoading` would make the prerendered page show the default image.
+const launcherStateData = computed(() => {
+  // These errors occur before the request, so there is nothing to wait for.
+  const isRequested = !['config-invalid', 'init-error'].includes(state.value.kind);
+  return isRequested && isPendingAppData.value
+    ? undefined
+    : { iconUrl: appData.value?.app?.splashScreenIconUrl || undefined };
+});
+
 onMounted(() => {
+  if (!$init.ok) {
+    state.value = { error: $init.error, kind: 'init-error' };
+    return;
+  }
   if (launcherOptions.value.kind === 'error') {
     state.value = { error: launcherOptions.value.error, kind: 'config-invalid' };
     return;
   }
-  launchParams.value = $init.launchParams.parsed;
-  launchParamsRaw.value = $init.launchParams.raw;
-  initDataRaw.value = $init.launchParams.initDataRaw;
+  const { launchParams: initLaunchParams } = $init.data;
+  // The app URL can't be requested without init data, so the launcher would wait for it forever.
+  if (!initLaunchParams.initDataRaw) {
+    state.value = { kind: 'init-data-missing' };
+    return;
+  }
+  launchParams.value = initLaunchParams.parsed;
+  launchParamsRaw.value = initLaunchParams.raw;
+  initDataRaw.value = initLaunchParams.initDataRaw;
 });
 
 const hapticError = () => {
@@ -145,9 +164,7 @@ const hapticError = () => {
     <Transition :leave-active-class="cn.leaveActive">
       <LauncherState
         v-if="state.kind !== 'ready'"
-        :data="isLoadingAppData ? undefined : {
-          iconUrl: appData?.app?.splashScreenIconUrl || undefined
-        }"
+        :data="launcherStateData"
         :state
         @retry="refetchAppUrl()"
       />

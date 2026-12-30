@@ -12,7 +12,8 @@ import LauncherStateTitle from './LauncherStateTitle.vue';
 export type LauncherStateState = (
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
   | { kind: 'config-invalid'; error: v.ValiError<any> }
-  | { kind: 'init-data-missing'; error: Error }
+  | { kind: 'init-data-missing' }
+  | { kind: 'init-error'; error: Error }
   | { kind: 'unknown-error'; error: Error }
   | { kind: 'loading'; step: 'getting-data' | 'waiting-load' }
   | { kind: 'app-not-found' }
@@ -79,6 +80,9 @@ const { t } = useI18n({
         message: 'It is the most likely that the application was launched improperly',
         title: 'Init data is missing',
       },
+      initError: {
+        message: 'Failed to start the launcher. Try closing the application and opening it again',
+      },
       loading: {
         gettingData: {
           message: 'Getting app information',
@@ -132,6 +136,9 @@ const { t } = useI18n({
       initDataMissing: {
         message: 'Скорее всего приложение было запущено некорректно',
         title: 'Данные инициализации отсутствуют',
+      },
+      initError: {
+        message: 'Не удалось запустить лаунчер. Попробуйте закрыть приложение и открыть его снова',
       },
       loading: {
         gettingData: {
@@ -238,6 +245,7 @@ const texts = computed<
     case 'app-device-inaccessible':
     case 'app-not-found':
     case 'init-data-missing':
+    case 'init-error':
     case 'app-error':
       [title, message] = ({
         'app-device-inaccessible': [
@@ -247,6 +255,7 @@ const texts = computed<
         'app-error': [t('defaultErrorTitle'), t('appError.message')],
         'app-not-found': [t('appNotFound.title'), t('appNotFound.message')],
         'init-data-missing': [t('initDataMissing.title'), t('initDataMissing.message')],
+        'init-error': [t('defaultErrorTitle'), t('initError.message')],
       } as const)[state.kind];
       break;
     default:
@@ -285,13 +294,14 @@ const handleRedirect = () => {
     <div :class="cn.body">
       <div class="relative">
         <div :class="cn.image">
-          <ShimmerBox v-if="!data" class="size-full bg-(--overlay-bg-color)"/>
+          <ShimmerBox v-if="!data" class="size-full"/>
           <VImage
             v-else
             :src="data.iconUrl || platformerLogoSrc"
             width="100%"
             height="100%"
             loading="eager"
+            :placeholder="data.iconUrl ? 'shimmer' : false"
           >
             <template #fallback>
               <img class="size-full" :src="platformerLogoSrc" alt="">

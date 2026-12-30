@@ -1,6 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script setup lang="ts">
 import { useTimeoutFn } from '@vueuse/core';
+import { Result } from '@workspace/result';
 
 import { useTelegramEventsHandler } from './_composables/useTelegramEventsHandler';
 
@@ -20,7 +21,8 @@ const emit = defineEmits<{
   ready: [];
 }>();
 
-const { $init: { initialColors } } = useNuxtApp();
+// The frame is rendered only after a successful initialization.
+const { initialColors } = Result.unwrap(useNuxtApp().$init);
 
 const iframe = useTemplateRef('iframe');
 const iframeOrigin = computed(() => new URL(props.src).origin);

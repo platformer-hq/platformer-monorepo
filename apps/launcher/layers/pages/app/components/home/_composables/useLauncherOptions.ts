@@ -9,7 +9,7 @@ function positiveIntFromStr() {
  *
  * The options are "pending" until the component is mounted. The page is prerendered without query
  * parameters, so the first client render must not depend on them. Otherwise, it differs from the
- * prerendered markup and hydration fails.
+ * prerendered markup and hydration fails. If the "init" plugin failed, they stay "pending".
  *
  * The query is taken from the "init" plugin, not from the route: while a prerendered page is being
  * hydrated, Nuxt replaces the route with the prerendered one, which has no query parameters.
@@ -19,7 +19,9 @@ export function useLauncherOptions() {
   const query = shallowRef<Record<string, string>>();
 
   onMounted(() => {
-    query.value = $init.query;
+    if ($init.ok) {
+      query.value = $init.data.query;
+    }
   });
 
   return computed(() => {
