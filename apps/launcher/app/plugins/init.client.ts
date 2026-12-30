@@ -18,6 +18,8 @@ export default defineNuxtPlugin({
     // Retrieve launch parameters as early as possible. We must do it before the router performs its
     // initial navigation (on the "app:created" hook), as it corrupts the hash part.
     const launchParams = retrieveLaunchParamsFromHash();
+    // Hydration of a prerendered page temporarily removes the query from the URL as well.
+    const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
     const {
       tgWebAppPlatform,
@@ -94,6 +96,7 @@ export default defineNuxtPlugin({
         init: {
           initialColors,
           launchParams,
+          query,
         },
       },
     };

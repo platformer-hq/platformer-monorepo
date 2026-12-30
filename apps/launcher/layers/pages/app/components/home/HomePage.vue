@@ -38,11 +38,8 @@ const launchParams = shallowRef<HashLaunchParams['parsed']>();
 const launchParamsRaw = ref<string>();
 const initDataRaw = ref<string>();
 const frameSrc = ref<{ kind: 'original' | 'fallback'; src: string }>();
-const state = ref<LauncherStateState | { kind: 'ready' }>(
-  launcherOptions.value.kind === 'error'
-    ? { error: launcherOptions.value.error, kind: 'config-invalid' }
-    : { kind: 'initial' },
-);
+// The first render must match the prerendered markup, so the state always starts as "initial".
+const state = ref<LauncherStateState | { kind: 'ready' }>({ kind: 'initial' });
 
 onErrorCaptured(error => {
   state.value = { error, kind: 'unknown-error' };
@@ -127,6 +124,10 @@ const { refetch: refetchAppUrl } = useAppUrl({
 });
 
 onMounted(() => {
+  if (launcherOptions.value.kind === 'error') {
+    state.value = { error: launcherOptions.value.error, kind: 'config-invalid' };
+    return;
+  }
   launchParams.value = $init.launchParams.parsed;
   launchParamsRaw.value = $init.launchParams.raw;
   initDataRaw.value = $init.launchParams.initDataRaw;
