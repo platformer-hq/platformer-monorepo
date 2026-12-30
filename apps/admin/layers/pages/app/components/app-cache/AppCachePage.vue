@@ -93,53 +93,58 @@ preloadAppPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              :variant="isSendingRequest ? 'placeholder' : 'accent'"
-              :clickable="!isSendingRequest"
-              @click="!isSendingRequest && handleReset()"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('reset.button') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-            <AutoListItem large>
-              <template #bodyLeft>
-                <AutoListItemBodyLeft reversed>
-                  <template #subtitle>
-                    <AutoListItemBodyLeftSubtitle>
-                      {{ t('date.title') }}
-                    </AutoListItemBodyLeftSubtitle>
-                  </template>
-                  <template #label>
-                    <AutoListItemBodyLeftLabel>
-                      <template v-if="pageData">
-                        {{ pageData?.urlsCacheResetAt?.toLocaleString(locale, {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                          hour: 'numeric',
-                          minute: 'numeric',
-                          second: 'numeric',
-                          weekday: 'short'
-                        }) || t('date.value.never') }}
-                      </template>
-                      <TextShimmerBox v-else :width="90"/>
-                    </AutoListItemBodyLeftLabel>
-                  </template>
-                </AutoListItemBodyLeft>
-              </template>
-            </AutoListItem>
-          </AutoList>
+        <VSection list-bg-color="section-bg">
+          <VList>
+            <ListItem>
+              <ListItemButton
+                :color="isSendingRequest ? 'subtitle-text' : 'link'"
+                :active="!isSendingRequest"
+                :disabled="isSendingRequest"
+                @click="handleReset"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('reset.button') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+            <ListItem>
+              <ListItemStatic large>
+                <template #bodyLeft>
+                  <ListItemBodyLeft reversed>
+                    <template #subtitle>
+                      <ListItemBodyLeftSubtitle>
+                        {{ t('date.title') }}
+                      </ListItemBodyLeftSubtitle>
+                    </template>
+                    <template #label>
+                      <ListItemBodyLeftLabel>
+                        <template v-if="pageData">
+                          {{ pageData?.urlsCacheResetAt?.toLocaleString(locale, {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                            hour: 'numeric',
+                            minute: 'numeric',
+                            second: 'numeric',
+                            weekday: 'short'
+                          }) || t('date.value.never') }}
+                        </template>
+                        <TextShimmerBox v-else :width="90"/>
+                      </ListItemBodyLeftLabel>
+                    </template>
+                  </ListItemBodyLeft>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('reset.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

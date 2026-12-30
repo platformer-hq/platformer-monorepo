@@ -3,7 +3,6 @@ import { Result } from '@workspace/result';
 
 import { AccountPageDataDocument } from './operations';
 
-const platform = useTmaPlatform();
 const { locale, setLocale, t } = useI18n({
   messages: {
     en: {
@@ -107,79 +106,83 @@ const saveLocale = async (locale: 'ru' | 'en') => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection
+        <VSection
           v-for="(section, sectionIdx) in sections"
           :key="sectionIdx"
           list-bg-color="section-bg"
           :class="sectionIdx > 0 && cn.sectionMarginTop"
         >
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ section.title }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem v-for="field in section.fields" :key="field.title" large>
-              <template #bodyLeft>
-                <AutoListItemBodyLeft reversed>
-                  <template #subtitle>
-                    <AutoListItemBodyLeftSubtitle>
-                      {{ platform.isMappedIos ? field.title.toLowerCase() : field.title }}
-                    </AutoListItemBodyLeftSubtitle>
-                  </template>
-                  <template #label>
-                    <AutoListItemBodyLeftLabel>
-                      <template v-if="!isPending">
-                        {{ field.value || '' }}
-                      </template>
-                      <TextShimmerBox v-else width="100px" border-radius="6px"/>
-                    </AutoListItemBodyLeftLabel>
-                  </template>
-                </AutoListItemBodyLeft>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem v-for="field in section.fields" :key="field.title">
+              <ListItemStatic large>
+                <template #bodyLeft>
+                  <ListItemBodyLeft reversed>
+                    <template #subtitle>
+                      <ListItemBodyLeftSubtitle :class="cn.fieldTitle">
+                        {{ field.title }}
+                      </ListItemBodyLeftSubtitle>
+                    </template>
+                    <template #label>
+                      <ListItemBodyLeftLabel>
+                        <template v-if="!isPending">
+                          {{ field.value || '' }}
+                        </template>
+                        <TextShimmerBox v-else width="100px"/>
+                      </ListItemBodyLeftLabel>
+                    </template>
+                  </ListItemBodyLeft>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ section.footer }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
-        <AutoSection :class="cn.sectionMarginTop" list-bg-color="section-bg">
+        </VSection>
+        <VSection :class="cn.sectionMarginTop" list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('lang.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
+          <VList>
+            <ListItem
               v-for="item in [
                 { title: t('lang.en'), subtitle: 'English', locale: 'en' as const },
                 { title: t('lang.ru'), subtitle: 'Русский', locale: 'ru' as const },
               ]"
               :key="item.locale"
-              large
-              clickable
-              @click="saveLocale(item.locale)"
             >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ item.title }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyLeftSubtitle>
-                <AutoListItemBodyLeftSubtitle>
-                  {{ item.subtitle }}
-                </AutoListItemBodyLeftSubtitle>
-              </template>
-              <template v-if="item.locale === locale" #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightCheckmark/>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+              <ListItemButton
+large role="radio"
+ :aria-checked="item.locale === locale"
+ @click="saveLocale(item.locale)">
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ item.title }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyLeftSubtitle>
+                  <ListItemBodyLeftSubtitle>
+                    {{ item.subtitle }}
+                  </ListItemBodyLeftSubtitle>
+                </template>
+                <template v-if="item.locale === locale" #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightCheckmark/>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>
@@ -189,6 +192,12 @@ const saveLocale = async (locale: 'ru' | 'en') => {
 @layer components {
   .sectionMarginTop {
     margin-top: 16px;
+  }
+
+  .fieldTitle {
+    @include platform.apple {
+      text-transform: lowercase;
+    }
   }
 }
 </style>

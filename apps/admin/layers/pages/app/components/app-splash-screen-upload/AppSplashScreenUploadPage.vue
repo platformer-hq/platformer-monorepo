@@ -2,8 +2,6 @@
 import { popup } from '@tma.js/sdk-vue';
 import { Result } from '@workspace/result';
 
-import ButtonLoadingIndicator from '~/components/ButtonLoadingIndicator.vue';
-
 import SubsectionTitle from './_components/SubsectionTitle.vue';
 import UploadRules from './_components/UploadRules.vue';
 import { useAppSplashScreenUploadPageQueryMeta } from './composables/useAppSplashScreenUploadPageQueryMeta';
@@ -26,6 +24,7 @@ const { t } = useI18n({
         message: 'File size exceeds the allowed size {maxSize}KB.',
       },
       preview: 'Preview',
+      removeFile: 'Remove file',
       title: 'Icon',
       uploadButton: 'Save changes',
     },
@@ -40,6 +39,7 @@ const { t } = useI18n({
         message: 'Размер файла превышает допустимый размер в {maxSize}KB.',
       },
       preview: 'Превью',
+      removeFile: 'Убрать файл',
       title: 'Иконка',
       uploadButton: 'Сохранить изменения',
     },
@@ -111,144 +111,112 @@ const handleSave = () => {
   };
   reader.readAsText(file);
 };
-const previewTransition = createReversibleTransition({
-  animatedProperties({ el, transition }) {
-    return reverseTransitionKeyframesIfLeave({
-      height: ['0px', el.clientHeight + 'px'],
-      opacity: [0, 1],
-      overflow: ['hidden', 'hidden'],
-    }, transition);
-  },
-  animationOptions: { duration: 300, easing: 'ease-out' },
-});
 </script>
 
 <template>
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <input
+          ref="input"
+          class="hidden"
+          type="file"
+          accept="image/svg+xml"
+          @change="handleInputChange"
+        >
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
 
-          <AutoList>
-            <AutoListItem variant="accent" clickable @click="inputRef?.click()">
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ selectedFile ? t('inputButton.anotherFile') : t('inputButton.initialFile') }}
-                  <input
-                    v-show="false"
-                    ref="input"
-                    type="file"
-                    accept="image/svg+xml"
-                    :multiple="false"
-                    @change="handleInputChange"
-                  >
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-            <ListItemTransition>
-              <AutoListItem v-if="selectedFile" large>
-                <template #left>
-                  <AutoListItemLeft>
-                    <AutoListItemLeftIcon pad-left>
-                      <AutoListItemLeftIconElement>
-                        <ProgressiveImage
-                          v-slot="{isError, isLoaded, onError, onLoad, src, srcset}"
-                          :src="selectedFile.url"
-                          :width="28"
-                          :height="28"
-                        >
-                          <ProgressiveImageTransition>
-                            <ProgressiveImagePlaceholder v-if="isError"/>
-                          </ProgressiveImageTransition>
-                          <ProgressiveImageElement
-                            v-bind="{ src, srcset, onError, show: isLoaded }"
-                            fit="contain"
-                            @ready="onLoad"
-                          />
-                        </ProgressiveImage>
-                      </AutoListItemLeftIconElement>
-                    </AutoListItemLeftIcon>
-                  </AutoListItemLeft>
-                </template>
+          <VList>
+            <ListItem>
+              <ListItemButton color="link" @click="inputRef?.click()">
                 <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ selectedFile.file.name }}
-                  </AutoListItemBodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ selectedFile ? t('inputButton.anotherFile') : t('inputButton.initialFile') }}
+                  </ListItemBodyLeftLabel>
                 </template>
-                <template #bodyLeftSubtitle>
-                  <AutoListItemBodyLeftSubtitle>
-                    {{ (selectedFile.file.size / 1024).toFixed(1) }} KB
-                  </AutoListItemBodyLeftSubtitle>
-                </template>
-                <template #bodyRight>
-                  <AutoListItemBodyRight>
-                    <AutoListItemBodyRightClear @click="selectedFile = undefined"/>
-                  </AutoListItemBodyRight>
-                </template>
-              </AutoListItem>
+              </ListItemButton>
+            </ListItem>
+            <ListItemTransition>
+              <ListItem v-if="selectedFile">
+                <ListItemStatic large>
+                  <template #left>
+                    <ListItemLeft size="icon">
+                      <ListItemLeftIcon pad-left>
+                        <ListItemLeftIconElement>
+                          <VImage :src="selectedFile.url" :width="28" :height="28"/>
+                        </ListItemLeftIconElement>
+                      </ListItemLeftIcon>
+                    </ListItemLeft>
+                  </template>
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ selectedFile.file.name }}
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template #bodyLeftSubtitle>
+                    <ListItemBodyLeftSubtitle>
+                      {{ (selectedFile.file.size / 1024).toFixed(1) }} KB
+                    </ListItemBodyLeftSubtitle>
+                  </template>
+                  <template #bodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightClear
+                        :label="t('removeFile')"
+                        @click="selectedFile = undefined"
+                      />
+                    </ListItemBodyRight>
+                  </template>
+                </ListItemStatic>
+              </ListItem>
             </ListItemTransition>
-          </AutoList>
+          </VList>
 
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
         <UploadRules :data="data?.rules"/>
 
-        <Transition v-bind="previewTransition" :css="false">
+        <CollapseTransition>
           <section v-if="selectedFile">
             <SubsectionTitle>
               {{ t('preview') }}
             </SubsectionTitle>
-            <AutoRoundedPanel :class="cn.preview">
-              <ProgressiveImage
-                v-slot="{isError, isLoaded, onError, onLoad, src, srcset}"
-                :src="selectedFile.url"
-                :width="80"
-                :height="80"
-              >
-                <ProgressiveImageTransition>
-                  <ProgressiveImagePlaceholder v-if="isError"/>
-                </ProgressiveImageTransition>
-                <ProgressiveImageElement
-                  v-bind="{ src, srcset, onError, show: isLoaded }"
-                  fit="contain"
-                  @ready="onLoad"
-                />
-              </ProgressiveImage>
-            </AutoRoundedPanel>
+            <RoundedPanel :class="cn.preview">
+              <VImage :src="selectedFile.url" :width="80" :height="80"/>
+            </RoundedPanel>
           </section>
-        </Transition>
+        </CollapseTransition>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="selectedFile">
-          <BottomBarInner>
-            <AutoButton
-              :active="!isUpdatingIcon"
-              :disabled="isUpdatingIcon"
-              :palette="isUpdatingIcon ? 'disabled' : 'filled'"
-              full-width
-              glass
-              @click="handleSave"
-            >
-              <AutoTypography variant="body" weight="medium">
-                {{ t('uploadButton') }}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="selectedFile">
+          <VButton
+            :active="!isUpdatingIcon"
+            :disabled="isUpdatingIcon"
+            :palette="isUpdatingIcon ? 'disabled' : 'filled'"
+            full-width
+            glass="apple"
+            @click="handleSave"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isUpdatingIcon"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('uploadButton') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

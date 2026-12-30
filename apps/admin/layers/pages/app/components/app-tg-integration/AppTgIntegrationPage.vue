@@ -71,34 +71,36 @@ watch(data, data => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('botId.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template v-if="data" #bodyLeftInput>
-                <AutoListItemBodyLeftInput>
-                  <AutoListItemBodyLeftInputElement
-                    v-model="botId"
-                    type="number"
-                    min="1"
-                    :disabled="isUpdatingApp || readonly"
-                    :placeholder="t('botId.placeholder')"
-                  />
-                </AutoListItemBodyLeftInput>
-              </template>
-              <template v-else #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  <TextShimmerBox :width="160"/>
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template v-if="data" #bodyLeftInput>
+                  <ListItemBodyLeftInput>
+                    <ListItemBodyLeftInputElement
+                      v-model="botId"
+                      type="number"
+                      min="1"
+                      :disabled="isUpdatingApp || readonly"
+                      :placeholder="t('botId.placeholder')"
+                    />
+                  </ListItemBodyLeftInput>
+                </template>
+                <template v-else #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    <TextShimmerBox :width="160"/>
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               <Translation keypath="botId.footer">
                 <template #link>
                   <ExternalLink href="https://docs.telegram-mini-apps.com/platform/init-data#using-telegram-public-key">
@@ -106,31 +108,31 @@ watch(data, data => {
                   </ExternalLink>
                 </template>
               </Translation>
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered && isDirty">
-          <BottomBarInner>
-            <AutoButton
-              :palette="isUpdatingApp ? 'disabled' : 'filled'"
-              full-width
-              :disabled="isUpdatingApp"
-              :active="!isUpdatingApp"
-              glass
-              @click="updateApp({appId, botId: parseInt(botId) || undefined})"
-            >
-              <AutoTypography variant="body" weight="semibold">
-                {{ t('apply') }}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered && isDirty">
+          <VButton
+            :palette="isUpdatingApp ? 'disabled' : 'filled'"
+            full-width
+            :disabled="isUpdatingApp"
+            :active="!isUpdatingApp"
+            glass="apple"
+            @click="updateApp({appId, botId: parseInt(botId) || undefined})"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isUpdatingApp"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="semibold">
+              {{ t('apply') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

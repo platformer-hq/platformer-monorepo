@@ -13,6 +13,15 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      script: [
+        {
+          // Styles tell platforms apart by `data-platform`. It's set before the body is parsed, so
+          // they apply from the first paint: prerendered markup is the same for all platforms.
+          innerHTML: 'document.documentElement.dataset.platform='
+            + '/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent)?"apple":"common"',
+          tagPriority: 'critical',
+        },
+      ],
       style: [
         {
           // Cascade layer order is set by the first stylesheet mentioning a layer. In dev a
@@ -22,14 +31,11 @@ export default defineNuxtConfig({
           innerHTML: [
             '@layer theme, base, components, utilities;',
             `@layer ${[
-              'typography-base',
               'typography',
               'button-base',
-              'button',
               'rounded-panel',
               'shimmer-box',
-              'safe-area-insets',
-              'page-transition',
+              'page-content',
             ].map(name => `components.${name}`).join(', ')};`,
           ].join(''),
           tagPriority: 'critical',
@@ -38,24 +44,42 @@ export default defineNuxtConfig({
     },
   },
   components: [
-    {
-      extensions: ['.vue'],
-      // Private helpers (`_components/`, `_Foo.vue`) stay local to their folder.
-      ignore: ['**/_/**', '**/_*'],
-      path: resolve('app/components'),
-      pathPrefix: false,
-    },
-  ],
+    'components',
+    'buttons/components',
+    'images/components',
+    'list/components',
+    'page-paddings/components',
+    'page-root/components',
+    'page-transitions/components',
+    'sections/components',
+    'shimmers/components',
+    'toasts/components',
+    'typography/components',
+  ].map(dir => ({
+    extensions: ['.vue'],
+    // Private helpers (`_components/`, `_Foo.vue`) stay local to their folder.
+    ignore: ['**/_/**', '**/_*'],
+    path: resolve('app', dir),
+    pathPrefix: false,
+  })),
   css: [resolve('app/assets/css/colors.css')],
   extends: ['../scss'],
   imports: {
+    // `app/composables` is left out: press feedback is a detail of the components.
     dirs: [
-      resolve('app/components/*/utils/*.ts'),
-      resolve('app/components/*/*/utils/*.ts'),
-      resolve('app/components/*/composables/*.ts'),
-      resolve('app/composables/use*/use*.ts'),
-      resolve('app/utils/*/*.ts'),
+      resolve('app/page-transitions/composables/use*.ts'),
+      resolve('app/toasts/stores/use*.ts'),
+      resolve('app/typography/composables/use*.ts'),
+      resolve('app/utils/*.ts'),
     ],
   },
   modules: ['@pinia/nuxt'],
+  typescript: {
+    appTsConfig: {
+      vueCompilerOptions: {
+        // Type checking fails on template tags that resolve to no known component.
+        checkUnknownComponents: true,
+      },
+    },
+  },
 });

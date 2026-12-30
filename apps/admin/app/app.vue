@@ -33,13 +33,14 @@ if (import.meta.client) {
   </Head>
   <ClientOnly>
     <NavigationStateProvider>
-      <AppInitializer v-slot="{transition}">
-        <NuxtPage v-if="apiStore.token" :page-key="route => route.path" :transition="transition"/>
-        <ToastHost v-slot="{text}">
-          <AutoTypography variant="subheadline2" weight="medium">
-            {{ text }}
-          </AutoTypography>
-        </ToastHost>
+      <AppInitializer>
+        <!-- The static key keeps PageTransition mounted, so it's able to swap the pages. -->
+        <NuxtPage v-if="apiStore.token" v-slot="{ Component, route }" page-key="static">
+          <PageTransition>
+            <component :is="Component" :key="route.path"/>
+          </PageTransition>
+        </NuxtPage>
+        <ToastHost/>
       </AppInitializer>
     </NavigationStateProvider>
   </ClientOnly>

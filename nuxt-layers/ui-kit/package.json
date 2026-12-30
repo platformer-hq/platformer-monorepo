@@ -5,6 +5,7 @@
   "main": "./nuxt.config.ts",
   "scripts": {
     "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
     "lint": "pnpm lint:js && pnpm lint:css",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.{css,scss,vue}\" --allow-empty-input",
@@ -13,14 +14,16 @@
   "dependencies": {
     "@workspace/icons": "workspace:*",
     "@workspace-layers/scss": "workspace:*",
+    "@workspace/navigation": "workspace:*",
     "@workspace/tma": "workspace:*"
   },
   "peerDependencies": {
-    "pinia": "^4.1.1",
     "@tma.js/sdk": "^4.0.0",
     "@tma.js/sdk-vue": "^4.0.0",
     "@vueuse/core": "^15.0.0",
-    "vue": "^3.0.0"
+    "pinia": "^4.1.1",
+    "vue": "^3.0.0",
+    "vue-router": "^5.0.0"
   },
   "devDependencies": {
     "@pinia/nuxt": "^1.0.4",
@@ -30,6 +33,9 @@
     "nuxt": "^4.7.1",
     "pinia": "^4.1.1",
     "sass-embedded": "^1.106.1",
-    "stylelint": "^18.3.0"
+    "stylelint": "^18.3.0",
+    "typescript": "^6.0.3",
+    "vue-router": "^5.7.7",
+    "vue-tsc": "^3.4.5"
   }
 }

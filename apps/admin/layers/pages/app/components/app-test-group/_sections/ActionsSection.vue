@@ -46,19 +46,22 @@ const handleDelete = async () => {
 </script>
 
 <template>
-  <AutoSection style="margin-top: 16px" list-bg-color="section-bg">
-    <AutoList>
-      <AutoListItem
-        :variant="disabled ? 'placeholder' : 'destructive'"
-        :clickable="!disabled"
-        @click="!disabled && handleDelete()"
-      >
-        <template #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            {{ t('deleteButton.text') }}
-          </AutoListItemBodyLeftLabel>
-        </template>
-      </AutoListItem>
-    </AutoList>
-  </AutoSection>
+  <VSection class="mt-4" list-bg-color="section-bg">
+    <VList>
+      <ListItem>
+        <ListItemButton
+          :color="disabled ? 'subtitle-text' : 'destructive-text'"
+          :active="!disabled"
+          :disabled
+          @click="handleDelete"
+        >
+          <template #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              {{ t('deleteButton.text') }}
+            </ListItemBodyLeftLabel>
+          </template>
+        </ListItemButton>
+      </ListItem>
+    </VList>
+  </VSection>
 </template>

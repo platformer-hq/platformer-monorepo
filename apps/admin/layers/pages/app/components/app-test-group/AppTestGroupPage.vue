@@ -193,32 +193,30 @@ onMounted(() => {
         />
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="showBottomBar">
-          <PageContent>
-            <BottomBarInner>
-              <AutoButton
-                :palette="isUrlValid && !isSendingAnyRequest ? 'filled' : 'disabled'"
-                :active="isUrlValid && !isSendingAnyRequest"
-                :disabled="!isUrlValid || isSendingAnyRequest"
-                full-width
-                glass
-                @click="isUrlValid && !isSendingAnyRequest && handleButtonClick()"
-              >
-                <AutoTypography variant="body" weight="medium">
-                  {{ t(isUrlValid
-                      ? isUpdateMode
-                        ? 'button.update'
-                        : 'button.create'
-                      : 'button.invalidUrl') }}
-                </AutoTypography>
-                <ButtonLoadingIndicator :show="isSendingMutationRequest"/>
-              </AutoButton>
-            </BottomBarInner>
-          </PageContent>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="showBottomBar">
+          <VButton
+            :palette="isUrlValid && !isSendingAnyRequest ? 'filled' : 'disabled'"
+            :active="isUrlValid && !isSendingAnyRequest"
+            :disabled="!isUrlValid || isSendingAnyRequest"
+            full-width
+            glass="apple"
+            @click="isUrlValid && !isSendingAnyRequest && handleButtonClick()"
+          >
+            <template #icon>
+              <ButtonLoadingIndicator :show="isSendingMutationRequest"/>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t(isUrlValid
+                  ? isUpdateMode
+                    ? 'button.update'
+                    : 'button.create'
+                  : 'button.invalidUrl') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

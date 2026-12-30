@@ -19,6 +19,7 @@ const { t } = useI18n({
         placeholder: 'Start typing to search users',
       },
       selectedUsers: {
+        remove: 'Remove user',
         title: 'Selected users',
       },
     },
@@ -32,6 +33,7 @@ const { t } = useI18n({
         placeholder: 'Начните ввод для поиска',
       },
       selectedUsers: {
+        remove: 'Убрать пользователя',
         title: 'Выбранные пользователи',
       },
     },
@@ -89,17 +91,6 @@ watch(foundUsers, users => {
   }
 });
 
-const indicatorTransition = createReversibleTransition({
-  animatedProperties: {
-    opacity: [0, 1],
-    transform: ['scale(0.8)', 'scale(1.2)', 'scale(1)'],
-  },
-  animationOptions: {
-    duration: 300,
-    easing: 'ease-out',
-  },
-});
-
 const selectUser = (user: { id: number; name: string }) => {
   hapticSelectionChanged();
   if (store.autoConfirmOnLimit && store.limit === selectedUsers.value.length + 1) {
@@ -134,126 +125,121 @@ const confirm = () => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem>
-              <template #left>
-                <AutoListItemLeft size="small">
-                  <AutoListItemLeftIcon>
-                    <AutoListItemLeftIconElement :style="{color: colorReference('subtitle-text')}">
-                      <Transition v-bind="indicatorTransition" :css="false" mode="out-in">
-                        <AutoLoadingIndicator v-if="isSearching && input" :size="20"/>
-                        <IconMagnify24 v-else/>
-                      </Transition>
-                    </AutoListItemLeftIconElement>
-                  </AutoListItemLeftIcon>
-                </AutoListItemLeft>
-              </template>
-              <template #bodyLeftInput>
-                <AutoListItemBodyLeftInput>
-                  <AutoListItemBodyLeftInputElement
-                    v-model.trim="input"
-                    :placeholder="t('input.placeholder')"
-                    autocorrect="off"
-                  />
-                </AutoListItemBodyLeftInput>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+        <VSection list-bg-color="section-bg">
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #left>
+                  <ListItemLeft size="small">
+                    <ListItemLeftIcon>
+                      <ListItemLeftIconElement class="text-(--subtitle-text-color)">
+                        <ButtonIconTransition>
+                          <LoadingIndicator v-if="isSearching && input" :size="20"/>
+                          <IconMagnify24 v-else/>
+                        </ButtonIconTransition>
+                      </ListItemLeftIconElement>
+                    </ListItemLeftIcon>
+                  </ListItemLeft>
+                </template>
+                <template #bodyLeftInput>
+                  <ListItemBodyLeftInput>
+                    <ListItemBodyLeftInputElement
+                      v-model.trim="input"
+                      :placeholder="t('input.placeholder')"
+                      autocorrect="off"
+                    />
+                  </ListItemBodyLeftInput>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
+        </VSection>
 
-        <AutoSection
+        <VSection
           v-if="selectedUsers.length"
           list-bg-color="section-bg"
           class="mt-4"
         >
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('selectedUsers.title') }}
               {{ store.limit ? `(${selectedUsers.length} / ${store.limit})` : '' }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <UseListItemTransition v-slot="transition">
-              <TransitionGroup v-bind="transition" :css="false" appear>
-                <AutoListItem v-for="(user, idx) in selectedUsers" :key="user.id">
+          <VList>
+            <ListItemTransitionGroup appear>
+              <ListItem v-for="(user, idx) in selectedUsers" :key="user.id">
+                <ListItemStatic>
                   <template #bodyLeftLabel>
-                    <AutoListItemBodyLeftLabel>
-                      {{ user.name }} <span class="text-(--subtitle-text-color)">#{{ user.id }}</span>
-                    </AutoListItemBodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ user.name }}
+                      <span class="text-(--subtitle-text-color)">#{{ user.id }}</span>
+                    </ListItemBodyLeftLabel>
                   </template>
                   <template #bodyRight>
-                    <AutoListItemBodyRight>
-                      <AutoListItemBodyRightClear @click="removeUser(idx)"/>
-                    </AutoListItemBodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightClear :label="t('selectedUsers.remove')" @click="removeUser(idx)"/>
+                    </ListItemBodyRight>
                   </template>
-                </AutoListItem>
-              </TransitionGroup>
-            </UseListItemTransition>
-          </AutoList>
-        </AutoSection>
+                </ListItemStatic>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
+        </VSection>
 
-        <AutoSection
+        <VSection
           v-if="displayedFoundUsers?.length || (input && !isSearching)"
           list-bg-color="section-bg"
           class="mt-4"
         >
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('foundUsers.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <UseListItemTransition v-slot="transition">
-              <TransitionGroup v-bind="transition" :css="false" appear>
-                <AutoListItem v-if="!displayedFoundUsers?.length" key="not-found">
+          <VList>
+            <ListItemTransitionGroup appear>
+              <ListItem v-if="!displayedFoundUsers?.length" key="not-found">
+                <ListItemStatic>
                   <template #bodyLeftLabel>
-                    <AutoListItemBodyLeftLabel>
+                    <ListItemBodyLeftLabel>
                       {{ t('foundUsers.empty') }}
-                    </AutoListItemBodyLeftLabel>
+                    </ListItemBodyLeftLabel>
                   </template>
-                </AutoListItem>
-                <AutoListItem
-                  v-for="user in displayedFoundUsers"
-                  v-else
-                  :key="user.id"
-                  clickable
-                  @click="selectUser(user)"
-                >
+                </ListItemStatic>
+              </ListItem>
+              <ListItem v-for="user in displayedFoundUsers" v-else :key="user.id">
+                <ListItemButton @click="selectUser(user)">
                   <template #bodyLeftLabel>
-                    <AutoListItemBodyLeftLabel>
+                    <ListItemBodyLeftLabel>
                       {{ user.name }}
-                    </AutoListItemBodyLeftLabel>
+                    </ListItemBodyLeftLabel>
                   </template>
                   <template #bodyRight>
-                    <AutoListItemBodyRight>
-                      <AutoListItemBodyRightLabel class="text-(--subtitle-text-color)">
+                    <ListItemBodyRight>
+                      <ListItemBodyRightLabel class="text-(--subtitle-text-color)">
                         #{{ user.id }}
-                      </AutoListItemBodyRightLabel>
-                    </AutoListItemBodyRight>
+                      </ListItemBodyRightLabel>
+                    </ListItemBodyRight>
                   </template>
-                </AutoListItem>
-              </TransitionGroup>
-            </UseListItemTransition>
-          </AutoList>
-        </AutoSection>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
 
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered && store.alwaysShowConfirm">
-          <PageContent>
-            <BottomBarInner>
-              <AutoButton palette="filled" full-width glass @click="confirm">
-                <AutoTypography variant="body" weight="medium">
-                  {{ t('done') }}
-                </AutoTypography>
-              </AutoButton>
-            </BottomBarInner>
-          </PageContent>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered && store.alwaysShowConfirm">
+          <VButton palette="filled" full-width glass="apple" @click="confirm">
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('done') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

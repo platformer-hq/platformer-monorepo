@@ -1,34 +1,46 @@
 /*
- * Default color tokens. Components read them as `var(--…)` and never use raw colors. The theme
- * layer lets applications override any token in their own `:root`.
+ * Color tokens (see ../../utils/isKnownColorToken.ts). Components read them as `var(--…-color)`
+ * and never use raw colors. The theme layer lets applications override any token in their own
+ * `:root`.
  */
 @layer theme {
   :root {
-    --tgui-radio-android-checked-color: #007aff;
-    --tgui-radio-android-color: #c8c7cc;
-    --tgui-radio-ios-border-color: #c8c7cc;
-    --tgui-radio-ios-checked-color: #007aff;
-    --tgui-radio-ios-icon-color: white;
-    --tgui-switch-android-bg: #a8a8a8;
-    --tgui-switch-android-checked-bg: #50a8eb;
-    --tgui-switch-android-knob-checked-color: #50a8eb;
-    --tgui-switch-android-knob-color: #a8a8a8;
-    --tgui-switch-ios-bg: #747480;
-    --tgui-switch-ios-checked-bg: #2fb250;
-    --tgui-switch-ios-knob-bg: white;
-    --tgui-switch-ios-mark-left-color: black;
-    --tgui-switch-ios-mark-right-color: rgb(255 255 255 / 30%);
-    --tgui-text-field-android-bg-color: rgb(118 118 128 / 24%);
-    --tgui-text-field-android-input-placeholder-color: #8e8e93;
-    --tgui-text-field-android-left-magnify-icon-color: #8e8e93;
-    --tgui-text-field-android-right-clear-color: #8e8e93;
-    --tgui-text-field-android-text-color: black;
-    --tgui-text-field-ios-bg-color: rgb(118 118 128 / 24%);
-    --tgui-text-field-ios-input-placeholder-color: #8e8e93;
-    --tgui-text-field-ios-left-magnify-icon-color: #8e8e93;
-    --tgui-text-field-ios-right-clear-color: #8e8e93;
-    --tgui-text-field-ios-text-color: black;
-    --tgui-toast-bg-color: rgb(45 45 45 / 80%);
-    --tgui-toast-text-color: white;
+    /* Telegram theme. The literals are for clients that don't send a color. */
+    --accent-text-color: var(--tg-theme-accent-text-color, var(--link-color));
+    --bg-color: var(--tg-theme-bg-color, #fff);
+    --bottom-bar-bg-color: var(--tg-theme-bottom-bar-bg-color, #f2f2f2);
+    --button-color: var(--tg-theme-button-color, #007aff);
+    --button-text-color: var(--tg-theme-button-text-color, #fff);
+    --destructive-text-color: var(--tg-theme-destructive-text-color, #ff3b30);
+    --header-bg-color: var(--tg-theme-header-bg-color, #f8f8f8);
+    --hint-color: var(--tg-theme-hint-color, #8e8e93);
+    --link-color: var(--tg-theme-link-color, #007aff);
+    --secondary-bg-color: var(--tg-theme-secondary-bg-color, #efeff4);
+    --section-bg-color: var(--tg-theme-section-bg-color, var(--bg-color));
+    --section-header-text-color: var(--tg-theme-section-header-text-color, var(--hint-color));
+    --section-separator-color: var(--tg-theme-section-separator-color, #c8c7cc);
+    --subtitle-text-color: var(--tg-theme-subtitle-text-color, var(--hint-color));
+    --text-color: var(--tg-theme-text-color, #000);
+
+    /* Design system. */
+    --button-confirm-color: #2fb250;
+    --button-main-disabled-color: #e8e8e9;
+    --quaternary-fill-bg-color: rgb(116 116 128 / 8%);
+    --secondary-accent-color: color-mix(in srgb, var(--accent-text-color) 10%, transparent);
+    --secondary-fill-bg-color: rgb(118 118 128 / 16%);
+    --switch-mark-color: #000;
+    --tertiary-fill-bg-color: rgb(116 116 128 / 12%);
+    --text-main-disabled-color: #b9b9ba;
+    --text-overlay-color: #fff;
+    --toast-bg-color: rgb(45 45 45 / 80%);
+  }
+
+  :root[data-theme="dark"] {
+    --button-confirm-color: #30d158;
+    --button-main-disabled-color: #2f2f2f;
+    --quaternary-fill-bg-color: rgb(118 118 128 / 18%);
+    --secondary-fill-bg-color: rgb(118 118 128 / 32%);
+    --tertiary-fill-bg-color: rgb(118 118 128 / 24%);
+    --text-main-disabled-color: #606060;
   }
 }

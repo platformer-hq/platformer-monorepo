@@ -93,14 +93,6 @@ const readonly = computed(() => (
 ));
 
 const userSelectionNavId = query.value.userSelectionNavId || Math.random();
-const activeRequestTransition = createReversibleTransition({
-  animatedProperties: {
-    marginTop: ['0px', '16px'],
-    opacity: [0, 1],
-    transform: ['scale(0.98)', 'scale(1)'],
-  },
-  animationOptions: { duration: 200, easing: 'ease-out' },
-});
 const handleRevokeRequest = async (requestId: number) => {
   if (
     await popup.show({
@@ -133,32 +125,35 @@ preloadAppPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('transfer.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem v-if="data?.transferRequest || readonly" variant="placeholder" large>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('transferButton.unavailable.title') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyLeftSubtitle>
-                <AutoListItemBodyLeftSubtitle>
-                  {{ t(readonly
-                    ? 'transferButton.unavailable.subtitle.readonly'
-                    : 'transferButton.unavailable.subtitle.requestExists') }}
-                </AutoListItemBodyLeftSubtitle>
-              </template>
-            </AutoListItem>
-            <AutoListItem
-              v-else
-              :variant="isPending ? 'placeholder' : 'accent'"
-              :clickable="!isPending"
-              @click="!isPending && navigateToUserSelection({
+          <VList>
+            <ListItem v-if="data?.transferRequest || readonly">
+              <ListItemStatic color="subtitle-text" large>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('transferButton.unavailable.title') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyLeftSubtitle>
+                  <ListItemBodyLeftSubtitle>
+                    {{ t(readonly
+                      ? 'transferButton.unavailable.subtitle.readonly'
+                      : 'transferButton.unavailable.subtitle.requestExists') }}
+                  </ListItemBodyLeftSubtitle>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+            <ListItem v-else>
+              <ListItemButton
+                :color="isPending ? 'subtitle-text' : 'link'"
+                :active="!isPending"
+                :disabled="isPending"
+                @click="navigateToUserSelection({
                 autoConfirmOnLimit: true,
                 canAcceptAppTransfers: true,
                 excludedUserIds: data?.currentUserId ? [data.currentUserId] : undefined,
@@ -171,58 +166,62 @@ preloadAppPage({ appId: props.appId });
                 limit: 1,
                 navId: userSelectionNavId,
               })"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('transferButton.text') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('transferButton.text') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('transfer.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
-        <Transition v-bind="activeRequestTransition" :css="false">
-          <AutoSection
+        <ScaleTransition>
+          <VSection
             v-if="data?.transferRequest"
             list-bg-color="section-bg"
-            style="margin-top: 16px"
+            class="mt-4"
           >
             <template #header>
-              <AutoSectionHeader>
+              <SectionHeader>
                 {{ t('activeRequest.title') }}
-              </AutoSectionHeader>
+              </SectionHeader>
             </template>
-            <AutoList>
-              <AutoListItem :variant="isRevokingTransferRequest ? 'placeholder' : undefined">
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ t('activeRequest.receiver', { name: data.transferRequest.to.name }) }}
-                    <ColorBox as="span" text="subtitle-text">
-                      #{{ data.transferRequest.to.id }}
-                    </ColorBox>
-                  </AutoListItemBodyLeftLabel>
-                </template>
-                <template v-if="!readonly && !isRevokingTransferRequest" #bodyRight>
-                  <AutoListItemBodyRight>
-                    <AutoListItemBodyRightClear
-                      @click="handleRevokeRequest(data.transferRequest.id)"
-                    />
-                  </AutoListItemBodyRight>
-                </template>
-              </AutoListItem>
-            </AutoList>
+            <VList>
+              <ListItem>
+                <ListItemStatic :color="isRevokingTransferRequest ? 'subtitle-text' : undefined">
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ t('activeRequest.receiver', { name: data.transferRequest.to.name }) }}
+                      <ColorBox as="span" text="subtitle-text">
+                        #{{ data.transferRequest.to.id }}
+                      </ColorBox>
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template v-if="!readonly && !isRevokingTransferRequest" #bodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightClear
+                        :label="t('deleteRequestConfirm.confirm')"
+                        @click="handleRevokeRequest(data.transferRequest.id)"
+                      />
+                    </ListItemBodyRight>
+                  </template>
+                </ListItemStatic>
+              </ListItem>
+            </VList>
             <template #footer>
-              <AutoSectionFooter>
+              <SectionFooter>
                 {{ t('activeRequest.footer') }}
-              </AutoSectionFooter>
+              </SectionFooter>
             </template>
-          </AutoSection>
-        </Transition>
+          </VSection>
+        </ScaleTransition>
       </PagePaddings>
     </PageContent>
   </PageRoot>

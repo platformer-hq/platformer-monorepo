@@ -55,61 +55,62 @@ watch(items, requests => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <UseListItemTransition v-slot="transition">
-            <TransitionGroup v-bind="transition" :css="false">
-              <AutoListItem
-                v-for="item in items"
-                :key="item.key"
-                :large="item.kind !== 'empty'"
-                :clickable="item.kind === 'request'"
-                @click="item.kind === 'request' && navigateToTransferRequestPage(
+          <VList>
+            <ListItemTransitionGroup>
+              <ListItem v-for="item in items" :key="item.key">
+                <ListItemButton
+                  :large="item.kind !== 'empty'"
+                  :active="item.kind === 'request'"
+                  :disabled="item.kind !== 'request'"
+                  @click="item.kind === 'request' && navigateToTransferRequestPage(
                   createRequestNavOptions(item.request),
                 )"
-              >
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    <template v-if="item.kind === 'request'">
-                      {{ item.request.app.title }}
-                      <ColorBox as="span" text="subtitle-text">
-                        #{{ item.request.app.id }}
-                      </ColorBox>
-                    </template>
-                    <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width"/>
-                    <template v-else>
-                      {{ t('empty') }}
-                    </template>
-                  </AutoListItemBodyLeftLabel>
-                </template>
-                <template v-if="item.kind !== 'empty'" #bodyLeftSubtitle>
-                  <AutoListItemBodyLeftSubtitle :max-lines="1">
-                    <template v-if="item.kind === 'request'">
-                      {{ t('request.subtitle', {
-                        name: `${item.request.from.name} #${item.request.from.id}`,
-                      }) }}
-                    </template>
-                    <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width / 2"/>
-                  </AutoListItemBodyLeftSubtitle>
-                </template>
-                <template v-if="item.kind === 'request'" #bodyRight>
-                  <AutoListItemBodyRight>
-                    <AutoListItemBodyRightChevron/>
-                  </AutoListItemBodyRight>
-                </template>
-              </AutoListItem>
-            </TransitionGroup>
-          </UseListItemTransition>
+                >
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      <template v-if="item.kind === 'request'">
+                        {{ item.request.app.title }}
+                        <ColorBox as="span" text="subtitle-text">
+                          #{{ item.request.app.id }}
+                        </ColorBox>
+                      </template>
+                      <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width"/>
+                      <template v-else>
+                        {{ t('empty') }}
+                      </template>
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template v-if="item.kind !== 'empty'" #bodyLeftSubtitle>
+                    <ListItemBodyLeftSubtitle :max-lines="1">
+                      <template v-if="item.kind === 'request'">
+                        {{ t('request.subtitle', {
+                          name: `${item.request.from.name} #${item.request.from.id}`,
+                        }) }}
+                      </template>
+                      <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width / 2"/>
+                    </ListItemBodyLeftSubtitle>
+                  </template>
+                  <template v-if="item.kind === 'request'" #bodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightChevron/>
+                    </ListItemBodyRight>
+                  </template>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

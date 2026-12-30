@@ -52,23 +52,11 @@ export const useTmaStore = defineStore('tma', () => {
       },
     },
   );
-  const platform = computed(() => {
-    const { tgWebAppPlatform } = launchParams;
-    // const tgWebAppPlatform = 'ios';
-    const mappedPlatform = ['ios', 'macos'].includes(tgWebAppPlatform) ? 'ios' : 'android';
-    return {
-      isMappedAndroid: mappedPlatform === 'android',
-      isMappedIos: mappedPlatform === 'ios',
-      mapped: mappedPlatform,
-      raw: tgWebAppPlatform,
-    };
-  });
 
   return {
     androidDeviceData: retrieveAndroidDeviceData(),
     initDataRaw,
     launchParams,
-    platform,
     startParam: launchParams.tgWebAppStartParam || '',
     user,
   };

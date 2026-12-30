@@ -142,7 +142,6 @@ const { isLoading: isDeletingApp, mutate: deleteApp } = useResultMutation({
     router.back();
   },
 });
-const platform = useTmaPlatform();
 
 const isSendingRequest = computed(() => isLoadingApp.value || isDeletingApp.value);
 const sections = computed(() => [
@@ -201,7 +200,7 @@ watch(sections, sections => {
     <PageContent>
       <PagePaddings>
         <AppIcon class="block my-0 mx-auto rounded-[20px] mb-3"/>
-        <AutoTypography
+        <VTypo
           as="h1"
           variant="title2"
           class="text-center mt-0 mx-0 mb-4"
@@ -210,89 +209,93 @@ watch(sections, sections => {
           <template v-if="appData">
             {{ appData.title }}
           </template>
-          <TextShimmerBox v-else :width="130" display="inline-block"/>
+          <TextShimmerBox v-else :width="130"/>
           <ColorBox text="hint" as="span">
             ·
             <template v-if="appData">
               #{{ appData.id }}
             </template>
-            <TextShimmerBox v-else :width="50" display="inline-block"/>
+            <TextShimmerBox v-else :width="50"/>
           </ColorBox>
-        </AutoTypography>
-        <AutoSection
+        </VTypo>
+        <VSection
           v-for="(section, sectionIdx) in sections"
           :key="sectionIdx"
           list-bg-color="section-bg"
           :class="sectionIdx && cn.sectionOffsetTop"
         >
           <template v-if="'title' in section" #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ section.title }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
-              v-for="item in section.items"
-              :key="item.title"
-              :variant="isSendingRequest ? 'placeholder' : 'regular'"
-              :clickable="!isSendingRequest"
-              @click="!isSendingRequest && item.navigate({ appId })"
-            >
-              <template #left>
-                <AutoListItemLeft>
-                  <AutoListItemLeftIcon pad-left>
-                    <AutoListItemLeftIconElement
-                      rounded
-                      :style="item.icon.kind === 'custom' ? {
-                        background: colorReference(item.icon.bgColor) || undefined,
-                        color: 'white',
-                      } : undefined"
-                    >
-                      <component
-                        :is="item.icon.component"
-                        :size="item.icon.kind === 'custom' ? item.icon.size : undefined"
-                      />
-                    </AutoListItemLeftIconElement>
-                  </AutoListItemLeftIcon>
-                </AutoListItemLeft>
-              </template>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ item.title }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template v-if="platform.isMappedIos" #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightChevron/>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
-        <AutoSection :class="cn.sectionOffsetTop" list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              :variant="isSendingRequest ? 'placeholder' : 'destructive'"
-              :clickable="!isSendingRequest"
-              @click="!isSendingRequest && handleDelete()"
-            >
-              <template #left>
-                <AutoListItemLeft>
-                  <AutoListItemLeftIcon pad-left>
-                    <AutoListItemLeftIconElement>
-                      <IconBinOutline28/>
-                    </AutoListItemLeftIconElement>
-                  </AutoListItemLeftIcon>
-                </AutoListItemLeft>
-              </template>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('deleteApp') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+          <VList>
+            <ListItem v-for="item in section.items" :key="item.title">
+              <ListItemButton
+                :color="isSendingRequest ? 'subtitle-text' : undefined"
+                :active="!isSendingRequest"
+                :disabled="isSendingRequest"
+                @click="item.navigate({ appId })"
+              >
+                <template #left>
+                  <ListItemLeft size="icon">
+                    <ListItemLeftIcon pad-left>
+                      <ListItemLeftIconElement
+                        rounded
+                        :style="item.icon.kind === 'custom' ? {
+                          background: colorReference(item.icon.bgColor) || undefined,
+                          color: 'white',
+                        } : undefined"
+                      >
+                        <component
+                          :is="item.icon.component"
+                          :size="item.icon.kind === 'custom' ? item.icon.size : undefined"
+                        />
+                      </ListItemLeftIconElement>
+                    </ListItemLeftIcon>
+                  </ListItemLeft>
+                </template>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ item.title }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightChevron/>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
+        </VSection>
+        <VSection :class="cn.sectionOffsetTop" list-bg-color="section-bg">
+          <VList>
+            <ListItem>
+              <ListItemButton
+                :color="isSendingRequest ? 'subtitle-text' : 'destructive-text'"
+                :active="!isSendingRequest"
+                :disabled="isSendingRequest"
+                @click="handleDelete"
+              >
+                <template #left>
+                  <ListItemLeft size="icon">
+                    <ListItemLeftIcon pad-left>
+                      <ListItemLeftIconElement>
+                        <IconBinOutline28/>
+                      </ListItemLeftIconElement>
+                    </ListItemLeftIcon>
+                  </ListItemLeft>
+                </template>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('deleteApp') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

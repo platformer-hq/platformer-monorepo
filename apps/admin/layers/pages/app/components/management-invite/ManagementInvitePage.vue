@@ -87,110 +87,116 @@ preloadManagementInvitesPage();
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
 
-          <AutoList>
-            <AutoListItem large>
-              <template #bodyLeft>
-                <AutoListItemBodyLeft reversed>
-                  <template #label>
-                    <AutoListItemBodyLeftLabel>
-                      {{ query.app.title }}
-                      <ColorBox as="span" text="subtitle-text">
-                        #{{ query.app.id }}
-                      </ColorBox>
-                    </AutoListItemBodyLeftLabel>
-                  </template>
-                  <template #subtitle>
-                    <AutoListItemBodyLeftSubtitle>
-                      {{ t('app') }}
-                    </AutoListItemBodyLeftSubtitle>
-                  </template>
-                </AutoListItemBodyLeft>
-              </template>
-            </AutoListItem>
+          <VList>
+            <ListItem>
+              <ListItemStatic large>
+                <template #bodyLeft>
+                  <ListItemBodyLeft reversed>
+                    <template #label>
+                      <ListItemBodyLeftLabel>
+                        {{ query.app.title }}
+                        <ColorBox as="span" text="subtitle-text">
+                          #{{ query.app.id }}
+                        </ColorBox>
+                      </ListItemBodyLeftLabel>
+                    </template>
+                    <template #subtitle>
+                      <ListItemBodyLeftSubtitle>
+                        {{ t('app') }}
+                      </ListItemBodyLeftSubtitle>
+                    </template>
+                  </ListItemBodyLeft>
+                </template>
+              </ListItemStatic>
+            </ListItem>
 
-            <AutoListItem large>
-              <template #bodyLeft>
-                <AutoListItemBodyLeft reversed>
-                  <template #label>
-                    <AutoListItemBodyLeftLabel>
-                      {{ query.sender.name }}
-                      <ColorBox as="span" text="subtitle-text">
-                        #{{ query.sender.id }}
-                      </ColorBox>
-                    </AutoListItemBodyLeftLabel>
-                  </template>
-                  <template #subtitle>
-                    <AutoListItemBodyLeftSubtitle>
-                      {{ t('sender') }}
-                    </AutoListItemBodyLeftSubtitle>
-                  </template>
-                </AutoListItemBodyLeft>
-              </template>
-            </AutoListItem>
+            <ListItem>
+              <ListItemStatic large>
+                <template #bodyLeft>
+                  <ListItemBodyLeft reversed>
+                    <template #label>
+                      <ListItemBodyLeftLabel>
+                        {{ query.sender.name }}
+                        <ColorBox as="span" text="subtitle-text">
+                          #{{ query.sender.id }}
+                        </ColorBox>
+                      </ListItemBodyLeftLabel>
+                    </template>
+                    <template #subtitle>
+                      <ListItemBodyLeftSubtitle>
+                        {{ t('sender') }}
+                      </ListItemBodyLeftSubtitle>
+                    </template>
+                  </ListItemBodyLeft>
+                </template>
+              </ListItemStatic>
+            </ListItem>
 
-            <AutoListItem large>
-              <template #bodyLeft>
-                <AutoListItemBodyLeft reversed>
-                  <template #label>
-                    <AutoListItemBodyLeftLabel>
-                      {{ {
-                        [LocalAppManagementInviteRole.Admin]: t('role.admin'),
-                        [LocalAppManagementInviteRole.Member]: t('role.member'),
-                      }[query.role] }}
-                    </AutoListItemBodyLeftLabel>
-                  </template>
-                  <template #subtitle>
-                    <AutoListItemBodyLeftSubtitle>
-                      {{ t('role.title') }}
-                    </AutoListItemBodyLeftSubtitle>
-                  </template>
-                </AutoListItemBodyLeft>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+            <ListItem>
+              <ListItemStatic large>
+                <template #bodyLeft>
+                  <ListItemBodyLeft reversed>
+                    <template #label>
+                      <ListItemBodyLeftLabel>
+                        {{ {
+                          [LocalAppManagementInviteRole.Admin]: t('role.admin'),
+                          [LocalAppManagementInviteRole.Member]: t('role.member'),
+                        }[query.role] }}
+                      </ListItemBodyLeftLabel>
+                    </template>
+                    <template #subtitle>
+                      <ListItemBodyLeftSubtitle>
+                        {{ t('role.title') }}
+                      </ListItemBodyLeftSubtitle>
+                    </template>
+                  </ListItemBodyLeft>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered">
-          <PageContent>
-            <BottomBarInner variant="2-columns">
-              <AutoButton
-                :palette="isResponding ? 'disabled' : 'tinted'"
-                :disabled="isResponding"
-                :active="!isResponding"
-                glass
-                @click="respond(false)"
-              >
-                <AutoTypography variant="body" weight="medium">
-                  {{ t('button.decline') }}
-                </AutoTypography>
-                <ButtonLoadingIndicator :show="accept === false"/>
-              </AutoButton>
-              <AutoButton
-                :palette="isResponding ? 'disabled' : 'filled'"
-                :disabled="isResponding"
-                :active="!isResponding"
-                glass
-                @click="respond(true)"
-              >
-                <AutoTypography variant="body" weight="medium">
-                  {{ t('button.accept') }}
-                </AutoTypography>
-                <ButtonLoadingIndicator :show="accept === true"/>
-              </AutoButton>
-            </BottomBarInner>
-          </PageContent>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered" class="grid grid-cols-2 gap-4">
+          <VButton
+            :palette="isResponding ? 'disabled' : 'tinted'"
+            :disabled="isResponding"
+            :active="!isResponding"
+            glass="apple"
+            @click="respond(false)"
+          >
+            <template #icon>
+              <ButtonLoadingIndicator :show="accept === false"/>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('button.decline') }}
+            </VTypo>
+          </VButton>
+          <VButton
+            :palette="isResponding ? 'disabled' : 'filled'"
+            :disabled="isResponding"
+            :active="!isResponding"
+            glass="apple"
+            @click="respond(true)"
+          >
+            <template #icon>
+              <ButtonLoadingIndicator :show="accept === true"/>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('button.accept') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

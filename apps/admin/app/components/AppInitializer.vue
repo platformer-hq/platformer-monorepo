@@ -10,15 +10,13 @@ import {
   initData,
   swipeBehavior,
   miniApp,
-  toRGB,
   type Computed,
   type DeepReadonly,
 } from '@tma.js/sdk-vue';
 import { interceptBrokenEvents } from '@workspace/tma';
-import type { TransitionProps } from 'vue';
 
 defineSlots<{
-  default(props: { transition: TransitionProps }): unknown;
+  default(): unknown;
 }>();
 
 const tmaStore = useTmaStore();
@@ -30,7 +28,7 @@ await callOnce(async () => {
     tmaStore.startParam.includes('eruda')
     || (
       import.meta.env.DEV
-        && !['tdesktop', 'web', 'weba', 'webk', 'macos'].includes(tmaStore.platform.raw)
+        && !['tdesktop', 'web', 'weba', 'webk', 'macos'].includes(tmaStore.launchParams.tgWebAppPlatform)
     )
   ) {
     await import('eruda').then(({ default: eruda }) => {
@@ -42,7 +40,10 @@ await callOnce(async () => {
 
 // Initializing the SDK.
 await callOnce(async () => {
-  const { launchParams, platform, startParam } = tmaStore;
+  const { launchParams, startParam } = tmaStore;
+  // Only for working around the bugs of specific clients. The platform of the interface is detected
+  // by the ui-kit.
+  const { tgWebAppPlatform } = launchParams;
 
   // Configure @tma.js SDK.
   setDebug(startParam.includes('debug') || import.meta.env.DEV);
@@ -50,7 +51,7 @@ await callOnce(async () => {
   init({
     launchParams: {
       ...launchParams,
-      tgWebAppThemeParams: platform.raw === 'ios'
+      tgWebAppThemeParams: tgWebAppPlatform === 'ios'
         // We use this hack to fix a bug related to dark themes in iOS. For some reason, the initial
         // theme params state there is invalid and contains secondaryBgColor = bgColor. Requesting
         // theme params, the client sends as new ones with valid values.
@@ -63,8 +64,8 @@ await callOnce(async () => {
   // mini apps events.
   if (import.meta.dev) {
     interceptBrokenEvents({
-      macOS: platform.raw === 'macos',
-      webK: platform.raw === 'web',
+      macOS: tgWebAppPlatform === 'macos',
+      webK: tgWebAppPlatform === 'web',
     });
   }
 
@@ -83,7 +84,7 @@ await callOnce(async () => {
   viewport.bindCssVars();
   viewport.expand();
 
-  // Set global properties required by styles - platform identifier and scheme.
+  // Set the color scheme required by styles.
   function subAndApplyToValue<T>(
     source: Computed<T>,
     fn: (value: DeepReadonly<T>) => void,
@@ -94,25 +95,6 @@ await callOnce(async () => {
 
   subAndApplyToValue(themeParams.isDark, isDark => {
     document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
-  });
-
-  // We require this text color parts to make "secondary-accent-color" to work properly.
-  [
-    { name: 'accent-text-color-parts', source: themeParams.accentTextColor },
-    { name: 'destructive-text-color-parts', source: themeParams.destructiveTextColor },
-  ].forEach(({ name, source }) => {
-    subAndApplyToValue(source, color => {
-      if (color) {
-        const pureColor = toRGB(color).slice(1);
-        document.documentElement.style.setProperty(
-          `--${name}`,
-          new Array(3)
-            .fill('')
-            .map((_, idx) => parseInt(pureColor.slice(idx * 2, (idx + 1) * 2), 16))
-            .join(', '),
-        );
-      }
-    });
   });
 });
 
@@ -134,7 +116,5 @@ await callOnce(async () => {
 </script>
 
 <template>
-  <UsePageTransition v-slot="transition">
-    <slot :transition="transition"/>
-  </UsePageTransition>
+  <slot/>
 </template>

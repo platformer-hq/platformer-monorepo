@@ -11,13 +11,4 @@ export default defineNuxtConfig({
   alias: {
     '~navigation': resolve('app'),
   },
-  components: [
-    {
-      extensions: ['.vue'],
-      // Private helpers (`_components/`, `_Foo.vue`) stay local to their folder.
-      ignore: ['**/_/**', '**/_*'],
-      path: resolve('app/components'),
-      pathPrefix: false,
-    },
-  ],
 });

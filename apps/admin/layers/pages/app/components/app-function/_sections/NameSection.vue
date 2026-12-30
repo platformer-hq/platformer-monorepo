@@ -38,35 +38,37 @@ const { t } = useI18n({
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg" style="margin-top: 16px;">
-    <AutoList>
-      <AutoListItem>
-        <template v-if="refreshing && !value && shimmerEnabled" #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            <TextShimmerBox :width="100"/>
-          </AutoListItemBodyLeftLabel>
-        </template>
-        <template v-else-if="readonly" #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            {{ value }}
-          </AutoListItemBodyLeftLabel>
-        </template>
-        <template v-else #bodyLeftInput>
-          <AutoListItemBodyLeftInput :variant="disabled ? 'disabled' : 'regular'">
-            <AutoListItemBodyLeftInputElement
-              v-model="value"
-              :placeholder="t('placeholder')"
-              :disabled
-              autocorrect="off"
-            />
-          </AutoListItemBodyLeftInput>
-        </template>
-      </AutoListItem>
-    </AutoList>
+  <VSection list-bg-color="section-bg" class="mt-4">
+    <VList>
+      <ListItem>
+        <ListItemStatic>
+          <template v-if="refreshing && !value && shimmerEnabled" #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              <TextShimmerBox :width="100"/>
+            </ListItemBodyLeftLabel>
+          </template>
+          <template v-else-if="readonly" #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              {{ value }}
+            </ListItemBodyLeftLabel>
+          </template>
+          <template v-else #bodyLeftInput>
+            <ListItemBodyLeftInput>
+              <ListItemBodyLeftInputElement
+                v-model="value"
+                :placeholder="t('placeholder')"
+                :disabled
+                autocorrect="off"
+              />
+            </ListItemBodyLeftInput>
+          </template>
+        </ListItemStatic>
+      </ListItem>
+    </VList>
     <template #footer>
-      <AutoSectionFooter class="whitespace-pre-line">
+      <SectionFooter class="whitespace-pre-line">
         {{ maxLength ? t('footer.limited', {count: maxLength}) : t('footer.unlimited') }}
-      </AutoSectionFooter>
+      </SectionFooter>
     </template>
-  </AutoSection>
+  </VSection>
 </template>

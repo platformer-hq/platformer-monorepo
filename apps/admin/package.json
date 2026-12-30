@@ -35,7 +35,6 @@
     "@tma.js/sdk": "^4.0.0",
     "@tma.js/sdk-vue": "^4.0.0",
     "@vueuse/core": "^15.1.0",
-    "@workspace-layers/scss": "workspace:*",
     "@workspace-layers/ui-kit": "workspace:*",
     "@workspace/api": "workspace:*",
     "@workspace/icons": "workspace:*",

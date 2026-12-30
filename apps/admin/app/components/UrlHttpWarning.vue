@@ -16,15 +16,15 @@ const { t } = useI18n({
 </script>
 
 <template>
-  <AutoRoundedPanel :class="cn.root">
-    <AutoTypography class="mb-1.5" variant="body" weight="semibold">
+  <RoundedPanel :class="cn.root">
+    <VTypo class="mb-1.5" variant="body" weight="semibold">
       <IconExclamationMarkTriangleFill28 class="inline" :class="cn.icon" :size="20"/>
       {{ t('title') }}
-    </AutoTypography>
-    <AutoTypography>
+    </VTypo>
+    <VTypo>
       {{ t('text') }}
-    </AutoTypography>
-  </AutoRoundedPanel>
+    </VTypo>
+  </RoundedPanel>
 </template>
 
 <style lang="scss" module="cn">

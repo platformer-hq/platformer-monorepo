@@ -22,6 +22,7 @@ const { t } = useI18n({
   },
 });
 const router = useRouter();
+const isPageEntered = useIsCurrentPageEntered();
 const user = useUserSelectionPageStore().selectedUsers![0]!;
 const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useResultMutation({
@@ -50,54 +51,54 @@ preloadAppTransferPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ user.name }}
-                  <ColorBox as="span" color="subtitle-text">
-                    #{{ user.id }}
-                  </ColorBox>
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ user.name }}
+                    <ColorBox as="span" text="subtitle-text">
+                      #{{ user.id }}
+                    </ColorBox>
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar>
-          <PageContent>
-            <BottomBarInner>
-              <AutoButton
-                palette="filled"
-                full-width
-                :active="!isCreatingTransferRequest"
-                :disabled="isCreatingTransferRequest"
-                glass
-                @click="createTransferRequest({appId, userId: user.id})"
-              >
-                <AutoTypography variant="body" weight="medium">
-                  {{ t('button') }}
-                </AutoTypography>
-                <ButtonLoadingIndicator :show="isCreatingTransferRequest"/>
-              </AutoButton>
-            </BottomBarInner>
-          </PageContent>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered">
+          <VButton
+            palette="filled"
+            full-width
+            :active="!isCreatingTransferRequest"
+            :disabled="isCreatingTransferRequest"
+            glass="apple"
+            @click="createTransferRequest({appId, userId: user.id})"
+          >
+            <template #icon>
+              <ButtonLoadingIndicator :show="isCreatingTransferRequest"/>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('button') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

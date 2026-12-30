@@ -124,16 +124,6 @@ const explanations = computed(() => {
     }));
 });
 
-const expTransition = createReversibleTransition({
-  animatedProperties: {
-    opacity: [0, 1],
-    transform: ['scale(0.95)', 'scale(1)'],
-  },
-  animationOptions: {
-    duration: 300,
-    easing: 'ease-out',
-  },
-});
 const handleSelectUser = () => {
   navigateToUserSelection({
     autoConfirmOnLimit: true,
@@ -156,95 +146,107 @@ preloadUserSelectionPage();
     <PageContent>
       <PagePaddings>
         <template v-if="lastSelectedUser">
-          <AutoSection list-bg-color="section-bg">
+          <VSection list-bg-color="section-bg">
             <template #header>
-              <AutoSectionHeader>
+              <SectionHeader>
                 {{ t('title.selected') }}
-              </AutoSectionHeader>
+              </SectionHeader>
             </template>
-            <AutoList>
-              <AutoListItem>
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ lastSelectedUser.name }}
-                    <span class="text-(--subtitle-text-color)">#{{ lastSelectedUser.id }}</span>
-                  </AutoListItemBodyLeftLabel>
-                </template>
-              </AutoListItem>
-            </AutoList>
-          </AutoSection>
-          <AutoSection list-bg-color="section-bg" class="mt-4">
-            <AutoList>
-              <AutoListItem variant="accent" clickable @click="handleSelectUser">
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ t('button.selectAnother') }}
-                  </AutoListItemBodyLeftLabel>
-                </template>
-              </AutoListItem>
-            </AutoList>
-          </AutoSection>
+            <VList>
+              <ListItem>
+                <ListItemStatic>
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ lastSelectedUser.name }}
+                      <span class="text-(--subtitle-text-color)">#{{ lastSelectedUser.id }}</span>
+                    </ListItemBodyLeftLabel>
+                  </template>
+                </ListItemStatic>
+              </ListItem>
+            </VList>
+          </VSection>
+          <VSection list-bg-color="section-bg" class="mt-4">
+            <VList>
+              <ListItem>
+                <ListItemButton color="link" @click="handleSelectUser">
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ t('button.selectAnother') }}
+                    </ListItemBodyLeftLabel>
+                  </template>
+                </ListItemButton>
+              </ListItem>
+            </VList>
+          </VSection>
 
-          <template v-if="explanations">
-            <TransitionGroup :css="false" appear v-bind="expTransition">
-              <AutoSection
+          <ScaleTransition v-if="explanations" appear>
+            <div>
+              <VSection
                 v-for="explanation in explanations"
                 :key="explanation.platform"
                 list-bg-color="section-bg"
                 class="mt-4"
               >
-                <AutoList>
-                  <AutoListItem>
-                    <template #bodyLeftLabel>
-                      <AutoListItemBodyLeftLabel>
-                        {{ explanation.platform }}
-                      </AutoListItemBodyLeftLabel>
-                    </template>
-                  </AutoListItem>
-                  <AutoListItem>
-                    <template #bodyLeftLabel>
-                      <AutoListItemBodyLeftLabel
-                        :class="!explanation.url && cn.urlMissing"
-                      >
-                        {{ explanation.url || t('noUrl') }}
-                      </AutoListItemBodyLeftLabel>
-                    </template>
-                  </AutoListItem>
-                  <AutoListItem>
-                    <template #bodyLeftLabel>
-                      <AutoListItemBodyLeftLabel class="text-(--subtitle-text-color)">
-                        {{ explanation.text }}
-                      </AutoListItemBodyLeftLabel>
-                    </template>
-                  </AutoListItem>
-                </AutoList>
-              </AutoSection>
-            </TransitionGroup>
-          </template>
-          <AutoLoadingIndicator v-else class="mt-4 mx-auto mb-0" :size="24"/>
+                <VList>
+                  <ListItem>
+                    <ListItemStatic>
+                      <template #bodyLeftLabel>
+                        <ListItemBodyLeftLabel>
+                          {{ explanation.platform }}
+                        </ListItemBodyLeftLabel>
+                      </template>
+                    </ListItemStatic>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemStatic>
+                      <template #bodyLeftLabel>
+                        <ListItemBodyLeftLabel
+                          :class="!explanation.url && cn.urlMissing"
+                        >
+                          {{ explanation.url || t('noUrl') }}
+                        </ListItemBodyLeftLabel>
+                      </template>
+                    </ListItemStatic>
+                  </ListItem>
+                  <ListItem>
+                    <ListItemStatic>
+                      <template #bodyLeftLabel>
+                        <ListItemBodyLeftLabel class="text-(--subtitle-text-color)">
+                          {{ explanation.text }}
+                        </ListItemBodyLeftLabel>
+                      </template>
+                    </ListItemStatic>
+                  </ListItem>
+                </VList>
+              </VSection>
+            </div>
+          </ScaleTransition>
+          <LoadingIndicator v-else class="mt-4 mx-auto mb-0" :size="24"/>
         </template>
 
-        <AutoSection v-else list-bg-color="section-bg">
+        <VSection v-else list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title.notSelected') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem variant="accent" clickable @click="handleSelectUser">
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('button.select') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem>
+              <ListItemButton color="link" @click="handleSelectUser">
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('button.select') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

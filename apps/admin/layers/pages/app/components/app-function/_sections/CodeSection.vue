@@ -120,16 +120,16 @@ watch([codeEditorRef, isDark, isEditorDisabled], ([element, dark, disabled]) => 
     :leave-to-class="cn.hidden"
   >
     <section v-if="!initialLoading" :class="cn.root">
-      <AutoRoundedPanel class="overflow-hidden">
+      <RoundedPanel class="overflow-hidden">
         <div ref="code-editor"/>
-      </AutoRoundedPanel>
-      <AutoSectionFooter>
+      </RoundedPanel>
+      <SectionFooter>
         <Translation keypath="footer">
-          <AutoTypography :style="{display: 'inline'}" weight="bold">
+          <VTypo as="span" weight="bold">
             handle
-          </AutoTypography>
+          </VTypo>
         </Translation>
-      </AutoSectionFooter>
+      </SectionFooter>
     </section>
   </Transition>
 </template>

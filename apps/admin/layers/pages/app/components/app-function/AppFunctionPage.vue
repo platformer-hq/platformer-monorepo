@@ -359,30 +359,28 @@ const stopWatchingData = watch(() => data.value?.function, func => {
         />
       </PagePaddings>
     </form>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="showBottomBar">
-          <PageContent>
-            <BottomBarInner>
-              <AutoButton
-                :palette="!hasError && !isSendingAnyRequest ? 'filled' : 'disabled'"
-                :active="!hasError && !isSendingAnyRequest"
-                :disabled="hasError || isSendingAnyRequest"
-                full-width
-                glass
-                @click="handleSubmit()"
-              >
-                <AutoTypography variant="body" weight="medium">
-                  {{ isUpdateMode
-                      ? t('bottomButton.update')
-                      : t('bottomButton.create') }}
-                </AutoTypography>
-                <ButtonLoadingIndicator :show="isSendingMutationRequest"/>
-              </AutoButton>
-            </BottomBarInner>
-          </PageContent>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="showBottomBar">
+          <VButton
+            :palette="!hasError && !isSendingAnyRequest ? 'filled' : 'disabled'"
+            :active="!hasError && !isSendingAnyRequest"
+            :disabled="hasError || isSendingAnyRequest"
+            full-width
+            glass="apple"
+            @click="handleSubmit()"
+          >
+            <template #icon>
+              <ButtonLoadingIndicator :show="isSendingMutationRequest"/>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{ isUpdateMode
+                  ? t('bottomButton.update')
+                  : t('bottomButton.create') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

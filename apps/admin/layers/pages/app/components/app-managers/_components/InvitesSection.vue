@@ -21,6 +21,7 @@ const { t } = useI18n({
     en: {
       footer: 'List of pending management invites that should be accepted by the invitees',
       invite: {
+        revoke: 'Revoke the invite',
         subtitle: 'From {name} → {role}',
       },
       title: 'Management invites',
@@ -28,72 +29,65 @@ const { t } = useI18n({
     ru: {
       footer: 'Список активных приглашений на управление',
       invite: {
+        revoke: 'Отозвать приглашение',
         subtitle: 'От {name} → {role}',
       },
       title: 'Приглашения на управление',
     },
   },
 });
-
-const rootTransition = createReversibleTransition({
-  animatedProperties: { opacity: [0, 1], transform: ['scale(0.98)', 'scale(1)'] },
-  animationOptions: { duration: 200, easing: 'ease-out' },
-});
-const inviteRemoveTransition = createReversibleTransition({
-  animatedProperties: { opacity: [0, 1], transform: ['scale(0.8)', 'scale(1.2)', 'scale(1)'] },
-  animationOptions: { duration: 300, easing: 'ease-in-out' },
-});
 </script>
 
 <template>
-  <Transition v-bind="rootTransition" :css="false">
-    <AutoSection v-if="invites?.length" list-bg-color="section-bg" style="margin-top: 16px">
+  <ScaleTransition>
+    <VSection v-if="invites?.length" list-bg-color="section-bg" class="mt-4">
       <template #header>
-        <AutoSectionHeader>
+        <SectionHeader>
           {{ t('title') }}
-        </AutoSectionHeader>
+        </SectionHeader>
       </template>
-      <AutoList>
-        <UseListItemTransition v-slot="transition">
-          <TransitionGroup v-bind="transition" :css="false">
-            <AutoListItem v-for="invite in invites" :key="invite.id" large>
+      <VList>
+        <ListItemTransitionGroup>
+          <ListItem v-for="invite in invites" :key="invite.id">
+            <ListItemStatic large>
               <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
+                <ListItemBodyLeftLabel>
                   {{ invite.to.name }}
                   <ColorBox as="span" text="subtitle-text">
                     #{{ invite.to.id }}
                   </ColorBox>
-                </AutoListItemBodyLeftLabel>
+                </ListItemBodyLeftLabel>
               </template>
               <template #bodyLeftSubtitle>
-                <AutoListItemBodyLeftSubtitle :max-lines="2">
+                <ListItemBodyLeftSubtitle :max-lines="2">
                   {{ t('invite.subtitle', { name: invite.from, role: invite.role }) }}
-                </AutoListItemBodyLeftSubtitle>
+                </ListItemBodyLeftSubtitle>
               </template>
               <template v-if="!readonly" #bodyRight>
-                <AutoListItemBodyRight>
-                  <Transition v-bind="inviteRemoveTransition" :css="false" mode="out-in">
-                    <AutoLoadingIndicator
+                <ListItemBodyRight>
+                  <ButtonIconTransition>
+                    <LoadingIndicator
                       v-if="revokingInviteId === invite.id"
                       color="hint"
                       :size="18"
                     />
-                    <AutoListItemBodyRightClear
+                    <ListItemBodyRightClear
                       v-else-if="revokingInviteId === undefined"
+                      :label="t('invite.revoke')"
                       @click="$emit('remove', {inviteId: invite.id})"
                     />
-                  </Transition>
-                </AutoListItemBodyRight>
+                  </ButtonIconTransition>
+                </ListItemBodyRight>
               </template>
-            </AutoListItem>
-          </TransitionGroup>
-        </UseListItemTransition>
-      </AutoList>
+            </ListItemStatic>
+          </ListItem>
+        </ListItemTransitionGroup>
+      </VList>
       <template #footer>
-        <AutoSectionFooter>
+        <SectionFooter>
           {{ t('footer') }}
-        </AutoSectionFooter>
+        </SectionFooter>
       </template>
-    </AutoSection>
-  </Transition>
+    </VSection>
+  </ScaleTransition>
 </template>

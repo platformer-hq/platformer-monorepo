@@ -18,7 +18,6 @@ const { t } = useI18n({
     },
   },
 });
-const platform = useTmaPlatform();
 
 const createCustomIcon = <C extends Component>(
   component: C,
@@ -32,13 +31,13 @@ const createStaticIcon = <C extends Component>(component: C) => ({
 });
 
 const items = computed(() => [{
+  createNavParams: createAppTgIntegrationPageNavParams,
   icon: createCustomIcon(IconGearFillIOS28, 'white', '#8E8E93', 24),
-  navigate: navigateToAppTgIntegrationPage,
   preload: preloadAppTgIntegrationPage,
   title: t('integration'),
 }, {
+  createNavParams: createAppTgLauncherPageNavParams,
   icon: createStaticIcon(IconLevels30),
-  navigate: navigateToAppTgLauncherPage,
   preload: preloadAppTgLauncherPage,
   title: t('launcher'),
 }] as const);
@@ -54,43 +53,40 @@ watch(items, items => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              v-for="{icon, navigate, title} in items"
-              :key="title"
-              clickable
-              @click="navigate({ appId })"
-            >
-              <template #left>
-                <AutoListItemLeft>
-                  <AutoListItemLeftIcon>
-                    <AutoListItemLeftIconElement
-                        rounded
-                        :style="'bgColor' in icon && {backgroundColor: icon.bgColor}"
-                      >
-                      <component
-                        :is="icon.component"
-                        :size="'size' in icon ? icon.size : undefined"
-                        :color="'color' in icon ? icon.color : undefined"
-                      />
-                    </AutoListItemLeftIconElement>
-                  </AutoListItemLeftIcon>
-                </AutoListItemLeft>
-              </template>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ title }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template v-if="platform.isMappedIos" #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightChevron/>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+        <VSection list-bg-color="section-bg">
+          <VList>
+            <ListItem v-for="{ createNavParams, icon, title } in items" :key="title">
+              <ListItemLink :to="createNavParams({ appId })">
+                <template #left>
+                  <ListItemLeft size="icon">
+                    <ListItemLeftIcon>
+                      <ListItemLeftIconElement
+                          rounded
+                          :style="'bgColor' in icon && {backgroundColor: icon.bgColor}"
+                        >
+                        <component
+                          :is="icon.component"
+                          :size="'size' in icon ? icon.size : undefined"
+                          :color="'color' in icon ? icon.color : undefined"
+                        />
+                      </ListItemLeftIconElement>
+                    </ListItemLeftIcon>
+                  </ListItemLeft>
+                </template>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ title }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightChevron/>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemLink>
+            </ListItem>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

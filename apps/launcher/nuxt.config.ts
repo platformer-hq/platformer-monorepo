@@ -82,7 +82,7 @@ export default defineNuxtConfig({
   experimental: {
     payloadExtraction: false,
   },
-  extends: ['@workspace-layers/ui-kit-2'],
+  extends: ['@workspace-layers/ui-kit'],
   i18n: {
     defaultLocale: 'en',
     locales: [

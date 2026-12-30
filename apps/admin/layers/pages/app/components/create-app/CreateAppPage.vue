@@ -20,7 +20,7 @@ const { t } = useI18n({
   },
 });
 const toastsStore = useToastsStore();
-const isPageEntered = useIsPageEntered(PageNames.CreateApp);
+const isPageEntered = useIsCurrentPageEntered();
 const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingApp, mutate: createApp } = useResultMutation({
   key: [CreateAppDocument],
@@ -48,53 +48,55 @@ const isButtonEnabled = computed(() => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template #bodyLeftInput>
-                <AutoListItemBodyLeftInput>
-                  <AutoListItemBodyLeftInputElement
-                    v-model="appName"
-                    :placeholder="t('placeholder')"
-                  />
-                </AutoListItemBodyLeftInput>
-              </template>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #bodyLeftInput>
+                  <ListItemBodyLeftInput>
+                    <ListItemBodyLeftInputElement
+                      v-model="appName"
+                      :placeholder="t('placeholder')"
+                    />
+                  </ListItemBodyLeftInput>
+                </template>
 
-            </AutoListItem>
-          </AutoList>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered">
-          <BottomBarInner>
-            <AutoButton
-              full-width
-              glass
-              :active="isButtonEnabled"
-              :disabled="!isButtonEnabled"
-              :palette="isButtonEnabled ? 'filled' : 'disabled'"
-              @click="createApp({title: appName})"
-            >
-              <AutoTypography variant="body" weight="medium">
-                {{t('button')}}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered">
+          <VButton
+            full-width
+            glass="apple"
+            :active="isButtonEnabled"
+            :disabled="!isButtonEnabled"
+            :palette="isButtonEnabled ? 'filled' : 'disabled'"
+            @click="createApp({title: appName})"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isCreatingApp"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="medium">
+              {{t('button')}}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

@@ -133,117 +133,124 @@ preloadAppPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('id.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ appId }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ appId }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('id.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
-        <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+        <VSection list-bg-color="section-bg" class="mt-4">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template v-if="pageData" #bodyLeftInput>
-                <AutoListItemBodyLeftInput>
-                  <AutoListItemBodyLeftInputElement
-                    v-model="title"
-                    :placeholder="t('title.placeholder')"
-                  />
-                </AutoListItemBodyLeftInput>
-              </template>
-              <template v-else #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  <TextShimmerBox :width="100"/>
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template v-if="pageData" #bodyLeftInput>
+                  <ListItemBodyLeftInput>
+                    <ListItemBodyLeftInputElement
+                      v-model="title"
+                      :placeholder="t('title.placeholder')"
+                    />
+                  </ListItemBodyLeftInput>
+                </template>
+                <template v-else #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    <TextShimmerBox :width="100"/>
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('title.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
-        <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+        <VSection list-bg-color="section-bg" class="mt-4">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('privacy.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
-              v-for="item in privacyLevels"
-              :key="item.value"
-              large
-              :clickable="!!pageData"
-              @click="pageData && (privacy = item.value)"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ item.title }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyLeftSubtitle>
-                <AutoListItemBodyLeftSubtitle :max-lines="1">
-                  {{ item.subtitle }}
-                </AutoListItemBodyLeftSubtitle>
-              </template>
-              <template v-if="pageData && privacy === item.value" #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightCheckmark/>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
+          <VList>
+            <ListItem v-for="item in privacyLevels" :key="item.value">
+              <ListItemButton
+                large
+                role="radio"
+                :aria-checked="!!pageData && privacy === item.value"
+                :active="!!pageData"
+                :disabled="!pageData"
+                @click="privacy = item.value"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ item.title }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyLeftSubtitle>
+                  <ListItemBodyLeftSubtitle :max-lines="1">
+                    {{ item.subtitle }}
+                  </ListItemBodyLeftSubtitle>
+                </template>
+                <template v-if="pageData && privacy === item.value" #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightCheckmark/>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('privacy.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered && isDirty">
-          <BottomBarInner>
-            <AutoButton
-              :palette="isButtonDisabled ? 'disabled' : 'filled'"
-              full-width
-              :active="!isButtonDisabled"
-              :disabled="isButtonDisabled"
-              glass
-              @click="updateApp({appId, privacy, title: title.trim()})"
-            >
-              <AutoTypography variant="body" weight="semibold">
-                {{ t(title ? 'button.apply' : 'button.titleWarning') }}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered && isDirty">
+          <VButton
+            :palette="isButtonDisabled ? 'disabled' : 'filled'"
+            full-width
+            :active="!isButtonDisabled"
+            :disabled="isButtonDisabled"
+            glass="apple"
+            @click="updateApp({appId, privacy, title: title.trim()})"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isUpdatingApp"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="semibold">
+              {{ t(title ? 'button.apply' : 'button.titleWarning') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

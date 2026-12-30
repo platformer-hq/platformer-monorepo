@@ -19,20 +19,16 @@
 
 ## Платформы
 
-Интерфейс выглядит по-разному на iOS и Android. Слой `auto-components` выбирает реализацию из
-ui-kit: в страницах используй `AutoButton`, `AutoList`, `AutoTypography` и так далее, а не
-`ButtonIos`/`ButtonAndroid` напрямую. Текущую платформу даёт `useTmaPlatform()`.
+Интерфейс выглядит по-разному на iOS и Android. Компоненты берутся из `ui-kit`
+(`nuxt-layers/ui-kit/AGENTS.md`) и подстраиваются под платформу сами. Как
+определяется платформа — в разделе «Платформа» его AGENTS.md.
 
-## Подмена компонентов ui-kit
-
-`app/components` зарегистрирована с приоритетом 100, поэтому `PageRoot` и `ShimmerBox` оттуда
-намеренно заменяют одноимённые компоненты ui-kit. Новую подмену делай, только если компонент
-ui-kit нельзя настроить пропом, классом или глобальной переменной темы.
+Строка списка с переключателем — `SwitchListItem`.
 
 ## Цвета
 
-- Переменные приложения — в `app/assets/project-specific-vars.scss`, переменные ui-kit
-  переопределяются в `app/assets/vue-kit-vars.scss`.
+- Переменные приложения — в `app/assets/project-specific-vars.scss`, соответствие цветам темы
+  Telegram — в `app/assets/tg-to-local-vars.scss`. Остальные цвета приходят из `ui-kit`.
 - Цвет из темы Telegram в шаблоне — `ColorBox`, `colorReference()` или утилита с переменной:
   `text-(--subtitle-text-color)`.
 

@@ -92,7 +92,6 @@ const { t } = useI18n({
   },
 });
 const toastsStore = useToastsStore();
-const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 const router = useRouter();
 const emitQueryEvent = useEmitQueryEvent();
@@ -181,110 +180,109 @@ watch(role, hapticSelectionChanged);
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('selectedUser.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem>
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ query.user.name }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightLabel>
-                    #{{ query.user.id }}
-                  </AutoListItemBodyRightLabel>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ query.user.name }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightLabel>
+                      #{{ query.user.id }}
+                    </ListItemBodyRightLabel>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
+        </VSection>
 
-        <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+        <VSection list-bg-color="section-bg" class="mt-4">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('role.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
-              v-for="item in roles"
-              :key="item.value"
-              large
-              :variant="isSendingRequest ? 'placeholder' : undefined"
-              :class="platform.isMappedIos && cn.roleIos"
-              :clickable="platform.isMappedAndroid && !isSendingRequest"
-              @click="!isSendingRequest && (role = item.value)"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ item.title }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyLeftSubtitle>
-                <AutoListItemBodyLeftSubtitle>
-                  {{ item.subtitle }}
-                </AutoListItemBodyLeftSubtitle>
-              </template>
-              <template v-if="role === item.value" #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoListItemBodyRightCheckmark/>
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+          <VList>
+            <ListItem v-for="item in roles" :key="item.value">
+              <ListItemButton
+                large
+                :color="isSendingRequest ? 'subtitle-text' : undefined"
+                role="radio"
+                :aria-checked="role === item.value"
+                :active="!isSendingRequest"
+                :disabled="isSendingRequest"
+                @click="role = item.value"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ item.title }}
+                  </ListItemBodyLeftLabel>
+                </template>
+                <template #bodyLeftSubtitle>
+                  <ListItemBodyLeftSubtitle>
+                    {{ item.subtitle }}
+                  </ListItemBodyLeftSubtitle>
+                </template>
+                <template v-if="role === item.value" #bodyRight>
+                  <ListItemBodyRight>
+                    <ListItemBodyRightCheckmark/>
+                  </ListItemBodyRight>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
+        </VSection>
 
-        <AutoSection style="margin-top: 16px" list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              variant="destructive"
-              :clickable="!isSendingRequest"
-              @click="!isSendingRequest && handleRemoveManager()"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('remove') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+        <VSection class="mt-4" list-bg-color="section-bg">
+          <VList>
+            <ListItem>
+              <ListItemButton
+                color="destructive-text"
+                :active="!isSendingRequest"
+                :disabled="isSendingRequest"
+                @click="handleRemoveManager"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('remove') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered && query.role !== role">
-          <BottomBarInner>
-            <AutoButton
-              :palette="isSendingRequest ? 'disabled' : 'filled'"
-              full-width
-              :active="!isSendingRequest"
-              :disabled="isSendingRequest"
-              glass
-              @click="updateManager({role, userId: query.user.id, appId})"
-            >
-              <AutoTypography variant="body" weight="semibold">
-                {{ t('button.update') }}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered && query.role !== role">
+          <VButton
+            :palette="isSendingRequest ? 'disabled' : 'filled'"
+            full-width
+            :active="!isSendingRequest"
+            :disabled="isSendingRequest"
+            glass="apple"
+            @click="updateManager({role, userId: query.user.id, appId})"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isSendingRequest"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="semibold">
+              {{ t('button.update') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>
-
-<style lang="scss" module="cn">
-@layer components {
-  .roleIos {
-    @include mixins.clickable;
-  }
-}
-</style>

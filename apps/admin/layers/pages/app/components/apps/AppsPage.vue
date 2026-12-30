@@ -4,7 +4,6 @@ import { popup } from '@tma.js/sdk-vue';
 import { useAppsPageQueryMeta } from './composables/useAppsPageQueryMeta';
 
 const { data, isPending } = useQuery(useAppsPageQueryMeta().options);
-const platform = useTmaPlatform();
 const { t } = useI18n({
   messages: {
     en: {
@@ -88,16 +87,6 @@ const canCreate = computed(() => {
 });
 
 const hasInitialData = !!apps.value;
-const managedAppsTransition = createReversibleTransition({
-  animatedProperties: {
-    opacity: [0, 1],
-    transform: ['scale(0.95)', 'scale(1)'],
-  },
-  animationOptions: {
-    duration: 300,
-    easing: 'ease-out',
-  },
-});
 const handleCreateClick = async () => {
   if (!canCreate.value) {
     await popup.show({ message: t('popup.limitReached.message') });
@@ -123,117 +112,111 @@ watch(apps, apps => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('ownedApps.title') }}
               <template v-if="apps && data">
                 ({{ apps.owned.length }} / {{ data.maxOwnedAppsCount ?? '∞' }})
               </template>
-              <TextShimmerBox
-                v-else
-                as="span"
-                display="inline-block"
-                :width="40"
-                margin="0 0 0 5px"
-              />
-            </AutoSectionHeader>
+              <TextShimmerBox v-else class="ml-[5px]" :width="40"/>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
-              :variant="isPending ? 'placeholder' : 'accent'"
-              :clickable="!isPending"
-              @click="handleCreateClick"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('ownedApps.create') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-            <UseListItemTransition v-slot="transition">
-              <TransitionGroup v-bind="transition" :css="false">
-                <AutoListItem
-                  v-for="(appOrWidth, idx) in apps?.owned || ['40%', '70%', '60%']"
-                  :key="hasInitialData
-                    ? typeof appOrWidth === 'object'
-                      ? appOrWidth.id
-                      : idx
-                    : idx"
-                  :clickable="typeof appOrWidth === 'object'"
+          <VList>
+            <ListItem>
+              <ListItemButton
+                :color="isPending ? 'subtitle-text' : 'link'"
+                :active="!isPending"
+                :disabled="isPending"
+                @click="handleCreateClick"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('ownedApps.create') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+            <ListItemTransitionGroup>
+              <ListItem
+                v-for="(appOrWidth, idx) in apps?.owned || ['40%', '70%', '60%']"
+                :key="hasInitialData
+                  ? typeof appOrWidth === 'object'
+                    ? appOrWidth.id
+                    : idx
+                  : idx"
+              >
+                <ListItemButton
+                  :active="typeof appOrWidth === 'object'"
+                  :disabled="typeof appOrWidth !== 'object'"
                   @click="typeof appOrWidth === 'object' && navigateToAppPage({ appId: appOrWidth.id })"
                 >
                   <template #bodyLeftLabel>
-                    <AutoListItemBodyLeftLabel :max-lines="1">
+                    <ListItemBodyLeftLabel :max-lines="1">
                       <template v-if="typeof appOrWidth === 'object'">
                         {{ appOrWidth.title }}
                       </template>
                       <TextShimmerBox v-else :width="appOrWidth"/>
-                    </AutoListItemBodyLeftLabel>
+                    </ListItemBodyLeftLabel>
                   </template>
                   <template v-if="typeof appOrWidth === 'object'" #bodyRight>
-                    <AutoListItemBodyRight>
-                      <AutoListItemBodyRightLabel v-if="appOrWidth?.isPublic">
+                    <ListItemBodyRight>
+                      <ListItemBodyRightLabel v-if="appOrWidth?.isPublic">
                         {{ t('app.privacy.public') }}
-                      </AutoListItemBodyRightLabel>
-                      <AutoListItemBodyRightChevron v-if="platform.isMappedIos"/>
-                    </AutoListItemBodyRight>
+                      </ListItemBodyRightLabel>
+                      <ListItemBodyRightChevron/>
+                    </ListItemBodyRight>
                   </template>
-                </AutoListItem>
-              </TransitionGroup>
-            </UseListItemTransition>
-          </AutoList>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('ownedApps.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
-        <Transition v-bind="managedAppsTransition" :css="false">
-          <AutoSection
+        <ScaleTransition>
+          <VSection
             v-if="apps?.managed.length"
             list-bg-color="section-bg"
-            :style="{marginTop: '16px'}"
+            class="mt-4"
           >
             <template #header>
-              <AutoSectionHeader>
+              <SectionHeader>
                 {{ t('managedApps.title') }}
-              </AutoSectionHeader>
+              </SectionHeader>
             </template>
-            <AutoList>
-              <UseListItemTransition v-slot="transition">
-                <TransitionGroup v-bind="transition" :css="false">
-                  <AutoListItem
-                    v-for="app in apps.managed"
-                    :key="app.id"
-                    clickable
-                    @click="navigateToAppPage({ appId: app.id })"
-                  >
+            <VList>
+              <ListItemTransitionGroup>
+                <ListItem v-for="app in apps.managed" :key="app.id">
+                  <ListItemLink :to="createAppPageNavParams({ appId: app.id })">
                     <template #bodyLeftLabel>
-                      <AutoListItemBodyLeftLabel :max-lines="1">
+                      <ListItemBodyLeftLabel :max-lines="1">
                         {{ app.title }}
-                      </AutoListItemBodyLeftLabel>
+                      </ListItemBodyLeftLabel>
                     </template>
                     <template #bodyRight>
-                      <AutoListItemBodyRight>
-                        <AutoListItemBodyRightLabel>
+                      <ListItemBodyRight>
+                        <ListItemBodyRightLabel>
                           {{ t(app.role === 'admin' ? 'app.role.admin' : 'app.role.member') }}
-                        </AutoListItemBodyRightLabel>
-                        <AutoListItemBodyRightChevron v-if="platform.isMappedIos"/>
-                      </AutoListItemBodyRight>
+                        </ListItemBodyRightLabel>
+                        <ListItemBodyRightChevron/>
+                      </ListItemBodyRight>
                     </template>
-                  </AutoListItem>
-                </TransitionGroup>
-              </UseListItemTransition>
-            </AutoList>
+                  </ListItemLink>
+                </ListItem>
+              </ListItemTransitionGroup>
+            </VList>
             <template #footer>
-              <AutoSectionFooter>
+              <SectionFooter>
                 {{ t('managedApps.footer') }}
-              </AutoSectionFooter>
+              </SectionFooter>
             </template>
-          </AutoSection>
-        </Transition>
+          </VSection>
+        </ScaleTransition>
       </PagePaddings>
     </PageContent>
   </PageRoot>

@@ -48,6 +48,7 @@ const { data } = useQuery(() => query.options(props.appId));
 const hadInitialData = !!data.value;
 
 const readonly = computed(() => !data.value || !isEditorRole(data.value.currentUserRole));
+const canCreate = computed(() => !!data.value && !readonly.value);
 const handleCreate = async () => {
   if (!data.value) {
     return;
@@ -73,95 +74,92 @@ preloadAppTestGroupPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
               <template v-if="data">
                 ({{ data.testGroups.length }} / {{ data.maxTestGroupsCount ?? '∞' }})
               </template>
-              <TextShimmerBox
-                v-else
-                as="span"
-                display="inline-block"
-                :width="40"
-                margin="0 0 0 5px"
-              />
-            </AutoSectionHeader>
+              <TextShimmerBox v-else class="ml-[5px]" :width="40"/>
+            </SectionHeader>
           </template>
-          <AutoList>
-            <AutoListItem
-              :clickable="!!data && !readonly"
-              :variant="data && !readonly ? 'accent' : 'placeholder'"
-              @click="data && !readonly && handleCreate()"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('create') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-            <UseListItemTransition v-slot="transition">
-              <TransitionGroup v-bind="transition" :css="false">
-                <AutoListItem
-                  v-for="(itemOrWidth, idx) in data?.testGroups || [210, 180, 160]"
-                  :key="hadInitialData && typeof itemOrWidth === 'object'
-                    ? itemOrWidth.id
-                    : idx"
+          <VList>
+            <ListItem>
+              <ListItemButton
+                :active="canCreate"
+                :disabled="!canCreate"
+                :color="canCreate ? 'link' : 'subtitle-text'"
+                @click="handleCreate"
+              >
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('create') }}
+                  </ListItemBodyLeftLabel>
+                </template>
+              </ListItemButton>
+            </ListItem>
+            <ListItemTransitionGroup>
+              <ListItem
+                v-for="(itemOrWidth, idx) in data?.testGroups || [210, 180, 160]"
+                :key="hadInitialData && typeof itemOrWidth === 'object'
+                  ? itemOrWidth.id
+                  : idx"
+              >
+                <ListItemButton
                   large
-                  :clickable="typeof itemOrWidth === 'object'"
+                  :active="typeof itemOrWidth === 'object'"
+                  :disabled="typeof itemOrWidth !== 'object'"
                   @click="typeof itemOrWidth === 'object' && navigateToAppTestGroupPage({
-                    appId,
-                    testGroupId: itemOrWidth.id,
-                    enabled: itemOrWidth.enabled,
-                    title: itemOrWidth.title,
-                  })"
+                  appId,
+                  testGroupId: itemOrWidth.id,
+                  enabled: itemOrWidth.enabled,
+                  title: itemOrWidth.title,
+                })"
                 >
                   <template #bodyLeftLabel>
-                    <AutoListItemBodyLeftLabel>
+                    <ListItemBodyLeftLabel>
                       <template v-if="typeof itemOrWidth === 'object'">
                         {{ itemOrWidth.title || t('testGroup.noTitle') }}
                       </template>
                       <TextShimmerBox v-else :width="itemOrWidth"/>
-                    </AutoListItemBodyLeftLabel>
+                    </ListItemBodyLeftLabel>
                   </template>
                   <template #bodyLeftSubtitle>
-                    <AutoListItemBodyLeftSubtitle>
+                    <ListItemBodyLeftSubtitle>
                       <template v-if="typeof itemOrWidth === 'object'">
                         {{ t('testGroup.platforms', { count: itemOrWidth.platformsCount }) }} ·
                         {{ t('testGroup.users', { count: itemOrWidth.usersCount }) }}
                       </template>
                       <TextShimmerBox v-else :width="itemOrWidth / 2"/>
-                    </AutoListItemBodyLeftSubtitle>
+                    </ListItemBodyLeftSubtitle>
                   </template>
                   <template #bodyRight>
-                    <AutoListItemBodyRight>
-                      <AutoListItemBodyRightLabel>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightLabel>
                         <template v-if="typeof itemOrWidth === 'object'">
                           {{ itemOrWidth.enabled
                             ? t('testGroup.enabled')
                             : t('testGroup.disabled') }}
                         </template>
                         <TextShimmerBox v-else :width="80"/>
-                      </AutoListItemBodyRightLabel>
-                      <WhenIos v-if="typeof itemOrWidth === 'object'">
-                        <AutoListItemBodyRightChevron/>
-                      </WhenIos>
-                    </AutoListItemBodyRight>
+                      </ListItemBodyRightLabel>
+                      <ListItemBodyRightChevron v-if="typeof itemOrWidth === 'object'"/>
+                    </ListItemBodyRight>
                   </template>
-                </AutoListItem>
-              </TransitionGroup>
-            </UseListItemTransition>
-          </AutoList>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('footer') }}
               <ExternalLink href="https://docs.mini-apps.store/test-groups">
                 {{ t('learnMore') }}
               </ExternalLink>
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

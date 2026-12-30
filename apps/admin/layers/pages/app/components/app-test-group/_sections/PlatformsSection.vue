@@ -35,52 +35,52 @@ const handlePlatformClick = (platformId: number) => {
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+  <VSection list-bg-color="section-bg" class="mt-4">
     <template #header>
-      <AutoSectionHeader>
+      <SectionHeader>
         {{ t('title') }}
-      </AutoSectionHeader>
+      </SectionHeader>
     </template>
-    <AutoList>
-      <UseListItemTransition v-slot="transition">
-        <TransitionGroup v-bind="transition" :css="false">
-          <AutoListItem
-            v-for="(itemOrWidth, idx) in platforms || [210, 180, 190, 150, 160, 200]"
-            :key="hadInitialData && typeof itemOrWidth === 'object'
-              ? itemOrWidth.id
-              : idx"
-            :variant="disabled ? 'placeholder' : 'regular'"
-            :clickable="typeof itemOrWidth === 'object' && clickable"
-            @click="
-              typeof itemOrWidth === 'object'
-              && clickable
-              && handlePlatformClick(itemOrWidth.id)
-            "
+    <VList>
+      <ListItemTransitionGroup>
+        <ListItem
+          v-for="(itemOrWidth, idx) in platforms || [210, 180, 190, 150, 160, 200]"
+          :key="hadInitialData && typeof itemOrWidth === 'object'
+            ? itemOrWidth.id
+            : idx"
+        >
+          <ListItemButton
+            :color="disabled ? 'subtitle-text' : undefined"
+            role="checkbox"
+            :aria-checked="typeof itemOrWidth === 'object' && platformIds.includes(itemOrWidth.id)"
+            :active="typeof itemOrWidth === 'object' && clickable"
+            :disabled="typeof itemOrWidth !== 'object' || !clickable"
+            @click="typeof itemOrWidth === 'object' && handlePlatformClick(itemOrWidth.id)"
           >
             <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
+              <ListItemBodyLeftLabel>
                 <template v-if="typeof itemOrWidth === 'object'">
                   {{ itemOrWidth.title }}
                 </template>
                 <TextShimmerBox v-else :width="itemOrWidth"/>
-              </AutoListItemBodyLeftLabel>
+              </ListItemBodyLeftLabel>
             </template>
             <template
               v-if="typeof itemOrWidth === 'object' && platformIds.includes(itemOrWidth.id)"
               #bodyRight
             >
-              <AutoListItemBodyRight>
-                <AutoListItemBodyRightCheckmark/>
-              </AutoListItemBodyRight>
+              <ListItemBodyRight>
+                <ListItemBodyRightCheckmark/>
+              </ListItemBodyRight>
             </template>
-          </AutoListItem>
-        </TransitionGroup>
-      </UseListItemTransition>
-    </AutoList>
+          </ListItemButton>
+        </ListItem>
+      </ListItemTransitionGroup>
+    </VList>
     <template #footer>
-      <AutoSectionFooter>
+      <SectionFooter>
         {{ t('footer') }}
-      </AutoSectionFooter>
+      </SectionFooter>
     </template>
-  </AutoSection>
+  </VSection>
 </template>

@@ -35,7 +35,6 @@ const { t } = useI18n({
 });
 
 const toastsStore = useToastsStore();
-const platform = useTmaPlatform();
 const { options: queryOptions, setData: setQueryData } = usePrivacyPageQueryMeta();
 const { data: pageData, isPending: isLoadingPageData } = useQuery(queryOptions);
 const { isLoading: isUpdating, mutate: updatePermissions } = useResultMutation({
@@ -80,96 +79,62 @@ preloadHomePage();
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              :clickable="platform.isMappedAndroid && !isLoading"
-              @click="platform.isMappedAndroid && !isLoading
-                ? (canBeInvitedToManage = !canBeInvitedToManage)
-                : undefined"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('invites.title') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoSwitch
-                    v-model:checked="canBeInvitedToManage"
-                    :disabled="isLoading"
-                    @click.stop
-                  />
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
+        <VSection list-bg-color="section-bg">
+          <VList>
+            <SwitchListItem
+              v-model:checked="canBeInvitedToManage"
+              :title="t('invites.title')"
+              :disabled="isLoading"
+            />
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('invites.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
 
-        <AutoSection list-bg-color="section-bg" style="margin-top: 16px;">
-          <AutoList>
-            <AutoListItem
-              :clickable="platform.isMappedAndroid && !isLoading"
-              @click="platform.isMappedAndroid && !isLoading
-                ? (canAcceptAppTransfers = !canAcceptAppTransfers)
-                : undefined"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('transfers.title') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoSwitch
-                    v-model:checked="canAcceptAppTransfers"
-                    :disabled="isLoading"
-                    @click.stop
-                  />
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
+        <VSection list-bg-color="section-bg" class="mt-4">
+          <VList>
+            <SwitchListItem
+              v-model:checked="canAcceptAppTransfers"
+              :title="t('transfers.title')"
+              :disabled="isLoading"
+            />
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('transfers.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar
           v-if="!isLoadingPageData && (
             pageData?.canAcceptAppTransfers !== canAcceptAppTransfers
             || pageData?.canBeInvitedToManage !== canBeInvitedToManage
           )"
         >
-          <BottomBarInner>
-            <AutoButton
-              :palette="isLoading ? 'disabled' : 'filled'"
-              full-width
-              glass
-              :disabled="isLoading"
-              :active="!isLoading"
-              @click="updatePermissions({
-                canAcceptAppTransfers: canAcceptAppTransfers,
-                canBeInvitedToManage: canBeInvitedToManage
-              })"
-            >
-              <AutoTypography variant="body" weight="medium">
-                {{ t('button.save') }}
-              </AutoTypography>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+          <VButton
+            :palette="isLoading ? 'disabled' : 'filled'"
+            full-width
+            glass="apple"
+            :disabled="isLoading"
+            :active="!isLoading"
+            @click="updatePermissions({
+              canAcceptAppTransfers: canAcceptAppTransfers,
+              canBeInvitedToManage: canBeInvitedToManage
+            })"
+          >
+            <VTypo as="span" variant="body" weight="medium">
+              {{ t('button.save') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

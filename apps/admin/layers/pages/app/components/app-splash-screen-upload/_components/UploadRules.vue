@@ -54,36 +54,21 @@ const { t } = useI18n({
     },
   },
 });
-const platform = useTmaPlatform();
 
 const expanded = ref(false);
 
 const toSorted = (arr: string[]) => [...arr].sort();
-const toCapitalized = (str: string) => {
-  return str.charAt(0)[platform.value.isMappedIos ? 'toLowerCase' : 'toUpperCase']() + str.slice(1);
-};
 const lines = computed(() => {
   if (!props.data) {
     return;
   }
   const { allowedAttrs, allowedTags, maxSize, xmlns } = props.data;
   return [
-    { title: toCapitalized(t('maxSize.subtitle')), value: maxSize + ' B' },
-    { title: toCapitalized(t('attibutes.subtitle')), value: toSorted(allowedAttrs).join(', ') },
-    { title: toCapitalized(t('tags.subtitle')), value: toSorted(allowedTags).join(', ') },
-    { title: toCapitalized(t('xmlns.subtitle')), value: `"${toSorted(xmlns).join('", "')}"` },
+    { title: t('maxSize.subtitle'), value: maxSize + ' B' },
+    { title: t('attibutes.subtitle'), value: toSorted(allowedAttrs).join(', ') },
+    { title: t('tags.subtitle'), value: toSorted(allowedTags).join(', ') },
+    { title: t('xmlns.subtitle'), value: `"${toSorted(xmlns).join('", "')}"` },
   ];
-});
-
-const itemsTransition = createReversibleTransition({
-  animatedProperties({ el, transition }) {
-    return reverseTransitionKeyframesIfLeave({
-      height: ['0px', el.clientHeight + 'px'],
-      opacity: [0, 1],
-      overflow: ['hidden', 'hidden'],
-    }, transition);
-  },
-  animationOptions: { duration: 300, easing: 'ease-out' },
 });
 </script>
 
@@ -92,52 +77,53 @@ const itemsTransition = createReversibleTransition({
     <SubsectionTitle>
       {{ t('title') }}
     </SubsectionTitle>
-    <AutoSection list-bg-color="section-bg">
-      <AutoList>
-        <AutoListItem variant="accent" clickable @click="expanded = !expanded">
-          <template #bodyLeftLabel>
-            <AutoListItemBodyLeftLabel>
-              {{ t(expanded ? 'expand.collapse' : 'expand.expand') }}
-            </AutoListItemBodyLeftLabel>
-          </template>
-          <template #bodyRight>
-            <AutoListItemBodyRight>
-              <IconChevronDown24
-                :class="[
-                  cn.expandIcon,
-                  expanded && cn.expandIconExpanded,
-                ]"
-                :size=
-                18
-              />
-            </AutoListItemBodyRight>
-          </template>
-        </AutoListItem>
-
-        <Transition v-bind="itemsTransition" :css="false">
-          <div v-if="expanded">
-            <template v-for="(line, idx) in lines" :key="idx">
-              <AutoListItem large>
-                <template #bodyLeft>
-                  <AutoListItemBodyLeft reversed>
-                    <template #label>
-                      <AutoListItemBodyLeftLabel>
-                        {{ line.value }}
-                      </AutoListItemBodyLeftLabel>
-                    </template>
-                    <template #subtitle>
-                      <AutoListItemBodyLeftSubtitle>
-                        {{ line.title }}
-                      </AutoListItemBodyLeftSubtitle>
-                    </template>
-                  </AutoListItemBodyLeft>
-                </template>
-              </AutoListItem>
+    <VSection list-bg-color="section-bg">
+      <VList>
+        <ListItem>
+          <ListItemButton color="link" @click="expanded = !expanded">
+            <template #bodyLeftLabel>
+              <ListItemBodyLeftLabel>
+                {{ t(expanded ? 'expand.collapse' : 'expand.expand') }}
+              </ListItemBodyLeftLabel>
             </template>
-          </div>
-        </Transition>
-      </AutoList>
-    </AutoSection>
+            <template #bodyRight>
+              <ListItemBodyRight>
+                <IconChevronDown24
+                  :class="[
+                    cn.expandIcon,
+                    expanded && cn.expandIconExpanded,
+                  ]"
+                  :size="18"
+                />
+              </ListItemBodyRight>
+            </template>
+          </ListItemButton>
+        </ListItem>
+      </VList>
+
+      <CollapseTransition>
+        <VList v-if="expanded">
+          <ListItem v-for="(line, idx) in lines" :key="idx">
+            <ListItemStatic large>
+              <template #bodyLeft>
+                <ListItemBodyLeft reversed>
+                  <template #label>
+                    <ListItemBodyLeftLabel>
+                      {{ line.value }}
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template #subtitle>
+                    <ListItemBodyLeftSubtitle :class="cn.ruleTitle">
+                      {{ line.title }}
+                    </ListItemBodyLeftSubtitle>
+                  </template>
+                </ListItemBodyLeft>
+              </template>
+            </ListItemStatic>
+          </ListItem>
+        </VList>
+      </CollapseTransition>
+    </VSection>
   </section>
 </template>
 
@@ -153,6 +139,14 @@ const itemsTransition = createReversibleTransition({
 
   .expandIconExpanded {
     transform: rotate(180deg);
+  }
+
+  .ruleTitle {
+    @include platform.apple {
+      &::first-letter {
+        text-transform: lowercase;
+      }
+    }
   }
 }
 </style>

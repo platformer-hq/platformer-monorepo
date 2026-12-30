@@ -62,60 +62,61 @@ watch(invites, invites => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <UseListItemTransition v-slot="transition">
-            <TransitionGroup v-bind="transition" :css="false">
-              <AutoListItem
-                v-for="item in invites"
-                :key="item.key"
-                :large="item.kind !== 'empty'"
-                :clickable="item.kind === 'invite'"
-                @click="item.kind === 'invite' && navigateToManagementInvitePage(
+          <VList>
+            <ListItemTransitionGroup>
+              <ListItem v-for="item in invites" :key="item.key">
+                <ListItemButton
+                  :large="item.kind !== 'empty'"
+                  :active="item.kind === 'invite'"
+                  :disabled="item.kind !== 'invite'"
+                  @click="item.kind === 'invite' && navigateToManagementInvitePage(
                   createInviteNavOptions(item.invite),
                 )"
-              >
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    <template v-if="item.kind === 'invite'">
-                      {{ item.invite.app.title }}
-                      <ColorBox as="span" text="subtitle-text">
-                        #{{ item.invite.app.id }}
-                      </ColorBox>
-                    </template>
-                    <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width"/>
-                    <template v-else>
-                      {{ t('empty') }}
-                    </template>
-                  </AutoListItemBodyLeftLabel>
-                </template>
-                <template v-if="item.kind !== 'empty'" #bodyLeftSubtitle>
-                  <AutoListItemBodyLeftSubtitle :max-lines="1">
-                    <template v-if="item.kind === 'invite'">
-                      {{ t('invite.subtitle', {
-                        name: `${item.invite.from.name} #${item.invite.from.id}`,
-                        role: {
-                          [LocalAppManagementInviteRole.Admin]: t('role.admin'),
-                          [LocalAppManagementInviteRole.Member]: t('role.member'),
-                        }[item.invite.role]
-                      }) }}
-                    </template>
-                    <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width / 2"/>
-                  </AutoListItemBodyLeftSubtitle>
-                </template>
-                <template v-if="item.kind === 'invite'" #bodyRight>
-                  <AutoListItemBodyRight>
-                    <AutoListItemBodyRightChevron/>
-                  </AutoListItemBodyRight>
-                </template>
-              </AutoListItem>
-            </TransitionGroup>
-          </UseListItemTransition>
-        </AutoSection>
+                >
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      <template v-if="item.kind === 'invite'">
+                        {{ item.invite.app.title }}
+                        <ColorBox as="span" text="subtitle-text">
+                          #{{ item.invite.app.id }}
+                        </ColorBox>
+                      </template>
+                      <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width"/>
+                      <template v-else>
+                        {{ t('empty') }}
+                      </template>
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template v-if="item.kind !== 'empty'" #bodyLeftSubtitle>
+                    <ListItemBodyLeftSubtitle :max-lines="1">
+                      <template v-if="item.kind === 'invite'">
+                        {{ t('invite.subtitle', {
+                          name: `${item.invite.from.name} #${item.invite.from.id}`,
+                          role: {
+                            [LocalAppManagementInviteRole.Admin]: t('role.admin'),
+                            [LocalAppManagementInviteRole.Member]: t('role.member'),
+                          }[item.invite.role]
+                        }) }}
+                      </template>
+                      <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width / 2"/>
+                    </ListItemBodyLeftSubtitle>
+                  </template>
+                  <template v-if="item.kind === 'invite'" #bodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightChevron/>
+                    </ListItemBodyRight>
+                  </template>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>

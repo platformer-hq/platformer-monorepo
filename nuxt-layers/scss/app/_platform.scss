@@ -1,6 +1,6 @@
 @use "sass:list";
 
-// Values of the `data-platform` attribute, see ui-kit-2/nuxt.config.ts.
+// Values of the `data-platform` attribute, see ui-kit/nuxt.config.ts.
 $platforms: "apple", "common";
 
 // Applies the content on the given platform only. Must be used inside a rule. The platform is

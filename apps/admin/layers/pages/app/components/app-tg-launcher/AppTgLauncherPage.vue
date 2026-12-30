@@ -81,7 +81,6 @@ const { mutate: copy } = useMutation({
 });
 
 const isPageEntered = useIsCurrentPageEntered();
-const platform = useTmaPlatform();
 const queryLp = ref(false);
 const fallbackUrl = ref('');
 const initTimeout = ref('');
@@ -129,112 +128,102 @@ const handleCopy = () => {
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
+        <VSection list-bg-color="section-bg">
           <template #header>
-            <AutoSectionHeader>
+            <SectionHeader>
               {{ t('launcherUrl.title') }}
-            </AutoSectionHeader>
+            </SectionHeader>
           </template>
-          <AutoListItem>
-            <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
-                {{ baseUrl }}
-                <template
-                  v-for="field in fields.filter(item => item.ref.value)"
-                  :key="field.param"
-                >
-                  <br>&nbsp;&nbsp;&{{ field.param }}={{
-                    field.ref.value === true
-                      ? '1'
-                      : encodeURIComponent(field.ref.value)
-                  }}
+          <VList>
+            <ListItem>
+              <ListItemStatic>
+                <template #bodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ baseUrl }}
+                    <template
+                      v-for="field in fields.filter(item => item.ref.value)"
+                      :key="field.param"
+                    >
+                      <br>&nbsp;&nbsp;&{{ field.param }}={{
+                        field.ref.value === true
+                          ? '1'
+                          : encodeURIComponent(field.ref.value)
+                      }}
+                    </template>
+                  </ListItemBodyLeftLabel>
                 </template>
-              </AutoListItemBodyLeftLabel>
-            </template>
-          </AutoListItem>
+              </ListItemStatic>
+            </ListItem>
+          </VList>
           <template #footer>
-            <AutoSectionFooter>
+            <SectionFooter>
               {{ t('launcherUrl.footer') }}
-            </AutoSectionFooter>
+            </SectionFooter>
           </template>
-        </AutoSection>
+        </VSection>
         <template v-for="field in fields" :key="field.param">
-          <AutoSection
+          <VSection
             v-if="typeof field.ref.value === 'string'"
             list-bg-color="section-bg"
-            :style="{marginTop: '16px'}"
+            class="mt-4"
           >
             <template #header>
-              <AutoSectionHeader>
+              <SectionHeader>
                 {{ field.title }}
-              </AutoSectionHeader>
+              </SectionHeader>
             </template>
-            <AutoList>
-              <AutoListItem>
-                <template #bodyLeftInput>
-                  <AutoListItemBodyLeftInput>
-                    <AutoListItemBodyLeftInputElement
-                      v-model="field.ref.value"
-                      :placeholder="t('optional')"
-                      :type="field.type"
-                    />
-                  </AutoListItemBodyLeftInput>
-                </template>
-              </AutoListItem>
-            </AutoList>
+            <VList>
+              <ListItem>
+                <ListItemStatic>
+                  <template #bodyLeftInput>
+                    <ListItemBodyLeftInput>
+                      <ListItemBodyLeftInputElement
+                        v-model="field.ref.value"
+                        :placeholder="t('optional')"
+                        :type="field.type"
+                      />
+                    </ListItemBodyLeftInput>
+                  </template>
+                </ListItemStatic>
+              </ListItem>
+            </VList>
             <template #footer>
-              <AutoSectionFooter>
+              <SectionFooter>
                 {{ field.footer }}
-              </AutoSectionFooter>
+              </SectionFooter>
             </template>
-          </AutoSection>
+          </VSection>
 
-          <AutoSection v-else list-bg-color="section-bg" :style="{marginTop: '16px'}">
-            <AutoList>
-              <AutoListItem
-                :clickable="platform.isMappedAndroid"
-                @click="platform.isMappedAndroid && (field.ref.value = !field.ref.value)"
-              >
-                <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ field.title }}
-                  </AutoListItemBodyLeftLabel>
-                </template>
-                <template #bodyRight>
-                  <AutoListItemBodyRight>
-                    <AutoSwitch v-model:checked="field.ref.value" @click.stop/>
-                  </AutoListItemBodyRight>
-                </template>
-              </AutoListItem>
-            </AutoList>
+          <VSection v-else list-bg-color="section-bg" class="mt-4">
+            <VList>
+              <SwitchListItem v-model:checked="field.ref.value" :title="field.title"/>
+            </VList>
             <template #footer>
-              <AutoSectionFooter>
+              <SectionFooter>
                 {{ field.footer }}
-              </AutoSectionFooter>
+              </SectionFooter>
             </template>
-          </AutoSection>
+          </VSection>
         </template>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered">
-          <BottomBarInner>
-            <AutoButton
-              palette="filled"
-              full-width
-              :active="!displayCopied"
-              :disabled="displayCopied"
-              glass
-              @click="handleCopy"
-            >
-              <AutoTypography variant="body" weight="semibold">
-                {{ t(displayCopied ? 'button.copied' : 'button.copy') }}
-              </AutoTypography>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered">
+          <VButton
+            palette="filled"
+            full-width
+            :active="!displayCopied"
+            :disabled="displayCopied"
+            glass="apple"
+            @click="handleCopy"
+          >
+            <VTypo as="span" variant="body" weight="semibold">
+              {{ t(displayCopied ? 'button.copied' : 'button.copy') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

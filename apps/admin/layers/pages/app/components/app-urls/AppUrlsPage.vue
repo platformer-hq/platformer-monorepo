@@ -53,7 +53,6 @@ const { t } = useI18n({
 });
 
 const toastsStore = useToastsStore();
-const platform = useTmaPlatform();
 const isPageEntered = useIsCurrentPageEntered();
 
 //#region Requests.
@@ -169,10 +168,6 @@ const invalidUrl = computed(() => {
 const isButtonEnabled = computed(() => (!isUpdatingUrls.value && !invalidUrl.value));
 
 const docsLink = 'https://docs.mini-apps.store/separate-links';
-const urlsTransition = createReversibleTransition({
-  animatedProperties: { opacity: [0, 1], transform: ['scale(0.98)', 'scale(1)'] },
-  animationOptions: { duration: 200, easing: 'ease-out' },
-});
 const handleSave = () => {
   updateUrls({
     appId: props.appId,
@@ -205,128 +200,123 @@ preloadAppPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoSection list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              :clickable="platform.isMappedAndroid && controlsEnabled"
-              @click="platform.isMappedAndroid && controlsEnabled && (isSingleUrl = !isSingleUrl)"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('singleUrl.title') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-              <template #bodyRight>
-                <AutoListItemBodyRight>
-                  <AutoSwitch
-                    v-model:checked="isSingleUrl"
-                    :disabled="!controlsEnabled"
-                    @click.stop
-                  />
-                </AutoListItemBodyRight>
-              </template>
-            </AutoListItem>
-          </AutoList>
-        </AutoSection>
+        <VSection list-bg-color="section-bg">
+          <VList>
+            <SwitchListItem
+              v-model:checked="isSingleUrl"
+              :title="t('singleUrl.title')"
+              :disabled="!controlsEnabled"
+            />
+          </VList>
+        </VSection>
 
-        <Transition v-bind="urlsTransition" :css="false" mode="out-in">
-          <AutoLoadingIndicator v-if="!pageData" class="mt-4 mx-auto mb-0 text-(--subtitle-text-color)" :size="24"/>
+        <ScaleTransition mode="out-in">
+          <LoadingIndicator
+            v-if="!pageData"
+            class="mt-4 mx-auto mb-0"
+            color="subtitle-text"
+            :size="24"
+          />
           <div v-else-if="isSingleUrl" class="origin-top">
-            <AutoSection list-bg-color="section-bg" class="mt-4">
-              <AutoList>
-                <AutoListItem>
-                  <template #bodyLeftInput>
-                    <AutoListItemBodyLeftInput>
-                      <AutoListItemBodyLeftInputElement
-                        v-model.trim="singleUrl"
-                        :placeholder="t('singleUrl.placeholder')"
-                        :disabled="!controlsEnabled"
-                      />
-                    </AutoListItemBodyLeftInput>
-                  </template>
-                </AutoListItem>
-              </AutoList>
+            <VSection list-bg-color="section-bg" class="mt-4">
+              <VList>
+                <ListItem>
+                  <ListItemStatic>
+                    <template #bodyLeftInput>
+                      <ListItemBodyLeftInput>
+                        <ListItemBodyLeftInputElement
+                          v-model.trim="singleUrl"
+                          :placeholder="t('singleUrl.placeholder')"
+                          :disabled="!controlsEnabled"
+                        />
+                      </ListItemBodyLeftInput>
+                    </template>
+                  </ListItemStatic>
+                </ListItem>
+              </VList>
               <template #footer>
-                <AutoSectionFooter v-if="isSingleUrl">
+                <SectionFooter v-if="isSingleUrl">
                   {{ t('singleUrl.footer') }}
                   <a :class="cn.more" :href="docsLink" @click.prevent="openLink(docsLink)">
                     {{ t('learnMore') }}
                   </a>
-                </AutoSectionFooter>
+                </SectionFooter>
               </template>
-            </AutoSection>
+            </VSection>
             <HttpWarning :show="showWarning"/>
           </div>
           <div v-else class="origin-top">
-            <AutoSection
+            <VSection
               v-for="vendor in vendors"
               :key="vendor.title"
               list-bg-color="section-bg"
               class="mt-4"
             >
               <template #header>
-                <AutoSectionHeader>
+                <SectionHeader>
                   {{ vendor.title }}
-                </AutoSectionHeader>
+                </SectionHeader>
               </template>
-              <AutoList>
-                <AutoListItem v-for="item in vendor.platforms" :key="item.id">
-                  <template #left>
-                    <AutoListItemLeft :width="80">
-                      <AutoListItemLeftLabel>
-                        {{ item.title }}
-                      </AutoListItemLeftLabel>
-                    </AutoListItemLeft>
-                  </template>
-                  <template #bodyLeftInput>
-                    <AutoListItemBodyLeftInput>
-                      <AutoListItemBodyLeftInputElement
-                        v-model.trim="platformUrls[item.id]"
-                        :placeholder="t('singleUrl.placeholder')"
-                        :disabled="!controlsEnabled"
-                      />
-                    </AutoListItemBodyLeftInput>
-                  </template>
-                </AutoListItem>
-              </AutoList>
+              <VList>
+                <ListItem v-for="item in vendor.platforms" :key="item.id">
+                  <ListItemStatic>
+                    <template #left>
+                      <ListItemLeft :width="80">
+                        <ListItemLeftLabel>
+                          {{ item.title }}
+                        </ListItemLeftLabel>
+                      </ListItemLeft>
+                    </template>
+                    <template #bodyLeftInput>
+                      <ListItemBodyLeftInput>
+                        <ListItemBodyLeftInputElement
+                          v-model.trim="platformUrls[item.id]"
+                          :placeholder="t('singleUrl.placeholder')"
+                          :disabled="!controlsEnabled"
+                        />
+                      </ListItemBodyLeftInput>
+                    </template>
+                  </ListItemStatic>
+                </ListItem>
+              </VList>
               <template #footer>
-                <AutoSectionFooter>
+                <SectionFooter>
                   {{ t('telegram.footer') }}
                   <a :class="cn.more" :href="docsLink" @click.prevent="openLink(docsLink)">
                     {{ t('learnMore') }}
                   </a>
-                </AutoSectionFooter>
+                </SectionFooter>
               </template>
-            </AutoSection>
+            </VSection>
             <HttpWarning :show="showWarning"/>
           </div>
-        </Transition>
+        </ScaleTransition>
       </PagePaddings>
     </PageContent>
-    <template #footer>
-      <BottomBarTransition>
-        <BottomBar v-if="isPageEntered && isDirty">
-          <BottomBarInner>
-            <AutoButton
-              :palette="isButtonEnabled ? 'filled' : 'disabled'"
-              full-width
-              :active="isButtonEnabled"
-              :disabled="!isButtonEnabled"
-              glass
-              @click="handleSave"
-            >
-              <AutoTypography variant="body" weight="semibold">
-                {{ invalidUrl
-                  ? invalidUrl.kind === 'single'
-                    ? t('button.singleUrlInvalid')
-                    : t('button.platformUrlInvalid', {platform: invalidUrl.platform})
-                  : t('button.apply') }}
-              </AutoTypography>
+    <template #bottomBar>
+      <PageBottomBarTransition>
+        <PageBottomBar v-if="isPageEntered && isDirty">
+          <VButton
+            :palette="isButtonEnabled ? 'filled' : 'disabled'"
+            full-width
+            :active="isButtonEnabled"
+            :disabled="!isButtonEnabled"
+            glass="apple"
+            @click="handleSave"
+          >
+            <template #icon>
               <ButtonLoadingIndicator :show="isUpdatingUrls"/>
-            </AutoButton>
-          </BottomBarInner>
-        </BottomBar>
-      </BottomBarTransition>
+            </template>
+            <VTypo as="span" variant="body" weight="semibold">
+              {{ invalidUrl
+                ? invalidUrl.kind === 'single'
+                  ? t('button.singleUrlInvalid')
+                  : t('button.platformUrlInvalid', {platform: invalidUrl.platform})
+                : t('button.apply') }}
+            </VTypo>
+          </VButton>
+        </PageBottomBar>
+      </PageBottomBarTransition>
     </template>
   </PageRoot>
 </template>

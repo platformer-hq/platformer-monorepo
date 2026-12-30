@@ -3,7 +3,6 @@ defineProps<{ disabled: boolean }>();
 
 const enabled = defineModel<boolean>({ required: true });
 
-const platform = useTmaPlatform();
 const { t } = useI18n({
   messages: {
     en: { title: 'Enabled' },
@@ -13,27 +12,9 @@ const { t } = useI18n({
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg">
-    <AutoList>
-      <AutoListItem
-        :clickable="platform.isMappedAndroid && !disabled"
-        @click="platform.isMappedAndroid && !disabled && (enabled = !enabled)"
-      >
-        <template #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            {{ t('title') }}
-          </AutoListItemBodyLeftLabel>
-        </template>
-        <template #bodyRight>
-          <AutoListItemBodyRight>
-            <AutoSwitch
-              v-model:checked="enabled"
-              :disabled
-              @click.stop
-            />
-          </AutoListItemBodyRight>
-        </template>
-      </AutoListItem>
-    </AutoList>
-  </AutoSection>
+  <VSection list-bg-color="section-bg">
+    <VList>
+      <SwitchListItem v-model:checked="enabled" :title="t('title')" :disabled/>
+    </VList>
+  </VSection>
 </template>

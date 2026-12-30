@@ -32,7 +32,7 @@ const { t } = useI18n({
     },
   },
 });
-const platform = useTmaPlatform();
+const canInvite = computed(() => props.enabled && !props.readonly);
 const initiallyHadData = !!props.managers;
 
 const isItemClickable = (item: Manager | number) => {
@@ -44,41 +44,43 @@ const isItemClickable = (item: Manager | number) => {
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg">
+  <VSection list-bg-color="section-bg">
     <template #header>
-      <AutoSectionHeader>
+      <SectionHeader>
         {{ t('title') }}
-      </AutoSectionHeader>
+      </SectionHeader>
     </template>
-    <AutoList>
-      <AutoListItem
-        :variant="enabled && !readonly ? 'accent' : 'placeholder'"
-        :clickable="enabled && !readonly"
-        @click="enabled && !readonly && $emit('invite')"
-      >
-        <template #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            {{ t('invite') }}
-          </AutoListItemBodyLeftLabel>
-        </template>
-      </AutoListItem>
-      <UseListItemTransition v-slot="transition">
-        <TransitionGroup v-bind="transition" :css="false">
-          <AutoListItem
-            v-for="(managerOrWidth, idx) in managers || [180, 230]"
-            :key="initiallyHadData && typeof managerOrWidth === 'object'
-              ? managerOrWidth.id
-              : idx"
-            :clickable="isItemClickable(managerOrWidth)"
+    <VList>
+      <ListItem>
+        <ListItemButton
+          :color="canInvite ? 'link' : 'subtitle-text'"
+          :active="canInvite"
+          :disabled="!canInvite"
+          @click="$emit('invite')"
+        >
+          <template #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              {{ t('invite') }}
+            </ListItemBodyLeftLabel>
+          </template>
+        </ListItemButton>
+      </ListItem>
+      <ListItemTransitionGroup>
+        <ListItem
+          v-for="(managerOrWidth, idx) in managers || [180, 230]"
+          :key="initiallyHadData && typeof managerOrWidth === 'object'
+            ? managerOrWidth.id
+            : idx"
+        >
+          <ListItemButton
+            :active="isItemClickable(managerOrWidth)"
+            :disabled="!isItemClickable(managerOrWidth)"
             large
-            @click="
-              isItemClickable(managerOrWidth)
-              && typeof managerOrWidth === 'object'
-              && $emit('managerClick', { managerId: managerOrWidth.id })
-            "
+            @click="typeof managerOrWidth === 'object'
+              && $emit('managerClick', { managerId: managerOrWidth.id })"
           >
             <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
+              <ListItemBodyLeftLabel>
                 <template v-if="typeof managerOrWidth === 'object'">
                   {{ managerOrWidth.name }}
                   <ColorBox as="span" text="subtitle-text">
@@ -86,32 +88,32 @@ const isItemClickable = (item: Manager | number) => {
                   </ColorBox>
                 </template>
                 <TextShimmerBox v-else :width="managerOrWidth"/>
-              </AutoListItemBodyLeftLabel>
+              </ListItemBodyLeftLabel>
             </template>
             <template #bodyLeftSubtitle>
-              <AutoListItemBodyLeftSubtitle>
+              <ListItemBodyLeftSubtitle>
                 <template v-if="typeof managerOrWidth === 'object'">
                   {{ managerOrWidth.role }}
                 </template>
                 <TextShimmerBox v-else :width="managerOrWidth / 3"/>
-              </AutoListItemBodyLeftSubtitle>
+              </ListItemBodyLeftSubtitle>
             </template>
-            <template v-if="platform.isMappedIos && isItemClickable(managerOrWidth)" #bodyRight>
-              <AutoListItemBodyRight>
-                <AutoListItemBodyRightChevron/>
-              </AutoListItemBodyRight>
+            <template v-if="isItemClickable(managerOrWidth)" #bodyRight>
+              <ListItemBodyRight>
+                <ListItemBodyRightChevron/>
+              </ListItemBodyRight>
             </template>
-          </AutoListItem>
-        </TransitionGroup>
-      </UseListItemTransition>
-    </AutoList>
+          </ListItemButton>
+        </ListItem>
+      </ListItemTransitionGroup>
+    </VList>
     <template #footer>
-      <AutoSectionFooter>
+      <SectionFooter>
         {{ t('footer') }}
         <ExternalLink href="https://docs.mini-apps.store/management-system">
           {{ t('learnMore') }}
         </ExternalLink>
-      </AutoSectionFooter>
+      </SectionFooter>
     </template>
-  </AutoSection>
+  </VSection>
 </template>

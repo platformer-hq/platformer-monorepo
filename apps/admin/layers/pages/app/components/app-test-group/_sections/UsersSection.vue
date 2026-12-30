@@ -14,12 +14,14 @@ const { t } = useI18n({
       add: 'Add users',
       empty: 'No users selected',
       footer: 'A list of users to which this test group URL will be applied',
+      remove: 'Remove user',
       title: 'Users',
     },
     ru: {
       add: 'Добавить пользователей',
       empty: 'Пользователи не выбраны',
       footer: 'Список пользователей, к которым будет применён URL тестовой группы',
+      remove: 'Удалить пользователя',
       title: 'Пользователи',
     },
   },
@@ -28,68 +30,68 @@ const navigateToUserSelection = useNavigateToUserSelectionPage();
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+  <VSection list-bg-color="section-bg" class="mt-4">
     <template #header>
-      <AutoSectionHeader>
+      <SectionHeader>
         {{ t('title') }}
-      </AutoSectionHeader>
+      </SectionHeader>
     </template>
-    <AutoList>
-      <UseListItemTransition v-slot="transition">
-        <TransitionGroup v-bind="transition" :css="false">
-          <AutoListItem v-if="!users.length && readonly" key="empty">
+    <VList>
+      <ListItemTransitionGroup>
+        <ListItem v-if="!users.length && readonly" key="empty">
+          <ListItemStatic>
             <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
+              <ListItemBodyLeftLabel>
                 {{ t('empty') }}
-              </AutoListItemBodyLeftLabel>
+              </ListItemBodyLeftLabel>
             </template>
-          </AutoListItem>
-          <AutoListItem
-            v-if="!readonly"
-            key="add"
-            :variant="disabled ? 'placeholder' : 'accent'"
-            :clickable="!disabled"
-            @click="!disabled && navigateToUserSelection({
-              navId,
-              alwaysShowConfirm: true,
-              limit: max,
-              selectedUsers: users,
-            })"
+          </ListItemStatic>
+        </ListItem>
+        <ListItem v-if="!readonly" key="add">
+          <ListItemButton
+            :color="disabled ? 'subtitle-text' : 'link'"
+            :active="!disabled"
+            :disabled
+            @click="navigateToUserSelection({
+            navId,
+            alwaysShowConfirm: true,
+            limit: max,
+            selectedUsers: users,
+          })"
           >
             <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
+              <ListItemBodyLeftLabel>
                 {{ t('add') }}
-              </AutoListItemBodyLeftLabel>
+              </ListItemBodyLeftLabel>
             </template>
-          </AutoListItem>
-          <AutoListItem
-            v-for="user in users"
-            :key="user.id"
-            :variant="disabled ? 'placeholder' : 'regular'"
-          >
+          </ListItemButton>
+        </ListItem>
+        <ListItem v-for="user in users" :key="user.id">
+          <ListItemStatic :color="disabled ? 'subtitle-text' : undefined">
             <template #bodyLeftLabel>
-              <AutoListItemBodyLeftLabel>
+              <ListItemBodyLeftLabel>
                 {{ user.name }}
                 <ColorBox as="span" text="subtitle-text">
                   #{{ user.id }}
                 </ColorBox>
-              </AutoListItemBodyLeftLabel>
+              </ListItemBodyLeftLabel>
             </template>
             <template v-if="!disabled && !readonly" #bodyRight>
-              <AutoListItemBodyRight>
-                <AutoListItemBodyRightClear
+              <ListItemBodyRight>
+                <ListItemBodyRightClear
+                  :label="t('remove')"
                   @click="users = users.filter(u => u.id !== user.id)"
                 />
-              </AutoListItemBodyRight>
+              </ListItemBodyRight>
             </template>
-          </AutoListItem>
-        </TransitionGroup>
-      </UseListItemTransition>
-    </AutoList>
+          </ListItemStatic>
+        </ListItem>
+      </ListItemTransitionGroup>
+    </VList>
     <template #footer>
-      <AutoSectionFooter>
+      <SectionFooter>
         {{ t('footer') }}
-      </AutoSectionFooter>
+      </SectionFooter>
     </template>
-  </AutoSection>
+  </VSection>
 </template>

@@ -87,7 +87,7 @@ export default defineNuxtConfig({
     // file is only used when you have the server side.
     payloadExtraction: false,
   },
-  extends: ['@workspace-layers/ui-kit', '@workspace-layers/scss'],
+  extends: ['@workspace-layers/ui-kit'],
   i18n: {
     bundle: {
       // Disables lazy loading of locale files. We are disabling it because all our

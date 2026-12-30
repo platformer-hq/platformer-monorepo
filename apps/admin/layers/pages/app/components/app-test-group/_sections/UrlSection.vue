@@ -27,44 +27,46 @@ const { t } = useI18n({
 </script>
 
 <template>
-  <AutoSection list-bg-color="section-bg" style="margin-top: 16px">
+  <VSection list-bg-color="section-bg" class="mt-4">
     <template #header>
-      <AutoSectionHeader>
+      <SectionHeader>
         {{ t('title') }}
-      </AutoSectionHeader>
+      </SectionHeader>
     </template>
-    <AutoList>
-      <AutoListItem>
-         <template v-if="refreshing && !value && shimmerEnabled" #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            <TextShimmerBox :width="100"/>
-          </AutoListItemBodyLeftLabel>
-        </template>
-        <template v-else-if="readonly" #bodyLeftLabel>
-          <AutoListItemBodyLeftLabel>
-            {{ value }}
-          </AutoListItemBodyLeftLabel>
-        </template>
-        <template v-else #bodyLeftInput>
-          <AutoListItemBodyLeftInput :variant="disabled ? 'disabled' : 'regular'">
-            <AutoListItemBodyLeftInputElement
-              v-model="value"
-              :placeholder="t('placeholder')"
-              :disabled
-              type="url"
-              autocorrect="off"
-            />
-          </AutoListItemBodyLeftInput>
-        </template>
-      </AutoListItem>
-    </AutoList>
+    <VList>
+      <ListItem>
+        <ListItemStatic>
+           <template v-if="refreshing && !value && shimmerEnabled" #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              <TextShimmerBox :width="100"/>
+            </ListItemBodyLeftLabel>
+          </template>
+          <template v-else-if="readonly" #bodyLeftLabel>
+            <ListItemBodyLeftLabel>
+              {{ value }}
+            </ListItemBodyLeftLabel>
+          </template>
+          <template v-else #bodyLeftInput>
+            <ListItemBodyLeftInput>
+              <ListItemBodyLeftInputElement
+                v-model="value"
+                :placeholder="t('placeholder')"
+                :disabled
+                type="url"
+                autocorrect="off"
+              />
+            </ListItemBodyLeftInput>
+          </template>
+        </ListItemStatic>
+      </ListItem>
+    </VList>
     <template #footer>
-      <AutoSectionFooter>
+      <SectionFooter>
         <Translation keypath="footer">
           <b>HTTP</b>
           <b>HTTPS</b>
         </Translation>
-      </AutoSectionFooter>
+      </SectionFooter>
     </template>
-  </AutoSection>
+  </VSection>
 </template>

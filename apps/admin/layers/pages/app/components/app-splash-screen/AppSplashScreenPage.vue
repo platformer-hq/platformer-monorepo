@@ -40,7 +40,6 @@ const { t } = useI18n({
   },
 });
 const toastsStore = useToastsStore();
-const platform = useTmaPlatform();
 
 //#region Requests.
 const emitQueryEvent = useEmitQueryEvent();
@@ -89,62 +88,52 @@ preloadAppSplashScreenUploadPage({ appId: props.appId });
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <AutoTypography
-          :class="[cn.title, platform.isMappedIos ? cn.titleIos : cn.titleAndroid]"
+        <VTypo
+          :class="cn.title"
           color="subtitle-text"
           variant="subheadline1"
           weight="semibold"
         >
           {{ t('title') }}
-        </AutoTypography>
-        <AutoRoundedPanel :class="cn.preview">
-          <ProgressiveImage
-            v-if="iconUrl"
-            v-slot="{isError, isLoaded, onError, onLoad, src, srcset}"
-            :src="iconUrl"
-            :width="80"
-            :height="80"
-          >
-            <ProgressiveImageTransition>
-              <ProgressiveImagePlaceholder v-if="isError"/>
-            </ProgressiveImageTransition>
-            <ProgressiveImageElement
-              v-bind="{ src, srcset, onError, show: isLoaded }"
-              fit="contain"
-              @ready="onLoad"
-            />
-          </ProgressiveImage>
-        </AutoRoundedPanel>
+        </VTypo>
+        <RoundedPanel :class="cn.preview">
+          <VImage v-if="iconUrl" :src="iconUrl" :width="80" :height="80"/>
+        </RoundedPanel>
 
-        <AutoSection class="mt-4" list-bg-color="section-bg">
-          <AutoList>
-            <AutoListItem
-              :variant="isResettingIcon ? 'placeholder' : 'accent'"
-              clickable
-              @click="!isResettingIcon && navigateToAppSplashScreenUploadPage({ appId })"
-            >
-              <template #bodyLeftLabel>
-                <AutoListItemBodyLeftLabel>
-                  {{ t('editButton.title') }}
-                </AutoListItemBodyLeftLabel>
-              </template>
-            </AutoListItem>
-            <ListItemTransition>
-              <AutoListItem
-                v-if="data?.iconUrl"
-                :variant="isResettingIcon ? 'placeholder' : 'destructive'"
-                clickable
-                @click="!isResettingIcon && handleReset()"
+        <VSection class="mt-4" list-bg-color="section-bg">
+          <VList>
+            <ListItem>
+              <ListItemButton
+                :color="isResettingIcon ? 'subtitle-text' : 'link'"
+                :active="!isResettingIcon"
+                :disabled="isResettingIcon"
+                @click="navigateToAppSplashScreenUploadPage({ appId })"
               >
                 <template #bodyLeftLabel>
-                  <AutoListItemBodyLeftLabel>
-                    {{ t('resetButton.title') }}
-                  </AutoListItemBodyLeftLabel>
+                  <ListItemBodyLeftLabel>
+                    {{ t('editButton.title') }}
+                  </ListItemBodyLeftLabel>
                 </template>
-              </AutoListItem>
+              </ListItemButton>
+            </ListItem>
+            <ListItemTransition>
+              <ListItem v-if="data?.iconUrl">
+                <ListItemButton
+                  :color="isResettingIcon ? 'subtitle-text' : 'destructive-text'"
+                  :active="!isResettingIcon"
+                  :disabled="isResettingIcon"
+                  @click="handleReset"
+                >
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ t('resetButton.title') }}
+                    </ListItemBodyLeftLabel>
+                  </template>
+                </ListItemButton>
+              </ListItem>
             </ListItemTransition>
-          </AutoList>
-        </AutoSection>
+          </VList>
+        </VSection>
       </PagePaddings>
     </PageContent>
   </PageRoot>
@@ -154,14 +143,14 @@ preloadAppSplashScreenUploadPage({ appId: props.appId });
 @layer components {
   .title {
     margin: 16px 0 8px;
-  }
 
-  .titleIos {
-    padding-left: 16px;
-  }
+    @include platform.apple {
+      padding-left: 16px;
+    }
 
-  .titleAndroid {
-    padding-left: 20px;
+    @include platform.common {
+      padding-left: 20px;
+    }
   }
 
   .preview {
