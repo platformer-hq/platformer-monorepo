@@ -41,7 +41,6 @@
     "@workspace/pinia-colada": "workspace:*",
     "@workspace/result": "workspace:*",
     "@workspace/tma": "workspace:*",
-    "@workspace/utils": "workspace:*",
     "acorn": "^8.17.0",
     "error-kid": "^2.0.0",
     "eruda": "^3.4.3",

@@ -269,9 +269,6 @@ importers:
       '@workspace/tma':
         specifier: workspace:*
         version: link:../../packages/tma
-      '@workspace/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
       acorn:
         specifier: ^8.17.0
         version: 8.17.0
@@ -661,9 +658,6 @@ importers:
 
   packages/navigation:
     dependencies:
-      '@workspace/utils':
-        specifier: workspace:*
-        version: link:../utils
       valibot:
         specifier: ^1.6.0
         version: 1.6.0(typescript@6.0.3)
@@ -754,9 +748,6 @@ importers:
       '@tma.js/sdk-vue':
         specifier: ^1.0.0
         version: 1.0.22(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
-      '@workspace/utils':
-        specifier: workspace:*
-        version: link:../utils
     devDependencies:
       '@workspace/eslint-config':
         specifier: workspace:*
@@ -776,28 +767,6 @@ importers:
       '@vue/tsconfig':
         specifier: ^0.9.1
         version: 0.9.1(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
-
-  packages/utils:
-    dependencies:
-      '@vueuse/core':
-        specifier: ^14.0.0
-        version: 14.3.0(vue@3.5.48(typescript@6.0.3))
-      vue:
-        specifier: ^3.0.0
-        version: 3.5.48(typescript@6.0.3)
-    devDependencies:
-      '@workspace/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@workspace/tsconfigs':
-        specifier: workspace:*
-        version: link:../tsconfigs
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
 
   packages/vite-plugins:
     dependencies:
