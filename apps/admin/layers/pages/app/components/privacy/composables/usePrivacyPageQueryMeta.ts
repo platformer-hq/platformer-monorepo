@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 import { PrivacyPageDataDocument } from '../operations';
 
 export function usePrivacyPageQueryMeta() {
-  return useNonParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions({
       key: [PrivacyPageDataDocument],
       async query() {

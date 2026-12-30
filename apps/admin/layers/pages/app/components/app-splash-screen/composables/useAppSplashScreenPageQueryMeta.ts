@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 import { AppSplashScreenPageDataDocument } from '../operations';
 
 export function useAppSplashScreenPageQueryMeta() {
-  return useParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppSplashScreenPageDataDocument, appId],
       async query() {

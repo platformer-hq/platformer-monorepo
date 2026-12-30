@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 import { AppUrlsPageDataDocument } from '../operations';
 
 export function useAppUrlsPageQueryMeta() {
-  return useParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppUrlsPageDataDocument, appId],
       async query() {

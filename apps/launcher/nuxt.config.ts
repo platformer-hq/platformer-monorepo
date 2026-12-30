@@ -92,7 +92,6 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@pinia/colada-nuxt',
     'nuxt-security',
-    '@nuxt/test-utils/module',
   ],
   nitro: {
     preset: 'netlify-static',

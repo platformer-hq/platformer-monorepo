@@ -12,7 +12,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^24.19.5",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/tsconfigs": "workspace:*",
     "eslint": "^10.17.0",

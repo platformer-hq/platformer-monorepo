@@ -10,9 +10,9 @@
   },
   "license": "ISC",
   "dependencies": {
-    "@graphql-typed-document-node/core": "^3.2.0",
+    "@graphql-typed-document-node/core": "^3.3.0",
     "@workspace/result": "workspace:*",
-    "error-kid": "^2.0.0",
+    "error-kid": "^3.1.0",
     "graphql-request": "^7.4.0",
     "valibot": "^1.6.0"
   },
@@ -24,7 +24,7 @@
     "@graphql-codegen/typescript": "^5.0.7",
     "@graphql-codegen/typescript-operations": "^5.0.7",
     "@parcel/watcher": "^2.6.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^24.19.5",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/tsconfigs": "workspace:*",
     "eslint": "^10.17.0",

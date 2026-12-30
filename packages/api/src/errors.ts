@@ -20,9 +20,9 @@ export class ApiGraphQLResponseError extends ClientError {
   }
 }
 
-export class TimeoutError extends errorClassWithData<{ timeout: number }, [timeout: number]>({
-  data: timeout => ({ timeout }),
+export class TimeoutError extends errorClassWithData({
+  data: (timeout: number) => ({ timeout }),
+  message: (timeout: number) => `Timeout: ${timeout}ms`,
   name: 'TimeoutError',
-  super: timeout => [`Timeout: ${timeout}ms`],
 }) {
 }

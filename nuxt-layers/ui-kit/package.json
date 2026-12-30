@@ -19,7 +19,7 @@
     "pinia": "^4.1.1",
     "@tma.js/sdk": "^4.0.0",
     "@tma.js/sdk-vue": "^4.0.0",
-    "@vueuse/core": "^14.0.0",
+    "@vueuse/core": "^15.0.0",
     "vue": "^3.0.0"
   },
   "devDependencies": {

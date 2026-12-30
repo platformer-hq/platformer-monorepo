@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 import { AppTgIntegrationPageDataDocument } from '../operations';
 
 export function useAppTgIntegrationPageQueryMeta() {
-  return useParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppTgIntegrationPageDataDocument, appId],
       async query() {

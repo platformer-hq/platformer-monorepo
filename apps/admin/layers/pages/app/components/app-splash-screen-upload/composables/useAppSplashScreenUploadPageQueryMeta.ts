@@ -4,7 +4,7 @@ import { Result } from '@workspace/result';
 import { AppSplashScreenUploadPageDataDocument } from '../operations';
 
 export function useAppSplashScreenUploadPageQueryMeta() {
-  return useParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppSplashScreenUploadPageDataDocument, appId],
       async query() {

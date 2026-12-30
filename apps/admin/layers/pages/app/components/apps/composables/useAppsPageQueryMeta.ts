@@ -4,7 +4,7 @@ import { Result } from '@workspace/result';
 import { AppsPageDataDocument } from '../operations';
 
 export function useAppsPageQueryMeta() {
-  return useNonParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions({
       key: [AppsPageDataDocument],
       async query() {

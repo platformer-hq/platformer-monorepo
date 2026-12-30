@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 import { AppCachePageDataDocument } from '../operations';
 
 export function useAppCachePageQueryMeta() {
-  return useParametrizedQueryMeta(({ apiGqlRequest }) => {
+  return useQueryMeta(({ apiGqlRequest }) => {
     return defineQueryOptions((appId: number) => ({
       key: [AppCachePageDataDocument, appId],
       async query() {
