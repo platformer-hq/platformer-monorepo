@@ -80,7 +80,7 @@ const { isLoading, mutate: invite } = useResultMutation({
   },
 });
 
-const user = userSelectionStore.selectedUsers![0]!;
+const user = userSelectionStore.result![0]!;
 
 const roles = computed(() => [{
   subtitle: t('role.admin.subtitle'),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Result } from '@workspace/result';
+import * as v from 'valibot';
 
 import { AppUrlViewerPageDataDocument } from './operations';
 
@@ -51,21 +52,36 @@ const userSelectionStore = useUserSelectionPageStore();
 const navigateToUserSelection = useNavigateToUserSelectionPage();
 const request = useMakeApiGqlRequest();
 
-const lastSelectedUser = ref<UserSelectionPageStoreSelectedUser | undefined>(
-  userSelectionStore.selectedUsers?.[0],
-);
+// The user is kept in the URL: they are still there after a reload or a cancelled selection of
+// another one, but not when the page is opened anew.
+const { query, update: updateQuery } = useParsedQuery({
+  user: {
+    schema: v.fallback(
+      v.nullish(v.pipe(
+        v.string(),
+        v.parseJson(),
+        v.object({ id: v.number(), name: v.string() }),
+      )),
+      undefined,
+    ),
+    serialize: user => (user ? JSON.stringify(user) : null),
+  },
+});
+const userSelectionKey = `${PageNames.AppUrlViewer}:${props.appId}`;
+const pickedUser = userSelectionStore.takeResult(userSelectionKey)?.[0];
+const selectedUser = pickedUser || query.value.user;
 
 const { data } = useQuery({
-  enabled: () => lastSelectedUser.value !== undefined,
+  enabled: () => !!selectedUser,
   key: () => [{
     appId: props.appId,
     document: AppUrlViewerPageDataDocument,
-    userId: lastSelectedUser.value?.id,
+    userId: selectedUser?.id,
   }],
   async query() {
     const data = Result.unwrap(await request(AppUrlViewerPageDataDocument, {
       appId: props.appId,
-      userId: lastSelectedUser.value?.id || 0,
+      userId: selectedUser?.id || 0,
     }));
     return data
       .userAppURLExplanations
@@ -126,14 +142,13 @@ const explanations = computed(() => {
 
 const handleSelectUser = () => {
   navigateToUserSelection({
-    autoConfirmOnLimit: true,
-    limit: 1,
+    onConfirm: { key: userSelectionKey, kind: 'return' },
   });
 };
 
-watch(() => userSelectionStore.selectedUsers, users => {
-  if (users?.length) {
-    lastSelectedUser.value = users[0];
+onMounted(() => {
+  if (pickedUser) {
+    updateQuery({ user: pickedUser }, { replace: true });
   }
 });
 
@@ -145,7 +160,7 @@ preloadUserSelectionPage();
   <PageRoot colors="secondary-bg">
     <PageContent>
       <PagePaddings>
-        <template v-if="lastSelectedUser">
+        <template v-if="selectedUser">
           <VSection list-bg-color="section-bg">
             <template #header>
               <SectionHeader>
@@ -157,8 +172,8 @@ preloadUserSelectionPage();
                 <ListItemStatic>
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
-                      {{ lastSelectedUser.name }}
-                      <span class="text-subtitle-text">#{{ lastSelectedUser.id }}</span>
+                      {{ selectedUser.name }}
+                      <span class="text-subtitle-text">#{{ selectedUser.id }}</span>
                     </ListItemBodyLeftLabel>
                   </template>
                 </ListItemStatic>

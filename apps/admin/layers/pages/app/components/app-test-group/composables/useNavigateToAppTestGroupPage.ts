@@ -15,6 +15,8 @@ export function useNavigateToAppTestGroupPage() {
     users?: AppTestGroupStoreStateUser[];
   }, navOptions?: PageNavOptions) => {
     store.reset();
+    // A new test group has nothing to load.
+    store.setFilled(options.testGroupId === undefined);
     store.setEnabled(options.enabled || false);
     store.setTitle(options.title || '');
     store.setUrl(options.url || '');

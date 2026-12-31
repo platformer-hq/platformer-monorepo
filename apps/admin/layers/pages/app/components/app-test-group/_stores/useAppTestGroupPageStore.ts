@@ -8,6 +8,11 @@ export interface AppTestGroupStoreStateUser {
 
 export interface AppTestGroupStoreState {
   enabled: boolean;
+  /**
+   * True if the form holds all the values of the test group, so the loaded data must not
+   * overwrite the changes the user made. False until the data of an existing group is loaded.
+   */
+  filled: boolean;
   title: string;
   url: string;
   platformIds: number[];
@@ -17,6 +22,7 @@ export interface AppTestGroupStoreState {
 export const useAppTestGroupPageStore = defineStore('app-test-group-page', () => {
   const defaultState = {
     enabled: false,
+    filled: false,
     platformIds: [],
     title: '',
     url: '',
@@ -31,6 +37,7 @@ export const useAppTestGroupPageStore = defineStore('app-test-group-page', () =>
             v.parseJson(),
             v.looseObject({
               enabled: v.boolean(),
+              filled: v.fallback(v.boolean(), false),
               platformIds: v.array(v.number()),
               title: v.string(),
               url: v.string(),
@@ -49,12 +56,16 @@ export const useAppTestGroupPageStore = defineStore('app-test-group-page', () =>
 
   return {
     enabled: computed(() => state.value.enabled),
+    filled: computed(() => state.value.filled),
     platformIds: computed(() => state.value.platformIds),
     reset() {
       state.value = defaultState;
     },
     setEnabled(value: boolean) {
       state.value.enabled = value;
+    },
+    setFilled(value: boolean) {
+      state.value.filled = value;
     },
     setPlatformIds(value: number[]) {
       state.value.platformIds = [...value];

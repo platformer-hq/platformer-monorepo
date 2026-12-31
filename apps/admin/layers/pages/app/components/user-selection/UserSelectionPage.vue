@@ -3,7 +3,7 @@ import { refDebounced } from '@vueuse/core';
 import { IconMagnify24 } from '@workspace/icons';
 import { Result } from '@workspace/result';
 
-import { useUserSelectionPageStore, type UserSelectionPageStoreSelectedUser } from './composables/useUserSelectionPageStore';
+import { useUserSelectionPageStore, type UserSelectionPageUser } from './composables/useUserSelectionPageStore';
 
 import { UserSelectionPageDataDocument } from './operations';
 
@@ -13,6 +13,8 @@ const { t } = useI18n({
       done: 'Done',
       foundUsers: {
         empty: 'No users found',
+        error: 'Failed to find users. Try again later',
+        limitReached: 'The maximum number of users is selected: {limit}',
         title: 'Users found',
       },
       input: {
@@ -27,6 +29,8 @@ const { t } = useI18n({
       done: 'Готово',
       foundUsers: {
         empty: 'Пользователи не найдены',
+        error: 'Не удалось найти пользователей. Попробуйте позже',
+        limitReached: 'Выбрано максимальное количество пользователей: {limit}',
         title: 'Найденные пользователи',
       },
       input: {
@@ -43,31 +47,37 @@ const { t } = useI18n({
 const store = useUserSelectionPageStore();
 const router = useRouter();
 const isPageEntered = useIsCurrentPageEntered();
+const {
+  canAcceptAppTransfers,
+  canBeInvitedToManage,
+  excludedUserIds = [],
+  limit,
+  multiple = false,
+  onConfirm,
+  selectedUsers: initialSelectedUsers = [],
+} = store.request || {};
 
-const selectedUsers = ref<UserSelectionPageStoreSelectedUser[]>(store.selectedUsers || []);
+//#region Search.
 const input = ref('');
 const inputDebounced = refDebounced(input, 1000);
 
-const excludedUserIds = computed(() => [
-  ...store.excludedUserIds || [],
-  ...selectedUsers.value.map(u => u.id),
-]);
-
-const request = useMakeApiGqlRequest();
-const { data: foundUsers, isPending: isSearchingUsers } = useQuery({
+const apiGqlRequest = useMakeApiGqlRequest();
+const { data: foundUsers, error, isLoading, isPending } = useQuery({
   enabled: () => inputDebounced.value.length > 0,
   key: () => [{
-    canAcceptAppTransfers: store.canAcceptAppTransfers,
-    canBeInvitedToManage: store.canBeInvitedToManage,
+    canAcceptAppTransfers,
+    canBeInvitedToManage,
     document: UserSelectionPageDataDocument,
-    excludedUserIds: excludedUserIds.value,
+    excludedUserIds,
     input: inputDebounced.value,
   }],
-  async query() {
-    const data = Result.unwrap(await request(UserSelectionPageDataDocument, {
-      canReceiveAppTransferReq: store.canAcceptAppTransfers,
-      canReceiveManagementInvite: store.canBeInvitedToManage,
-      excludeUserIDs: excludedUserIds.value,
+  // Keeps the previous results until the new ones arrive.
+  placeholderData: (prev: UserSelectionPageUser[] | undefined) => prev,
+  async query(): Promise<UserSelectionPageUser[]> {
+    const data = Result.unwrap(await apiGqlRequest(UserSelectionPageDataDocument, {
+      canReceiveAppTransferReq: canAcceptAppTransfers,
+      canReceiveManagementInvite: canBeInvitedToManage,
+      excludeUserIDs: excludedUserIds,
       input: inputDebounced.value,
       page: 0,
     }));
@@ -75,59 +85,63 @@ const { data: foundUsers, isPending: isSearchingUsers } = useQuery({
   },
   staleTime: 0,
 });
-const lastFoundUsers = ref(foundUsers.value || []);
-const displayedFoundUsers = computed(() => {
-  return lastFoundUsers
-    .value
-    .filter(u => selectedUsers.value.every(u2 => u.id !== u2.id));
-});
+// The query is pending, but not loading while it waits for a retry.
 const isSearching = computed(() => (
-  input.value !== inputDebounced.value || isSearchingUsers.value
+  !!input.value
+  && (input.value !== inputDebounced.value || isLoading.value || isPending.value)
+));
+//#endregion
+
+//#region Selection.
+// The store gets the users only when the selection is confirmed, so going back cancels it.
+const selectedUsers = ref([...initialSelectedUsers]);
+const isLimitReached = computed(() => (
+  limit !== undefined && selectedUsers.value.length >= limit
 ));
 
-watch(foundUsers, users => {
-  if (users) {
-    lastFoundUsers.value = users;
-  }
-});
+const isSelected = (userId: number) => selectedUsers.value.some(u => u.id === userId);
+const isSelectable = (userId: number) => !multiple || !isLimitReached.value || isSelected(userId);
 
-const selectUser = (user: { id: number; name: string }) => {
+const removeUser = (userId: number) => {
   hapticSelectionChanged();
-  if (store.autoConfirmOnLimit && store.limit === selectedUsers.value.length + 1) {
-    store.setSelectedUsers([...selectedUsers.value, user]);
-    confirm();
+  selectedUsers.value = selectedUsers.value.filter(u => u.id !== userId);
+};
+const handleFoundUserClick = (user: UserSelectionPageUser) => {
+  if (!multiple) {
+    hapticSelectionChanged();
+    confirm([user]);
+  } else if (isSelected(user.id)) {
+    removeUser(user.id);
   } else {
+    hapticSelectionChanged();
     selectedUsers.value.push(user);
   }
 };
-const removeUser = (idx: number) => {
-  hapticSelectionChanged();
-  selectedUsers.value.splice(idx, 1);
-};
-const confirmNavigations = {
+//#endregion
+
+//#region Confirmation.
+const navigations = {
   [PageNames.AppManagerInvite]: navigateToAppManagerInvitePage,
   [PageNames.AppTransferCreate]: navigateToAppTransferCreatePage,
 };
-const confirmPreloads = {
+const preloads = {
   [PageNames.AppManagerInvite]: preloadAppManagerInvitePage,
   [PageNames.AppTransferCreate]: preloadAppTransferCreatePage,
 };
-const confirm = () => {
-  const action = store.onConfirmAction;
-  if (!action) {
-    router.back();
-    return;
-  }
-  if (action.kind === 'navigate-to') {
-    confirmNavigations[action.page]({ appId: action.appId }, { replace: action.replace });
-    return;
-  }
-};
 
-if (store.onConfirmAction) {
-  const { appId, page } = store.onConfirmAction;
-  confirmPreloads[page]({ appId });
+function confirm(users: UserSelectionPageUser[]) {
+  store.confirm(users);
+  if (onConfirm?.kind === 'navigate-to') {
+    navigations[onConfirm.page]({ appId: onConfirm.appId }, { replace: true });
+  } else {
+    router.back();
+  }
 }
+
+if (onConfirm?.kind === 'navigate-to') {
+  preloads[onConfirm.page]({ appId: onConfirm.appId });
+}
+//#endregion
 </script>
 
 <template>
@@ -143,7 +157,7 @@ if (store.onConfirmAction) {
                     <ListItemLeftIcon>
                       <ListItemLeftIconElement class="text-subtitle-text">
                         <ButtonIconTransition>
-                          <LoadingIndicator v-if="isSearching && input" :size="20"/>
+                          <LoadingIndicator v-if="isSearching" :size="20"/>
                           <IconMagnify24 v-else/>
                         </ButtonIconTransition>
                       </ListItemLeftIconElement>
@@ -165,39 +179,7 @@ if (store.onConfirmAction) {
         </VSection>
 
         <VSection
-          v-if="selectedUsers.length"
-          list-bg-color="section-bg"
-          class="mt-4"
-        >
-          <template #header>
-            <SectionHeader>
-              {{ t('selectedUsers.title') }}
-              {{ store.limit ? `(${selectedUsers.length} / ${store.limit})` : '' }}
-            </SectionHeader>
-          </template>
-          <VList>
-            <ListItemTransitionGroup appear>
-              <ListItem v-for="(user, idx) in selectedUsers" :key="user.id">
-                <ListItemStatic>
-                  <template #bodyLeftLabel>
-                    <ListItemBodyLeftLabel>
-                      {{ user.name }}
-                      <span class="text-subtitle-text">#{{ user.id }}</span>
-                    </ListItemBodyLeftLabel>
-                  </template>
-                  <template #bodyRight>
-                    <ListItemBodyRight>
-                      <ListItemBodyRightClear :label="t('selectedUsers.remove')" @click="removeUser(idx)"/>
-                    </ListItemBodyRight>
-                  </template>
-                </ListItemStatic>
-              </ListItem>
-            </ListItemTransitionGroup>
-          </VList>
-        </VSection>
-
-        <VSection
-          v-if="displayedFoundUsers?.length || (input && !isSearching)"
+          v-if="input && (foundUsers?.length || !isSearching)"
           list-bg-color="section-bg"
           class="mt-4"
         >
@@ -208,30 +190,76 @@ if (store.onConfirmAction) {
           </template>
           <VList>
             <ListItemTransitionGroup appear>
-              <ListItem v-if="!displayedFoundUsers?.length" key="not-found">
+              <ListItem v-if="!foundUsers?.length" key="not-found">
                 <ListItemStatic>
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
-                      {{ t('foundUsers.empty') }}
+                      {{ t(error ? 'foundUsers.error' : 'foundUsers.empty') }}
                     </ListItemBodyLeftLabel>
                   </template>
                 </ListItemStatic>
               </ListItem>
-              <ListItem v-for="user in displayedFoundUsers" v-else :key="user.id">
-                <ListItemButton @click="selectUser(user)">
+              <ListItem v-for="user in foundUsers" v-else :key="user.id">
+                <ListItemButton
+                  :role="multiple ? 'checkbox' : undefined"
+                  :aria-checked="multiple ? isSelected(user.id) : undefined"
+                  :color="isSelectable(user.id) ? undefined : 'subtitle-text'"
+                  :active="isSelectable(user.id)"
+                  :disabled="!isSelectable(user.id)"
+                  @click="handleFoundUserClick(user)"
+                >
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
                       {{ user.name }}
+                      <span class="text-subtitle-text">#{{ user.id }}</span>
+                    </ListItemBodyLeftLabel>
+                  </template>
+                  <template v-if="multiple && isSelected(user.id)" #bodyRight>
+                    <ListItemBodyRight>
+                      <ListItemBodyRightCheckmark/>
+                    </ListItemBodyRight>
+                  </template>
+                </ListItemButton>
+              </ListItem>
+            </ListItemTransitionGroup>
+          </VList>
+          <template v-if="multiple && isLimitReached" #footer>
+            <SectionFooter>
+              {{ t('foundUsers.limitReached', { limit }) }}
+            </SectionFooter>
+          </template>
+        </VSection>
+
+        <VSection
+          v-else-if="!input && selectedUsers.length"
+          list-bg-color="section-bg"
+          class="mt-4"
+        >
+          <template #header>
+            <SectionHeader>
+              {{ t('selectedUsers.title') }}
+              {{ limit === undefined ? '' : `(${selectedUsers.length} / ${limit})` }}
+            </SectionHeader>
+          </template>
+          <VList>
+            <ListItemTransitionGroup>
+              <ListItem v-for="user in selectedUsers" :key="user.id">
+                <ListItemStatic>
+                  <template #bodyLeftLabel>
+                    <ListItemBodyLeftLabel>
+                      {{ user.name }}
+                      <span class="text-subtitle-text">#{{ user.id }}</span>
                     </ListItemBodyLeftLabel>
                   </template>
                   <template #bodyRight>
                     <ListItemBodyRight>
-                      <ListItemBodyRightLabel class="text-subtitle-text">
-                        #{{ user.id }}
-                      </ListItemBodyRightLabel>
+                      <ListItemBodyRightClear
+                        :label="t('selectedUsers.remove')"
+                        @click="removeUser(user.id)"
+                      />
                     </ListItemBodyRight>
                   </template>
-                </ListItemButton>
+                </ListItemStatic>
               </ListItem>
             </ListItemTransitionGroup>
           </VList>
@@ -241,10 +269,11 @@ if (store.onConfirmAction) {
 
     <template #bottomBar>
       <PageBottomBarTransition>
-        <PageBottomBar v-if="isPageEntered && store.alwaysShowConfirm">
-          <VButton palette="filled" full-width glass="apple" @click="confirm">
+        <PageBottomBar v-if="isPageEntered && multiple">
+          <VButton palette="filled" full-width glass="apple" @click="confirm(selectedUsers)">
             <VTypo as="span" variant="body" weight="medium">
               {{ t('done') }}
+              {{ selectedUsers.length ? `(${selectedUsers.length})` : '' }}
             </VTypo>
           </VButton>
         </PageBottomBar>

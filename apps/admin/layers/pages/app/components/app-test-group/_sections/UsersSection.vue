@@ -2,8 +2,11 @@
 defineProps<{
   disabled: boolean;
   max?: number;
-  navId: number;
   readonly: boolean;
+  /**
+   * Key of the user selection the section starts.
+   */
+  selectionKey: string;
 }>();
 
 const users = defineModel<{ id: number; name: string }[]>({ required: true });
@@ -53,11 +56,11 @@ const navigateToUserSelection = useNavigateToUserSelectionPage();
             :active="!disabled"
             :disabled
             @click="navigateToUserSelection({
-            navId,
-            alwaysShowConfirm: true,
-            limit: max,
-            selectedUsers: users,
-          })"
+              limit: max,
+              multiple: true,
+              onConfirm: { key: selectionKey, kind: 'return' },
+              selectedUsers: users,
+            })"
           >
             <template #bodyLeftLabel>
               <ListItemBodyLeftLabel>

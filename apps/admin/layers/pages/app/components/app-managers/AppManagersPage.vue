@@ -72,7 +72,6 @@ const isReadonly = computed(() => !data.value || !isEditorRole(data.value.curren
 
 const handleInvite = () => {
   navigateToUserSelection({
-    autoConfirmOnLimit: true,
     canBeInvitedToManage: true,
     excludedUserIds: data.value
       ? [
@@ -80,12 +79,10 @@ const handleInvite = () => {
         ...data.value.invites.map(item => item.to.id),
       ]
       : [],
-    limit: 1,
-    onConfirmAction: {
+    onConfirm: {
       appId: props.appId,
       kind: 'navigate-to',
       page: PageNames.AppManagerInvite,
-      replace: true,
     },
   });
 };

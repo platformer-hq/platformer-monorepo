@@ -17,9 +17,8 @@ const props = defineProps<{
   appId: number;
 }>();
 
-const { query, update: updateQuery } = useParsedQuery({
+const { query } = useParsedQuery({
   testGroupId: v.nullish(v.pipe(v.string(), v.transform(Number))),
-  userSelectionNavId: v.nullish(v.pipe(v.string(), v.transform(Number))),
 });
 const { t } = useI18n({
   messages: {
@@ -43,6 +42,26 @@ const isPageEntered = useIsCurrentPageEntered();
 const userSelectionStore = useUserSelectionPageStore();
 const pageStore = useAppTestGroupPageStore();
 
+//#region Form.
+function isFormEqualTo(testGroup: QueryEventAppTestGroup) {
+  return testGroup.enabled === pageStore.enabled
+    && testGroup.title === pageStore.title
+    && testGroup.url === pageStore.url
+    && testGroup.users.length === pageStore.users.length
+    && testGroup.users.every(u1 => pageStore.users.some(u2 => u1.id === u2.id))
+    && testGroup.platformIds.length === pageStore.platformIds.length
+    && testGroup.platformIds.every(platformId => pageStore.platformIds.includes(platformId));
+}
+function fillForm(testGroup: QueryEventAppTestGroup) {
+  pageStore.setEnabled(testGroup.enabled);
+  pageStore.setTitle(testGroup.title);
+  pageStore.setUrl(testGroup.url);
+  pageStore.setPlatformIds(testGroup.platformIds);
+  pageStore.setUsers(testGroup.users);
+  pageStore.setFilled(true);
+}
+//#endregion
+
 //#region Requests.
 const { options: appTestGroupPageQueryOptions } = useAppTestGroupPageQueryMeta();
 const { data, isLoading: isLoadingPageData } = useQuery(() => appTestGroupPageQueryOptions({
@@ -56,7 +75,7 @@ const {
 const {
   isLoading: isUpdatingTestGroup,
   mutate: updateTestGroup,
-} = useUpdateTestGroup(props.appId);
+} = useUpdateTestGroup(props.appId, { onUpdated: fillForm });
 const { isLoading: isCreatingTestGroup, mutate: createTestGroup } = useCreateTestGroup();
 const isSendingMutationRequest = computed(() => (
   isUpdatingTestGroup.value
@@ -69,7 +88,11 @@ const isSendingAnyRequest = computed(() => (
 // const isSendingAnyRequest = computed(() => true);
 //#endregion
 
-const userSelectionNavId = query.value.userSelectionNavId || Math.random();
+const userSelectionKey = [
+  PageNames.AppTestGroup,
+  props.appId,
+  query.value.testGroupId || 'new',
+].join(':');
 
 const isReadonlyMode = computed(() => (
   !!data.value?.currentUserRole && !isEditorRole(data.value.currentUserRole)
@@ -84,14 +107,7 @@ const showBottomBar = computed(() => {
   if (!data.value.testGroup) {
     return true;
   }
-  const prev = data.value.testGroup;
-  return prev.enabled !== pageStore.enabled
-    || prev.title !== pageStore.title
-    || prev.url !== pageStore.url
-    || prev.users.length !== pageStore.users.length
-    || prev.users.some(u1 => pageStore.users.every(u2 => u1.id !== u2.id))
-    || prev.platformIds.length !== pageStore.platformIds.length
-    || prev.platformIds.some(platformId => !pageStore.platformIds.includes(platformId));
+  return !isFormEqualTo(data.value.testGroup);
 });
 
 const handleButtonClick = () => {
@@ -114,35 +130,19 @@ const handleDelete = () => {
   }
 };
 
-// We should update local data only if we hadn't it before, or we had, but
-// the user didn't come from the user selection page. Otherwise, we will
-// overwrite his changes.
-// TODO: This one should be improved. Not sure about this logic.
-// I guess, changes will be lost if the user just refreshes the page. The store
-// values will be just overwritten. Maybe use some kind of "isDirty" flag?
-watch(() => ({
-  isFromUserSelection: !!query.value.userSelectionNavId
-    && userSelectionStore.navId === query.value.userSelectionNavId,
-  testGroup: data.value?.testGroup,
-  userSelection: userSelectionStore.selectedUsers || [],
-}), ({ isFromUserSelection, testGroup, userSelection }) => {
-  if (!testGroup) {
-    return;
-  }
-  if (isFromUserSelection) {
-    pageStore.setUsers(userSelection);
-  } else {
-    pageStore.setEnabled(testGroup.enabled);
-    pageStore.setTitle(testGroup.title);
-    pageStore.setUrl(testGroup.url);
-    pageStore.setPlatformIds(testGroup.platformIds);
-    pageStore.setUsers(testGroup.users);
-  }
-}, { deep: true, immediate: true });
+// The user may have come back from the user selection page.
+const selectedUsers = userSelectionStore.takeResult(userSelectionKey);
+if (selectedUsers) {
+  pageStore.setUsers(selectedUsers);
+}
 
-onMounted(() => {
-  updateQuery({ userSelectionNavId }, { replace: true });
-});
+// Fill the form with the loaded data unless it would overwrite the changes of the user: the ones
+// made before leaving to the user selection page or reloading, or before a background refetch.
+watch(() => data.value?.testGroup, (testGroup, prev) => {
+  if (testGroup && (prev ? isFormEqualTo(prev) : !pageStore.filled)) {
+    fillForm(testGroup);
+  }
+}, { immediate: true });
 
 preloadAppTestGroupsPage({ appId: props.appId });
 preloadUserSelectionPage();
@@ -183,9 +183,9 @@ preloadUserSelectionPage();
         />
         <UsersSection
           :model-value="pageStore.users"
-          :max="data?.maxTestGroupsCount || undefined"
+          :max="data?.maxUsersCount ?? undefined"
           :disabled="isSendingAnyRequest"
-          :nav-id="userSelectionNavId"
+          :selection-key="userSelectionKey"
           :readonly="isReadonlyMode"
           @update:model-value="pageStore.setUsers($event)"
         />

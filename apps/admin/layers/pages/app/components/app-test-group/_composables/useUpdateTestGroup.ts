@@ -2,12 +2,14 @@ import { Result } from '@workspace/result';
 
 import { UpdateTestGroupDocument } from '../operations';
 
-export function useUpdateTestGroup(appId: number) {
+export function useUpdateTestGroup(appId: number, options: {
+  onUpdated(testGroup: QueryEventAppTestGroup): void;
+}) {
   const emitQueryEvent = useEmitQueryEvent();
 
   return useResultMutation({
     key: [UpdateTestGroupDocument],
-    async mutation(options: {
+    async mutation(variables: {
       testGroupId: number;
       title: string;
       enabled: boolean;
@@ -16,12 +18,12 @@ export function useUpdateTestGroup(appId: number) {
       userIds: number[];
     }, { apiGqlRequest }) {
       const result = await apiGqlRequest(UpdateTestGroupDocument, {
-        enabled: options.enabled,
-        platformIds: options.platformIds,
-        testGroupId: options.testGroupId,
-        title: options.title,
-        url: options.url,
-        userIds: options.userIds,
+        enabled: variables.enabled,
+        platformIds: variables.platformIds,
+        testGroupId: variables.testGroupId,
+        title: variables.title,
+        url: variables.url,
+        userIds: variables.userIds,
       });
       return result.ok ? Result.ok(result.data.updateAppTestGroup) : result;
     },
@@ -30,10 +32,16 @@ export function useUpdateTestGroup(appId: number) {
     },
     onSuccess({ enabled, id, platforms, title, url, users }) {
       hapticNotificationOccurred('success');
-      emitQueryEvent('appTestGroupUpdated', {
-        appId,
-        testGroup: { enabled, id, platformIds: platforms.map(p => p.id), title, url, users },
-      });
+      const testGroup = {
+        enabled,
+        id,
+        platformIds: platforms.map(p => p.id),
+        title,
+        url,
+        users,
+      };
+      emitQueryEvent('appTestGroupUpdated', { appId, testGroup });
+      options.onUpdated(testGroup);
     },
   });
 }

@@ -7,7 +7,7 @@ query AppTestGroupPageData(
     currentUserRole
     limits {
       testGroups {
-        maxCount
+        maxUsersCount
       }
     }
   }

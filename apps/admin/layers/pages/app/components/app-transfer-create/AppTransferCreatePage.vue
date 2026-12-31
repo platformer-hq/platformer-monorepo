@@ -23,7 +23,7 @@ const { t } = useI18n({
 });
 const router = useRouter();
 const isPageEntered = useIsCurrentPageEntered();
-const user = useUserSelectionPageStore().selectedUsers![0]!;
+const user = useUserSelectionPageStore().result![0]!;
 const emitQueryEvent = useEmitQueryEvent();
 const { isLoading: isCreatingTransferRequest, mutate: createTransferRequest } = useResultMutation({
   key: [CreateAppTransferRequestDocument],

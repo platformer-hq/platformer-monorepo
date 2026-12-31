@@ -19,7 +19,7 @@ export function useAppTestGroupPageQueryMeta() {
         );
         return {
           currentUserRole: app ? apiAppRoleToLocal(app.currentUserRole) : undefined,
-          maxTestGroupsCount: app?.limits.testGroups.maxCount,
+          maxUsersCount: app?.limits.testGroups.maxUsersCount,
           platforms: platforms.map(p => ({ id: p.id, title: p.completeTitle })),
           testGroup: appTestGroup
             ? {

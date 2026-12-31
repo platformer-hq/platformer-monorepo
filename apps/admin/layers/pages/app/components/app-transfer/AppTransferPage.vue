@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { popup } from '@tma.js/sdk-vue';
-import * as v from 'valibot';
 
 import { RevokeAppTransferRequestDocument } from './operations';
 
 const props = defineProps<{
   appId: number;
 }>();
-
-const { query, update: updateQuery } = useParsedQuery({
-  userSelectionNavId: v.nullish(v.pipe(v.string(), v.transform(Number))),
-});
 
 const { t } = useI18n({
   messages: {
@@ -92,7 +87,6 @@ const readonly = computed(() => (
   !!data.value?.currentUserRole && !isEditorRole(data.value.currentUserRole)
 ));
 
-const userSelectionNavId = query.value.userSelectionNavId || Math.random();
 const handleRevokeRequest = async (requestId: number) => {
   if (
     await popup.show({
@@ -113,10 +107,6 @@ watch(data, data => {
     preloadUserSelectionPage();
     preloadAppTransferCreatePage({ appId: props.appId });
   }
-});
-
-onMounted(() => {
-  updateQuery({ userSelectionNavId }, { replace: true });
 });
 
 preloadAppPage({ appId: props.appId });
@@ -155,18 +145,14 @@ preloadAppPage({ appId: props.appId });
                 :active="!isPending"
                 :disabled="isPending"
                 @click="navigateToUserSelection({
-                autoConfirmOnLimit: true,
-                canAcceptAppTransfers: true,
-                excludedUserIds: data?.currentUserId ? [data.currentUserId] : undefined,
-                onConfirmAction: {
-                  kind: 'navigate-to',
-                  page: PageNames.AppTransferCreate,
-                  appId,
-                  replace: true,
-                },
-                limit: 1,
-                navId: userSelectionNavId,
-              })"
+                  canAcceptAppTransfers: true,
+                  excludedUserIds: data?.currentUserId ? [data.currentUserId] : undefined,
+                  onConfirm: {
+                    appId,
+                    kind: 'navigate-to',
+                    page: PageNames.AppTransferCreate,
+                  },
+                })"
               >
                 <template #bodyLeftLabel>
                   <ListItemBodyLeftLabel>
