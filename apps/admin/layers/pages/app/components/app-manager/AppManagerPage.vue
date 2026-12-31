@@ -174,6 +174,8 @@ const handleRemoveManager = async () => {
 };
 
 watch(role, hapticSelectionChanged);
+
+preloadAppManagersPage({ appId: props.appId });
 </script>
 
 <template>

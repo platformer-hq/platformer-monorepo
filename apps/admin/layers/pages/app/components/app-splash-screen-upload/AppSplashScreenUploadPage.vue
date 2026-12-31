@@ -111,6 +111,8 @@ const handleSave = () => {
   };
   reader.readAsText(file);
 };
+
+preloadAppSplashScreenPage({ appId: props.appId });
 </script>
 
 <template>

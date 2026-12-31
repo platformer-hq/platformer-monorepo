@@ -82,6 +82,7 @@ const handleReset = async () => {
 };
 
 preloadAppSplashScreenUploadPage({ appId: props.appId });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

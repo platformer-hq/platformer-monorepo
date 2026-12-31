@@ -106,6 +106,8 @@ watch(apps, apps => {
     preloadAppPage({ appId: app.id });
   });
 });
+
+preloadHomePage();
 </script>
 
 <template>

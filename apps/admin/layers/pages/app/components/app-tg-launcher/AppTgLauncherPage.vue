@@ -122,6 +122,8 @@ const handleCopy = () => {
     }, baseUrl.value),
   );
 };
+
+preloadAppTgPage({ appId: props.appId });
 </script>
 
 <template>

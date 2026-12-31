@@ -117,6 +117,7 @@ const handleManagerClick = (managerId: number) => {
 
 watch(data, data => {
   if (data && isEditorRole(data.currentUser.role)) {
+    preloadUserSelectionPage();
     preloadAppManagerInvitePage({ appId: props.appId });
     if (data.managers[0]) {
       preloadAppManagerPage(createManagerNavOptions(data.managers[0]));

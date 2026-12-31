@@ -46,7 +46,9 @@ watch(items, items => {
   items.forEach(item => {
     item.preload({ appId: props.appId });
   });
-});
+}, { immediate: true });
+
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

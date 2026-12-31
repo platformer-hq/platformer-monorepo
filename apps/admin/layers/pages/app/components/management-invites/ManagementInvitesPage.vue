@@ -56,6 +56,8 @@ watch(invites, invites => {
     preloadManagementInvitePage(createInviteNavOptions(invites[0].invite));
   }
 });
+
+preloadHomePage();
 </script>
 
 <template>

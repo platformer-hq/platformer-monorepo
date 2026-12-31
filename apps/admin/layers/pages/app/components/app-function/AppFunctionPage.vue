@@ -324,6 +324,8 @@ const stopWatchingData = watch(() => data.value?.function, func => {
     nextTick(() => stopWatchingData());
   }
 }, { deep: true, immediate: true });
+
+preloadAppFunctionsPage({ appId: props.appId });
 </script>
 
 <template>

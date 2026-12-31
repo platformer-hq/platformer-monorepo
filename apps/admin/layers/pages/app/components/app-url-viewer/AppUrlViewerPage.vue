@@ -137,7 +137,7 @@ watch(() => userSelectionStore.selectedUsers, users => {
   }
 });
 
-preloadHomePage();
+preloadAppPage({ appId: props.appId });
 preloadUserSelectionPage();
 </script>
 

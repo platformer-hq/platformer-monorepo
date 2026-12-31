@@ -143,6 +143,9 @@ watch(() => ({
 onMounted(() => {
   updateQuery({ userSelectionNavId }, { replace: true });
 });
+
+preloadAppTestGroupsPage({ appId: props.appId });
+preloadUserSelectionPage();
 </script>
 
 <template>

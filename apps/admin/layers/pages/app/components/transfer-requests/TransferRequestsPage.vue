@@ -49,6 +49,8 @@ watch(items, requests => {
     preloadTransferRequestPage(createRequestNavOptions(requests[0].request));
   }
 });
+
+preloadHomePage();
 </script>
 
 <template>

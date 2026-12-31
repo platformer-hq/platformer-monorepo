@@ -108,6 +108,10 @@ const confirmNavigations = {
   [PageNames.AppManagerInvite]: navigateToAppManagerInvitePage,
   [PageNames.AppTransferCreate]: navigateToAppTransferCreatePage,
 };
+const confirmPreloads = {
+  [PageNames.AppManagerInvite]: preloadAppManagerInvitePage,
+  [PageNames.AppTransferCreate]: preloadAppTransferCreatePage,
+};
 const confirm = () => {
   const action = store.onConfirmAction;
   if (!action) {
@@ -119,6 +123,11 @@ const confirm = () => {
     return;
   }
 };
+
+if (store.onConfirmAction) {
+  const { appId, page } = store.onConfirmAction;
+  confirmPreloads[page]({ appId });
+}
 </script>
 
 <template>

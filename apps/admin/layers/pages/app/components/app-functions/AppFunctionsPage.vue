@@ -61,9 +61,8 @@ watch(() => data.value?.functions, storedFunctions => {
   });
 });
 
-watch(() => props.appId, appId => {
-  preloadAppFunctionPage({ appId });
-});
+preloadAppPage({ appId: props.appId });
+preloadAppFunctionPage({ appId: props.appId });
 </script>
 
 <template>

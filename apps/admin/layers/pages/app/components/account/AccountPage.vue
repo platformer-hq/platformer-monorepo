@@ -100,6 +100,8 @@ const saveLocale = async (locale: 'ru' | 'en') => {
     csSaveLocale(locale),
   ]);
 };
+
+preloadHomePage();
 </script>
 
 <template>

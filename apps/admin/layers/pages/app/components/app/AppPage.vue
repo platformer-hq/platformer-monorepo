@@ -193,6 +193,7 @@ watch(sections, sections => {
   }
 }, { deep: true, immediate: true });
 
+preloadAppsPage();
 </script>
 
 <template>

@@ -42,6 +42,10 @@ const appName = ref('');
 const isButtonEnabled = computed(() => {
   return appName.value.length > 0 && !isCreatingApp.value;
 });
+
+preloadAppsPage();
+// The app doesn't exist yet, but the page component is the same for any identifier.
+preloadAppPage({ appId: 0 });
 </script>
 
 <template>

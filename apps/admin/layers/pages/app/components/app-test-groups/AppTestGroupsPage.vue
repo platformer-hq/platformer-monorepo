@@ -68,6 +68,7 @@ watch(() => data.value?.testGroups, testGroups => {
 });
 
 preloadAppTestGroupPage({ appId: props.appId });
+preloadAppPage({ appId: props.appId });
 </script>
 
 <template>

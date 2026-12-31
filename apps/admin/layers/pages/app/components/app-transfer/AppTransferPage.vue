@@ -110,6 +110,7 @@ const handleRevokeRequest = async (requestId: number) => {
 
 watch(data, data => {
   if (data && !data.transferRequest) {
+    preloadUserSelectionPage();
     preloadAppTransferCreatePage({ appId: props.appId });
   }
 });

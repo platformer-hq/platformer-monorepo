@@ -3,7 +3,7 @@ import { Result } from '@workspace/result';
 
 import { InviteToManageDocument } from './operations';
 
-defineProps<{
+const props = defineProps<{
   appId: number;
 }>();
 
@@ -94,6 +94,8 @@ const roles = computed(() => [{
 const role = ref(LocalAppManagementInviteRole.Admin);
 
 watch(role, hapticSelectionChanged);
+
+preloadAppManagersPage({ appId: props.appId });
 </script>
 
 <template>

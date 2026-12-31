@@ -65,6 +65,8 @@ watch(data, data => {
     botId.value = data.botId?.toString() || '';
   }
 });
+
+preloadAppTgPage({ appId: props.appId });
 </script>
 
 <template>
