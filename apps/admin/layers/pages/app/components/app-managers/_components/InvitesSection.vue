@@ -53,9 +53,9 @@ const { t } = useI18n({
               <template #bodyLeftLabel>
                 <ListItemBodyLeftLabel>
                   {{ invite.to.name }}
-                  <ColorBox as="span" text="subtitle-text">
+                  <span class="text-subtitle-text">
                     #{{ invite.to.id }}
-                  </ColorBox>
+                  </span>
                 </ListItemBodyLeftLabel>
               </template>
               <template #bodyLeftSubtitle>

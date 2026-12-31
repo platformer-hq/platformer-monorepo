@@ -154,7 +154,7 @@ watch(imageRef, image => {
     >
       <div v-if="status === 'error'" :class="cn.error">
         <slot name="fallback">
-          <div class="size-full bg-(--quaternary-fill-bg-color)"/>
+          <div class="size-full bg-quaternary-fill-bg"/>
         </slot>
       </div>
     </Transition>

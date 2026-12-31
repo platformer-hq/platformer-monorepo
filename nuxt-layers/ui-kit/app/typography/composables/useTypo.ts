@@ -34,7 +34,7 @@ export interface UseTypoOptions {
   variant?: UseTypoVariantOption;
   weight?: UseTypoWeight;
   /**
-   * Text color. A utility passed through `class` (`text-(--hint-color)`) works as well.
+   * Text color. A utility passed through `class` (`text-hint`) works as well.
    */
   color?: AnyColor;
 }

@@ -29,8 +29,9 @@
 
 - Переменные приложения — в `app/assets/project-specific-vars.scss`, соответствие цветам темы
   Telegram — в `app/assets/tg-to-local-vars.scss`. Остальные цвета приходят из `ui-kit`.
-- Цвет из темы Telegram в шаблоне — `ColorBox`, `colorReference()` или утилита с переменной:
-  `text-(--subtitle-text-color)`.
+- Цвет в шаблоне — утилита Tailwind с именем токена: `text-subtitle-text`. Токены ui-kit
+  регистрирует он сам, собственные цвета приложения — блок `@theme` в `app/assets/css/main.css`:
+  новую переменную из `project-specific-vars.scss` добавь и туда.
 
 ## Страницы
 

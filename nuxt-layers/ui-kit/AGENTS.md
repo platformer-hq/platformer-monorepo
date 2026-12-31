@@ -84,8 +84,9 @@
 
 ## Цвета
 
-Токены перечислены в `app/utils/isKnownColorToken.ts`, их значения — в `app/assets/css/colors.css`;
-меняй оба файла вместе. Токен `hint` — это переменная `--hint-color`. Имена те же, что в админке,
+Токены перечислены в `app/utils/isKnownColorToken.ts`, их значения — в `app/assets/css/colors.css`,
+а для утилит Tailwind они зарегистрированы в `app/assets/css/tailwind-theme.css`; меняй все три
+файла вместе. Токен `hint` — это переменная `--hint-color` и утилиты `text-hint`, `bg-hint`. Имена те же, что в админке,
 поэтому её значения на `:root` перекрывают значения слоя. Цветовые пропсы — `AnyColor`
 (`~ui-kit/types`), в CSS их переводит `anyColorToCssColor()`.
 

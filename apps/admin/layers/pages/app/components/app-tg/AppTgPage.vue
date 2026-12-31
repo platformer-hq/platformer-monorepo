@@ -21,8 +21,8 @@ const { t } = useI18n({
 
 const createCustomIcon = <C extends Component>(
   component: C,
-  color: ColorReferenceAnyColor,
-  bgColor: ColorReferenceAnyColor,
+  color: string,
+  bgColor: string,
   size: number,
 ) => ({ bgColor, color, component, kind: 'custom' as const, size });
 const createStaticIcon = <C extends Component>(component: C) => ({

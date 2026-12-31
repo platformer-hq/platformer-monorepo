@@ -15,6 +15,8 @@ import {
 } from '@workspace/icons';
 import { Result } from '@workspace/result';
 
+import type { AnyColor } from '~ui-kit/types';
+
 import AppIcon from './_components/AppIcon.vue';
 import { AppPageDataDocument, DeleteAppDocument } from './operations';
 
@@ -30,7 +32,7 @@ const createIconComponent = <C extends Component>(component: C, size?: number) =
 const createCustomIconComponent = <C extends Component>(
   component: C,
   size: number,
-  bgColor: ColorReferenceAnyColor,
+  bgColor: AnyColor,
 ) => ({ bgColor, component, kind: 'custom' as const, size });
 
 const GeneralIcon = createIconComponent(IconAdvancedSettings30);
@@ -211,13 +213,13 @@ preloadAppsPage();
             {{ appData.title }}
           </template>
           <TextShimmerBox v-else :width="130"/>
-          <ColorBox text="hint" as="span">
+          <span class="text-hint">
             ·
             <template v-if="appData">
               #{{ appData.id }}
             </template>
             <TextShimmerBox v-else :width="50"/>
-          </ColorBox>
+          </span>
         </VTypo>
         <VSection
           v-for="(section, sectionIdx) in sections"
@@ -244,7 +246,7 @@ preloadAppsPage();
                       <ListItemLeftIconElement
                         rounded
                         :style="item.icon.kind === 'custom' ? {
-                          background: colorReference(item.icon.bgColor) || undefined,
+                          background: anyColorToCssColor(item.icon.bgColor),
                           color: 'white',
                         } : undefined"
                       >

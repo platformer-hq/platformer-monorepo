@@ -71,9 +71,9 @@ const navigateToUserSelection = useNavigateToUserSelectionPage();
             <template #bodyLeftLabel>
               <ListItemBodyLeftLabel>
                 {{ user.name }}
-                <ColorBox as="span" text="subtitle-text">
+                <span class="text-subtitle-text">
                   #{{ user.id }}
-                </ColorBox>
+                </span>
               </ListItemBodyLeftLabel>
             </template>
             <template v-if="!disabled && !readonly" #bodyRight>

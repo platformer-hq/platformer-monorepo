@@ -93,9 +93,9 @@ preloadTransferRequestsPage();
                     <template #label>
                       <ListItemBodyLeftLabel>
                         {{ query.app.title }}
-                        <ColorBox as="span" text="subtitle-text">
+                        <span class="text-subtitle-text">
                           #{{ query.app.id }}
-                        </ColorBox>
+                        </span>
                       </ListItemBodyLeftLabel>
                     </template>
                     <template #subtitle>
@@ -115,9 +115,9 @@ preloadTransferRequestsPage();
                     <template #label>
                       <ListItemBodyLeftLabel>
                         {{ query.sender.name }}
-                        <ColorBox as="span" text="subtitle-text">
+                        <span class="text-subtitle-text">
                           #{{ query.sender.id }}
-                        </ColorBox>
+                        </span>
                       </ListItemBodyLeftLabel>
                     </template>
                     <template #subtitle>

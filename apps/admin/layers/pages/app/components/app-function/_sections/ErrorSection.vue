@@ -6,7 +6,7 @@ defineProps<{ error?: string }>();
   <CollapseTransition>
     <div v-if="error" class="pt-3">
       <RoundedPanel
-        class="bg-(--destructive-opaque-bg-color) text-(--destructive-text-color) p-4"
+        class="bg-destructive-opaque-bg text-destructive-text p-4"
       >
         <VTypo variant="body">
           {{ error }}

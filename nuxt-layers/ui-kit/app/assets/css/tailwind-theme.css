@@ -1,0 +1,38 @@
+/*
+ * Registers the color tokens (see ./colors.css) in Tailwind: the `subtitle-text` token gives
+ * `text-subtitle-text`, `bg-subtitle-text` and so on. Applications import this file next to
+ * Tailwind itself.
+ *
+ * `inline` makes the utilities refer to the variables of the tokens directly, so they follow the
+ * theme and the overrides of the application.
+ */
+@theme inline {
+  /* Telegram theme. */
+  --color-accent-text: var(--accent-text-color);
+  --color-bg: var(--bg-color);
+  --color-bottom-bar-bg: var(--bottom-bar-bg-color);
+  --color-button: var(--button-color);
+  --color-button-text: var(--button-text-color);
+  --color-destructive-text: var(--destructive-text-color);
+  --color-header-bg: var(--header-bg-color);
+  --color-hint: var(--hint-color);
+  --color-link: var(--link-color);
+  --color-secondary-bg: var(--secondary-bg-color);
+  --color-section-bg: var(--section-bg-color);
+  --color-section-header-text: var(--section-header-text-color);
+  --color-section-separator: var(--section-separator-color);
+  --color-subtitle-text: var(--subtitle-text-color);
+  --color-text: var(--text-color);
+
+  /* Design system. */
+  --color-button-confirm: var(--button-confirm-color);
+  --color-button-main-disabled: var(--button-main-disabled-color);
+  --color-quaternary-fill-bg: var(--quaternary-fill-bg-color);
+  --color-secondary-accent: var(--secondary-accent-color);
+  --color-secondary-fill-bg: var(--secondary-fill-bg-color);
+  --color-switch-mark: var(--switch-mark-color);
+  --color-tertiary-fill-bg: var(--tertiary-fill-bg-color);
+  --color-text-main-disabled: var(--text-main-disabled-color);
+  --color-text-overlay: var(--text-overlay-color);
+  --color-toast-bg: var(--toast-bg-color);
+}

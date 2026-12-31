@@ -8,6 +8,8 @@ import {
 } from '@workspace/icons';
 import { Result } from '@workspace/result';
 
+import type { AnyColor } from '~ui-kit/types';
+
 import { HomePageDataDocument } from './operations';
 
 const request = useMakeApiGqlRequest();
@@ -54,7 +56,7 @@ const createIconComponent = <C extends Component>(component: C) => ({
 const createCustomIconComponent = <C extends Component>(
   component: C,
   size: number,
-  bgColor: ColorReferenceAnyColor,
+  bgColor: AnyColor,
 ) => ({
   bgColor,
   component,
@@ -118,7 +120,7 @@ preloadPrivacyPage();
                       <ListItemLeftIconElement
                         rounded
                         :style="item.icon.kind === 'custom' ? {
-                          background: colorReference(item.icon.bgColor) || undefined,
+                          background: anyColorToCssColor(item.icon.bgColor),
                           color: 'white',
                         } : undefined"
                       >

@@ -83,9 +83,9 @@ const isItemClickable = (item: Manager | number) => {
               <ListItemBodyLeftLabel>
                 <template v-if="typeof managerOrWidth === 'object'">
                   {{ managerOrWidth.name }}
-                  <ColorBox as="span" text="subtitle-text">
+                  <span class="text-subtitle-text">
                     #{{ managerOrWidth.id }}
-                  </ColorBox>
+                  </span>
                 </template>
                 <TextShimmerBox v-else :width="managerOrWidth"/>
               </ListItemBodyLeftLabel>

@@ -1,8 +1,16 @@
 @import "tailwindcss";
+@import "../../../../../nuxt-layers/ui-kit/app/assets/css/tailwind-theme.css";
 
 /* Layers live outside the Vite root (`app/`), so automatic source detection misses them. */
 @source "../../../layers";
 @source "../../../../../nuxt-layers";
+
+/* Colors of the application itself, see ../project-specific-vars.scss. */
+@theme inline {
+  --color-destructive-opaque-bg: var(--destructive-opaque-bg-color);
+  --color-warning: var(--warning-color);
+  --color-warning-bg: var(--warning-bg-color);
+}
 
 /* Preflight sets 1.5 here, which stretches every box whose line height is not set explicitly. */
 @layer base {

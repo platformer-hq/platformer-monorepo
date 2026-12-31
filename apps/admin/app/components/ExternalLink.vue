@@ -7,7 +7,7 @@ defineProps<{ href: string }>();
 <template>
   <a
     :href
-    class="no-underline text-(--link-color)"
+    class="no-underline text-link"
     target="_blank"
     rel="noopener noreferrer"
     @click.prevent="openAnyLink(href)"

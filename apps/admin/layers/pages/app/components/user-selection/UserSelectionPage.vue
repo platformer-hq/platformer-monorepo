@@ -141,7 +141,7 @@ if (store.onConfirmAction) {
                 <template #left>
                   <ListItemLeft size="small">
                     <ListItemLeftIcon>
-                      <ListItemLeftIconElement class="text-(--subtitle-text-color)">
+                      <ListItemLeftIconElement class="text-subtitle-text">
                         <ButtonIconTransition>
                           <LoadingIndicator v-if="isSearching && input" :size="20"/>
                           <IconMagnify24 v-else/>
@@ -182,7 +182,7 @@ if (store.onConfirmAction) {
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
                       {{ user.name }}
-                      <span class="text-(--subtitle-text-color)">#{{ user.id }}</span>
+                      <span class="text-subtitle-text">#{{ user.id }}</span>
                     </ListItemBodyLeftLabel>
                   </template>
                   <template #bodyRight>
@@ -226,7 +226,7 @@ if (store.onConfirmAction) {
                   </template>
                   <template #bodyRight>
                     <ListItemBodyRight>
-                      <ListItemBodyRightLabel class="text-(--subtitle-text-color)">
+                      <ListItemBodyRightLabel class="text-subtitle-text">
                         #{{ user.id }}
                       </ListItemBodyRightLabel>
                     </ListItemBodyRight>

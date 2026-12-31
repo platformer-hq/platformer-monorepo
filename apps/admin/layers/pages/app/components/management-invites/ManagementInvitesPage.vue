@@ -85,9 +85,9 @@ preloadHomePage();
                     <ListItemBodyLeftLabel>
                       <template v-if="item.kind === 'invite'">
                         {{ item.invite.app.title }}
-                        <ColorBox as="span" text="subtitle-text">
+                        <span class="text-subtitle-text">
                           #{{ item.invite.app.id }}
-                        </ColorBox>
+                        </span>
                       </template>
                       <TextShimmerBox v-else-if="item.kind === 'width'" :width="item.width"/>
                       <template v-else>

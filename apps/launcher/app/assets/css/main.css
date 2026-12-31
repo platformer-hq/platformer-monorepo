@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../../../../nuxt-layers/ui-kit/app/assets/css/tailwind-theme.css";
 
 /* Layers live outside the Vite root (`app/`), so automatic source detection misses them. */
 @source "../../../layers";

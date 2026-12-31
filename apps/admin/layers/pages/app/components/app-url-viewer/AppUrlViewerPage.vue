@@ -158,7 +158,7 @@ preloadUserSelectionPage();
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
                       {{ lastSelectedUser.name }}
-                      <span class="text-(--subtitle-text-color)">#{{ lastSelectedUser.id }}</span>
+                      <span class="text-subtitle-text">#{{ lastSelectedUser.id }}</span>
                     </ListItemBodyLeftLabel>
                   </template>
                 </ListItemStatic>
@@ -211,7 +211,7 @@ preloadUserSelectionPage();
                   <ListItem>
                     <ListItemStatic>
                       <template #bodyLeftLabel>
-                        <ListItemBodyLeftLabel class="text-(--subtitle-text-color)">
+                        <ListItemBodyLeftLabel class="text-subtitle-text">
                           {{ explanation.text }}
                         </ListItemBodyLeftLabel>
                       </template>

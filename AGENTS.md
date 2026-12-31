@@ -191,8 +191,12 @@ ESLint и Stylelint настраиваются в `packages/eslint-config` и `p
 **Если стили элемента укладываются в 4 простых свойства или меньше, пиши их утилитами Tailwind
 прямо в `class`** шаблона: `class="grid gap-4"`, `class="text-center"`. Простое свойство —
 то, что выражается одной утилитой: отступы, размеры, flex/grid, выравнивание, цвет текста.
-Произвольные значения тоже простые (`max-w-[500px]`, `text-(--subtitle-text-color)`), если в них
-нет `calc()`.
+Произвольные значения тоже простые (`max-w-[500px]`), если в них нет `calc()`.
+
+Цвета в утилитах — токены ui-kit: `text-subtitle-text`, `bg-section-bg`. Они зарегистрированы в теме
+Tailwind (`nuxt-layers/ui-kit/app/assets/css/tailwind-theme.css`). Не пиши переменную в скобках
+(`text-(--subtitle-text-color)`) и не бери цвета из палитры Tailwind (`text-red-500`): палитра не
+следует теме Telegram.
 
 **Всё остальное — класс в CSS module:**
 

@@ -200,9 +200,9 @@ preloadAppPage({ appId: props.appId });
                   <template #bodyLeftLabel>
                     <ListItemBodyLeftLabel>
                       {{ t('activeRequest.receiver', { name: data.transferRequest.to.name }) }}
-                      <ColorBox as="span" text="subtitle-text">
+                      <span class="text-subtitle-text">
                         #{{ data.transferRequest.to.id }}
-                      </ColorBox>
+                      </span>
                     </ListItemBodyLeftLabel>
                   </template>
                   <template v-if="!readonly && !isRevokingTransferRequest" #bodyRight>
